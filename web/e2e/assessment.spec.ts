@@ -115,3 +115,51 @@ test("database explorer filters by quality label", async ({ page }) => {
   await expect(page.getByRole("row", { name: /Charging efficiency/ })).toBeVisible();
   await shot(page, "09-database");
 });
+
+test("example loader runs the Nexon pair in two clicks", async ({ page }) => {
+  await page.goto("/app");
+  await page.getByRole("button", { name: /Nexon petrol vs Nexon\.ev/ }).click();
+  await expect(page).toHaveURL(/\/app\/assess\/review/);
+  await expect(page.getByText("Coverage complete.")).toBeVisible();
+  await page.getByRole("button", { name: /Run assessment/ }).click();
+  await expect(page.getByText("EV − petrol difference")).toBeVisible();
+  await expect(page).toHaveTitle(/Nexon petrol vs Tata Nexon\.ev · MOBIUS/);
+});
+
+test("unknown app routes show a 404 inside the shell; gallery renders", async ({ page }) => {
+  await page.goto("/app/does-not-exist");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Application" })).toBeVisible();
+  await page.goto("/app/dev");
+  await expect(page.getByRole("heading", { name: "Component gallery" })).toBeVisible();
+  await expect(page.getByLabel("Lifecycle emissions by stage")).toBeVisible();
+  await shot(page, "10-gallery");
+});
+
+test("skip link reaches the main content", async ({ page }) => {
+  await page.goto("/app/database");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+});
+
+for (const path of ["/", "/app", "/app/assess/vehicle", "/app/database"]) {
+  test(`no horizontal scroll at phone width: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await shot(page, `mobile${path.replace(/\//g, "-") || "-home"}`);
+  });
+}
+
+test("results fit at phone width", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app");
+  await page.getByRole("button", { name: /Nexon petrol vs Nexon\.ev/ }).click();
+  await page.getByRole("button", { name: /Run assessment/ }).click();
+  await expect(page.getByText("EV − petrol difference")).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await shot(page, "mobile-results");
+});

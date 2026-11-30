@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAssessment } from "../../context/AssessmentContext";
-import { useCatalog, variantName } from "../../context/CatalogContext";
+import { useCatalog } from "../../context/CatalogContext";
+import { displayName } from "../../lib/names";
 import { km } from "../../lib/format";
 import { FU_LABEL, GRID_LABEL } from "../../lib/labels";
 
@@ -29,7 +30,7 @@ export function SummaryPanel() {
             {variants.length ? (
               variants.map((v) => (
                 <div key={v.id}>
-                  {v.make} {variantName(v)} <span className="subtle">· {v.variant}</span>
+                  {v.make} {displayName(v)} <span className="subtle">· {v.variant}</span>
                 </div>
               ))
             ) : (

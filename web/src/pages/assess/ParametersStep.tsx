@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { namesById } from "../../lib/names";
 import { useNavigate } from "react-router-dom";
 import type { Coverage, CoverageGap, ParameterDef } from "../../api/types";
 import { Icon } from "../../components/Icon";
@@ -210,7 +211,7 @@ export function ParametersStep() {
   const variants = data.variants.filter((v) => state.variantIds.includes(v.id));
   const pts = new Set(variants.map((v) => v.powertrain_code));
   const applies = (p: ParameterDef) => p.applies_to.length === 0 || p.applies_to.some((c) => pts.has(c));
-  const names = Object.fromEntries(variants.map((v) => [v.id, `${v.model}${v.powertrain_code === "BEV" ? "" : " petrol"}`]));
+  const names = namesById(variants);
   const s = state.scenario;
 
   return (

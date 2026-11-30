@@ -83,7 +83,7 @@ export function StackedStages({ series }: { series: SeriesRun[] }) {
                         fill={stageColor(st.stage)}
                       />
                       {fits(label, w) && (
-                        <text x={x0 + 6} y={y + rowH / 2 + 4} style={{ fill: "#fff", fontWeight: 600 }} pointerEvents="none">
+                        <text x={x0 + 6} y={y + rowH / 2 + 4} style={{ fill: "#0b0b0b", fontWeight: 650 }} pointerEvents="none">
                           {label}
                         </text>
                       )}

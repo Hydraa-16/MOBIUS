@@ -1,4 +1,5 @@
 import type { Comparison, RunResult, Tornado, Variant } from "../../api/types";
+import { namesById } from "../../lib/names";
 import { useCatalog } from "../../context/CatalogContext";
 import { useSource } from "../../context/DataContext";
 import { useAsync } from "../../lib/useAsync";
@@ -24,7 +25,7 @@ export function useRunBundle(runIds: string[]) {
     // Petrol first, EV second: the reading order of every chart.
     results.sort((a, b) => (all.find((v) => v.id === a.variant_id)?.powertrain_code === "BEV" ? 1 : 0) - (all.find((v) => v.id === b.variant_id)?.powertrain_code === "BEV" ? 1 : 0));
     const variants = results.map((r) => all.find((v) => v.id === r.variant_id)!).filter(Boolean);
-    const names = Object.fromEntries(variants.map((v) => [v.id, `${v.model}${v.powertrain_code === "BEV" ? "" : " petrol"}`]));
+    const names = namesById(variants);
     const colors = Object.fromEntries(variants.map((v) => [v.id, v.powertrain_code === "BEV" ? SERIES_COLOR.BEV : SERIES_COLOR.ICE]));
     const pair = results.length === 2 && new Set(variants.map((v) => v.powertrain_code === "BEV")).size === 2;
     const ids = results.map((r) => r.run_id) as [string, string];

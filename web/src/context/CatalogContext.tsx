@@ -47,6 +47,3 @@ export function useCatalog(): AsyncState<Catalog> {
   return v;
 }
 
-export function variantName(v: Variant): string {
-  return `${v.model} ${v.powertrain_code === "BEV" ? "" : "petrol"}`.trim();
-}

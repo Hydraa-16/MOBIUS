@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { namesById } from "../../lib/names";
 import { useNavigate } from "react-router-dom";
 import type { Run } from "../../api/types";
 import { Icon } from "../../components/Icon";
@@ -36,7 +37,7 @@ export function ReviewStep() {
   if (!data) return null;
 
   const variants = data.variants.filter((v) => state.variantIds.includes(v.id));
-  const names = Object.fromEntries(variants.map((v) => [v.id, `${v.model}${v.powertrain_code === "BEV" ? "" : " petrol"}`]));
+  const names = namesById(variants);
   const s = state.scenario;
   const blocking = (cov.data ?? []).some((c) => !c.complete);
   const changed = data.parameters.filter((p) => p.code in s.overrides);

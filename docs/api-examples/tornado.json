@@ -1,0 +1,60 @@
+{
+  "baseline_difference": 5077.311018,
+  "bars": [
+    {
+      "code": "fe_test",
+      "label": "Petrol test-cycle fuel economy",
+      "unit": "km/L",
+      "low_value": 13,
+      "high_value": 17.44,
+      "low_difference": -6382.785635,
+      "high_difference": 0
+    },
+    {
+      "code": "battery_ef",
+      "label": "Battery production factor",
+      "unit": "kg CO2e/kWh",
+      "low_value": 70,
+      "high_value": 210,
+      "low_difference": -3150,
+      "high_difference": 3150
+    },
+    {
+      "code": "lifetime_km",
+      "label": "Lifetime distance",
+      "unit": "km",
+      "low_value": 100000,
+      "high_value": 250000,
+      "low_difference": 481.496327,
+      "high_difference": -962.992655
+    },
+    {
+      "code": "density",
+      "label": "Petrol density",
+      "unit": "kg/L",
+      "low_value": 0.72,
+      "high_value": 0.775,
+      "low_difference": 795.248354,
+      "high_difference": -571.584754
+    },
+    {
+      "code": "grid_ef",
+      "label": "Grid emission factor",
+      "unit": "kg CO2/kWh",
+      "low_value": 0.675,
+      "high_value": 0.727,
+      "low_difference": 0,
+      "high_difference": 1351.526017
+    },
+    {
+      "code": "eta_batt",
+      "label": "EV battery-side efficiency",
+      "unit": "km/kWh",
+      "low_value": 7.67,
+      "high_value": 7.9,
+      "low_difference": 263.043343,
+      "high_difference": -255.385119
+    }
+  ],
+  "illustrative": true
+}

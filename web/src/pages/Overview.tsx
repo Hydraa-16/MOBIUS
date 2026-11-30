@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Page } from "../components/AppShell";
+import { ExamplePicker } from "../components/ExamplePicker";
 import { Icon } from "../components/Icon";
 import { Banner } from "../components/ui";
 import { useAssessment } from "../context/AssessmentContext";
@@ -18,6 +19,7 @@ export function Overview() {
           The API is not reachable, so MOBIUS is replaying stored, verified runs. New calculations are disabled.
         </Banner>
       )}
+      <ExamplePicker />
       <div className="grid grid-3">
         <div className="card stack">
           <span className="eyebrow">Assess</span>

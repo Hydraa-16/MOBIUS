@@ -1,0 +1,28 @@
+[
+  {
+    "id": "var-nexon-petrol-12t-mt",
+    "subcategory_code": "CAR_COMPACT_SUV",
+    "powertrain_code": "ICE_PETROL",
+    "sub_type": "E20 reference blend",
+    "make": "Tata",
+    "model": "Nexon",
+    "variant": "1.2 L turbo petrol, manual",
+    "model_year": null,
+    "kerb_weight_kg": null,
+    "functional_unit": "vehicle_km",
+    "dataset_version": "seed-v0.1 (draft)"
+  },
+  {
+    "id": "var-nexon-ev-45",
+    "subcategory_code": "CAR_COMPACT_SUV",
+    "powertrain_code": "BEV",
+    "sub_type": "LFP",
+    "make": "Tata",
+    "model": "Nexon.ev",
+    "variant": "45 kWh (Option I), PMSM 106 kW, FWD",
+    "model_year": 2025,
+    "kerb_weight_kg": 1585,
+    "functional_unit": "vehicle_km",
+    "dataset_version": "seed-v0.1 (draft)"
+  }
+]

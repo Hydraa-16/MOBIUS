@@ -4,7 +4,7 @@ COMPOSE ?= docker compose
 PSQL = $(COMPOSE) exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-mobius} -d $${POSTGRES_DB:-mobius}
 
 .DEFAULT_GOAL := help
-.PHONY: help up down logs migrate seed db-reset api-dev web-dev test test-api test-web \
+.PHONY: help up down logs migrate seed db-reset api-dev web-dev web-mock web-check e2e test test-api test-web \
         validate lint fmt openapi demo images-save clean
 
 help: ## Show this help
@@ -32,8 +32,17 @@ db-reset: ## Drop and recreate the mobius schema, then migrate and seed
 api-dev: ## Run the API locally with reload
 	cd api && uv run uvicorn app.main:app --reload --port 8000
 
-web-dev: ## Run the web app locally
+web-dev: ## Run the web app locally (LIVE if the API is up, else CACHED)
 	cd web && npm run dev
+
+web-mock: ## Run the web app with ILLUSTRATIVE data (no API needed) on :5173
+	cd web && npm run dev:mock
+
+web-check: ## Lint, typecheck, unit tests and build for the web app
+	cd web && npm run lint && npm run typecheck && npm test && npm run build
+
+e2e: ## End-to-end browser tests (set CHROMIUM_PATH to use a system Chromium)
+	cd web && npm run e2e
 
 test: test-api test-web ## Run all tests
 

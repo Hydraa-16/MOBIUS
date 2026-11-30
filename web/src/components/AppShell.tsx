@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { useData } from "../context/DataContext";
 import { Icon, type IconName } from "./Icon";
 import { SourceInspector } from "./SourceInspector";
@@ -17,8 +18,12 @@ const NAV: { to: string; label: string; icon: IconName; meta?: string; end?: boo
 
 export function AppShell() {
   const { mode, reason } = useData();
+  const { pathname } = useLocation();
   return (
     <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <aside className="sidebar">
         <Logo />
         <nav aria-label="Application">
@@ -37,7 +42,15 @@ export function AppShell() {
       </aside>
       <div className="main">
         {mode && <ModeBanner mode={mode} reason={reason} />}
-        {mode ? <Outlet /> : <Loading label="Connecting to MOBIUS" />}
+        {mode ? (
+          <ErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<Loading />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
+        ) : (
+          <Loading label="Connecting to MOBIUS" />
+        )}
       </div>
       <SourceInspector />
     </div>
@@ -57,6 +70,19 @@ export function Page({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const h1 = useRef<HTMLHeadingElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = `${title} · MOBIUS`;
+  }, [title]);
+  // Move focus to the heading on navigation so screen-reader users hear the new page.
+  useEffect(() => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      const tag = document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    }
+    h1.current?.focus({ preventScroll: true });
+  }, [pathname]);
   return (
     <main className="page" id="main">
       <header className="page-head">
@@ -71,7 +97,9 @@ export function Page({
               ))}
             </nav>
           )}
-          <h1>{title}</h1>
+          <h1 ref={h1} tabIndex={-1}>
+            {title}
+          </h1>
           {lede && <p className="lede">{lede}</p>}
         </div>
         {actions && <div className="row">{actions}</div>}

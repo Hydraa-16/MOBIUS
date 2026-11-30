@@ -1,8 +1,10 @@
 import { useNavigate } from "react-router-dom";
+import { ExamplePicker } from "../../components/ExamplePicker";
 import { Icon, type IconName } from "../../components/Icon";
 import { Banner, PairBadge } from "../../components/ui";
 import { useAssessment } from "../../context/AssessmentContext";
-import { useCatalog, variantName } from "../../context/CatalogContext";
+import { useCatalog } from "../../context/CatalogContext";
+import { displayName } from "../../lib/names";
 import { FU_LABEL, POWERTRAIN_SHORT } from "../../lib/labels";
 
 const TIER_NOTE = {
@@ -23,6 +25,7 @@ export function VehicleStep() {
 
   return (
     <>
+      <ExamplePicker />
       <section className="card stack-lg" aria-labelledby="seg-h">
         <div className="stack">
           <h2 id="seg-h" style={{ fontSize: "var(--fs-lg)" }}>
@@ -123,7 +126,7 @@ export function VehicleStep() {
                     <span className="tick">{on && <Icon name="check" />}</span>
                     <span className="stack" style={{ gap: 2 }}>
                       <strong>
-                        {v.make} {variantName(v)}{" "}
+                        {v.make} {displayName(v)}{" "}
                         <span className="muted" style={{ fontWeight: 500 }}>
                           · {POWERTRAIN_SHORT[v.powertrain_code]}
                         </span>

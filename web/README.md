@@ -2,12 +2,12 @@
 
 React + TypeScript dashboard. Owners: **Track 4** (design system, app shell, Assess flow, Results, Compare, charts, LIVE | CACHED) and **Track 5** (Source Inspector contents, Curator Review).
 
-Design direction and decisions: [`docs/design/`](../docs/design/) (start with [13_Decisions.md](../docs/design/13_Decisions.md)).
+**How to change things: [GUIDE.md](GUIDE.md).** Design direction and decisions: [`docs/design/`](../docs/design/) (start with [13_Decisions.md](../docs/design/13_Decisions.md)).
 
 ```bash
 npm install
 npm run dev         # auto mode: LIVE if /health is ok, else CACHED
-npm run dev:mock    # ILLUSTRATIVE mode: in-browser fixtures, no API needed
+npm run dev:mock    # ILLUSTRATIVE mode: in-browser fixtures, no API needed (/app/dev = component gallery)
 npm test            # unit + component tests (Vitest)
 npm run e2e         # end-to-end flow (Playwright, ILLUSTRATIVE mode)
 npm run lint && npm run typecheck

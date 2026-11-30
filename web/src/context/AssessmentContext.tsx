@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Scenario } from "../api/types";
+import type { ExampleAssessment } from "../data/examples";
 import { canonicalJson } from "../lib/hash";
 
 export const DEFAULT_SCENARIO: Scenario = {
@@ -58,6 +59,7 @@ interface Api {
   setOverride(code: string, value: number | null): void;
   setAssumption(code: string, value: number | null): void;
   setRuns(ids: string[]): void;
+  loadExample(e: ExampleAssessment): void;
   reset(): void;
   stale: boolean;
 }
@@ -127,6 +129,17 @@ export function AssessmentProvider({ children, initial }: { children: ReactNode;
     [],
   );
   const reset = useCallback(() => setState(INITIAL), []);
+  const loadExample = useCallback(
+    (e: ExampleAssessment) =>
+      setState({
+        ...INITIAL,
+        segment: e.segment,
+        subcategory: e.subcategory,
+        variantIds: e.variantIds,
+        scenario: { ...DEFAULT_SCENARIO, ...e.scenario },
+      }),
+    [],
+  );
 
   const stale = state.ranWith !== null && state.ranWith !== canonicalJson(state.scenario);
 
@@ -141,10 +154,11 @@ export function AssessmentProvider({ children, initial }: { children: ReactNode;
       setOverride,
       setAssumption,
       setRuns,
+      loadExample,
       reset,
       stale,
     }),
-    [state, setSegment, setSubcategory, toggleVariant, setVariants, updateScenario, setOverride, setAssumption, setRuns, reset, stale],
+    [state, setSegment, setSubcategory, toggleVariant, setVariants, updateScenario, setOverride, setAssumption, setRuns, loadExample, reset, stale],
   );
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

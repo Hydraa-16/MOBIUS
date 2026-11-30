@@ -1,0 +1,15 @@
+{
+  "variant_id": "var-nexon-ev-45",
+  "complete": false,
+  "gaps": [
+    {
+      "code": "eta_chg",
+      "label": "Charging efficiency",
+      "stage": "parameter",
+      "reason": "Must be sourced separately; the road test reports battery-side efficiency only.",
+      "assumable": true,
+      "unit": "fraction",
+      "hint": "Battery-side ÷ wall-side energy, between 0 and 1."
+    }
+  ]
+}
