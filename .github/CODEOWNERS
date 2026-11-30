@@ -1,0 +1,23 @@
+# Code owners map paths to tracks (docs/team-charter.md).
+# Replace the commented handles with each member's GitHub username, then uncomment.
+*                         @Anasarfeen123
+
+# Track 1 · Data Core & Provenance (Susnata)
+# /db/                    @<susnata-github>
+# /docs/data-model.md     @<susnata-github>
+
+# Track 2 · LCA Engine & Exporter (Adnan)
+# /api/app/engine/        @<adnan-github>
+# /infra/openlca/         @<adnan-github>
+
+# Track 3 · Backend API & Sensitivity (Udarsh)
+# /api/                   @<udarsh-github>
+# /docs/api-contract.md   @<udarsh-github> @Anasarfeen123
+
+# Track 4 · Analytics & Simulation UI (Anas)
+/web/                     @Anasarfeen123
+
+# Track 5 · Source Inspector, AI & DevOps (Siddharth)
+# /tools/                 @<siddharth-github>
+# /docker-compose.yml     @<siddharth-github>
+# /.github/workflows/     @<siddharth-github>

@@ -1,0 +1,37 @@
+# Copy to data/records/<group>/<code>.yaml
+code: grid-cea-v22-fy2025-26          # stable code; UUIDv5 = process:<dataset_version>:<code>
+name: Electricity, all-India grid, weighted average incl. RE, incl. imports
+group: energy
+stage: use                             # materials | components | assembly | distribution | use | maintenance | end_of_life
+value: 0.675
+unit: kg CO2/kWh
+boundary: combustion_only              # combustion_only | well_to_tank | well_to_wheel | cradle_to_gate | gate_to_gate | cradle_to_grave | end_of_life
+gas_basis: co2                         # co2 | co2e
+gwp_set: null                          # required when gas_basis = co2e, e.g. IPCC-AR6-GWP100
+geography: IN
+reference_year: 2025-26
+
+source:
+  citation_key: cea-co2-v22
+  locator: "User Guide V22.0, Appendix C, Table B"
+  document_sha256: null                # sha256 of the preserved file in data/sources/
+  licence: GOI-PUBLICATION
+
+quality:                               # six independent fields (docs/data-quality.md)
+  source_type: government              # government | peer_reviewed | industry | manufacturer | team
+  verification: unverified             # verified only after two-person review
+  origin: india                        # india | foreign_or_generic
+  origin_geography: IN
+  origin_year: 2025
+  transformation: none                 # none | derived | adapted
+  transformation_note: null
+  estimation_basis: measured           # measured | estimated
+  estimation_method: null
+  publication_status: draft            # draft | reviewed | published (placeholder never published)
+
+range: { low: null, high: null, distribution: null }
+alternatives: []                       # rejected values: {citation_key, value, unit, reason}
+
+curated_by: null                       # track number + name
+reviewed_by: null
+notes: ""

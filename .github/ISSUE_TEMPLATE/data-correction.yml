@@ -1,0 +1,19 @@
+name: Data correction
+description: A published or proposed value is wrong (corrections register)
+labels: ["correction", "data"]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Record code or value
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, with evidence
+      description: Source, page, the wrong value, the right value.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Dataset version affected

@@ -1,0 +1,14 @@
+MOBIUS
+Copyright 2026 Team KillCode (VIT Chennai)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The licence covers code only. Data values carry their own licence records in the
+database; preserved source documents are not distributed.
+
+This product uses or interoperates with:
+  - openLCA (GreenDelta GmbH), Mozilla Public License 2.0 — https://www.openlca.org
+  - olca-ipc and olca-schema (GreenDelta GmbH) — https://github.com/GreenDelta
+  - PostgreSQL — PostgreSQL License
+  - FastAPI, Pydantic, SQLAlchemy, NumPy — MIT / BSD licences
+  - React, React Router, Vite — MIT licence
+  - Docker / Docker Compose — Apache License 2.0

@@ -1,0 +1,27 @@
+name: Track task
+description: A unit of work for one track and phase
+labels: ["task"]
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options: ["1 · Data Core & Provenance", "2 · LCA Engine & Exporter", "3 · Backend API & Sensitivity", "4 · Analytics & Simulation UI", "5 · Source Inspector, AI & DevOps"]
+    validations: { required: true }
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase
+      options: ["1 · Spike (30 Nov – 2 Dec)", "2 · Seed dataset (3 – 5 Dec)", "3 · Full model & UI (6 – 9 Dec)", "4 · Validation & freeze (10 – 12 Dec)", "5 · Results & rehearsals (13 – 15 Dec)"]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs doing
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Concrete, checkable criteria. Reference V-checks where relevant.
+    validations: { required: true }

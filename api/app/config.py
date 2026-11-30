@@ -1,0 +1,24 @@
+"""Runtime settings, read from MOBIUS_* environment variables."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="MOBIUS_", env_file=".env", extra="ignore")
+
+    env: Literal["dev", "test", "demo", "prod"] = "dev"
+    database_url: str = "postgresql+psycopg://mobius:mobius@localhost:5432/mobius"
+    engine: Literal["openlca", "numpy"] = "openlca"
+    openlca_url: str = "http://localhost:8080"
+    engine_timeout_s: float = 120.0
+    engine_retries: int = 1
+    cors_origins: list[str] = ["http://localhost:5173"]
+    cache_dir: str = "../data/cache"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

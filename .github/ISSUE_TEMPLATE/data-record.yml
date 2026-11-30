@@ -1,0 +1,32 @@
+name: Data record
+description: Propose or review a seed record for seed-v0.1
+labels: ["data"]
+body:
+  - type: input
+    id: code
+    attributes:
+      label: Record code
+      placeholder: grid-cea-v22-fy2025-26
+    validations: { required: true }
+  - type: dropdown
+    id: group
+    attributes:
+      label: Group
+      options: ["Energy & grid", "Metals", "Battery", "Vehicle specs & BOM", "Assembly, logistics & maintenance", "End of life & rules", "Parameter"]
+    validations: { required: true }
+  - type: textarea
+    id: value
+    attributes:
+      label: Value, unit, boundary, gas basis
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes:
+      label: Source, locator and licence
+      description: Citation, page/table locator, licence code. Do NOT attach the document.
+    validations: { required: true }
+  - type: input
+    id: reviewer
+    attributes:
+      label: Reviewing track (review ring 1→2→3→4→5→1)
+    validations: { required: true }

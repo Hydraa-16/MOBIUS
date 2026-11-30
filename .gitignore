@@ -1,0 +1,37 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+web/dist/
+
+# Data: preserved source documents are never committed (licensing)
+data/sources/*
+!data/sources/.gitkeep
+data/records/proposed/
+
+# Build / demo artefacts
+dist/
+*.log
+
+# openLCA local databases
+*.olca
+openLCA-data*/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store

@@ -1,0 +1,67 @@
+# MOBIUS developer commands. Run `make help`.
+SHELL := /bin/bash
+COMPOSE ?= docker compose
+PSQL = $(COMPOSE) exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-mobius} -d $${POSTGRES_DB:-mobius}
+
+.DEFAULT_GOAL := help
+.PHONY: help up down logs migrate seed db-reset api-dev web-dev test test-api test-web \
+        validate lint fmt openapi demo images-save clean
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
+
+up: ## Start postgres, api and web
+	$(COMPOSE) up -d --build
+
+down: ## Stop the stack
+	$(COMPOSE) down
+
+logs: ## Follow logs
+	$(COMPOSE) logs -f
+
+migrate: ## Apply db/migrations in order
+	@for f in db/migrations/*.sql; do echo "→ $$f"; $(PSQL) -q -f /$$f || exit 1; done
+
+seed: ## Load reference seeds (taxonomy)
+	@for f in db/seeds/*.sql; do echo "→ $$f"; $(PSQL) -q -f /$$f || exit 1; done
+
+db-reset: ## Drop and recreate the mobius schema, then migrate and seed
+	$(PSQL) -c "DROP SCHEMA IF EXISTS mobius CASCADE"
+	$(MAKE) migrate seed
+
+api-dev: ## Run the API locally with reload
+	cd api && uv run uvicorn app.main:app --reload --port 8000
+
+web-dev: ## Run the web app locally
+	cd web && npm run dev
+
+test: test-api test-web ## Run all tests
+
+test-api:
+	cd api && uv run pytest
+
+test-web:
+	cd web && npm test
+
+validate: ## Run the V1–V18 acceptance suite and print status
+	cd api && MOBIUS_TEST_DATABASE_URL=$${MOBIUS_TEST_DATABASE_URL:-postgresql+psycopg://mobius:mobius@localhost:5432/mobius} \
+		uv run pytest tests/validation -q -rs
+
+lint: ## Lint and type-check everything
+	cd api && uv run ruff check . && uv run ruff format --check . && uv run mypy app
+	cd web && npm run lint && npm run typecheck
+
+fmt: ## Auto-format
+	cd api && uv run ruff format . && uv run ruff check --fix .
+
+openapi: ## Export the OpenAPI schema for the web client
+	cd api && uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=2))" > ../web/src/api/openapi.json
+
+demo: ## Offline finale demo (see docs/runbook-demo.md)
+	./scripts/demo.sh
+
+images-save: ## Save built images for offline use
+	mkdir -p dist && docker save $$($(COMPOSE) config --images) -o dist/images.tar
+
+clean: ## Remove build artefacts
+	rm -rf web/dist api/.pytest_cache api/.mypy_cache api/.ruff_cache dist
