@@ -1,0 +1,40 @@
+# Track 4 seed record draft (Phase 2, due 5 Dec 2026). Value pending primary read.
+code: logistics-rail-freight-factor
+name: Rail freight emission factor
+group: assembly-logistics
+stage: distribution
+value: null                      # PENDING: read from the primary source; never estimate here
+unit: kg CO2e/tonne-km
+boundary: well_to_wheel
+gas_basis: co2e
+gwp_set: IPCC-AR6-GWP100
+geography: IN
+reference_year: null
+
+source:
+  citation_key: null
+  locator: null
+  document_sha256: null
+  licence: null
+  candidates:
+    - "Open India Emission Factors (CC0): rail freight"
+    - "Indian Railways / MoR energy statistics (primary)"
+
+quality:
+  source_type: government
+  verification: unverified
+  origin: india                  # set to foreign_or_generic if a proxy is used
+  origin_geography: IN
+  origin_year: null
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }
+alternatives: []
+
+curated_by: "Track 4 · Anas Arfeen"
+reviewed_by: null                # Track 3 (Udarsh) per the review ring 3 → 4
+notes: "Only needed if a rail share is sourced for finished-vehicle logistics."

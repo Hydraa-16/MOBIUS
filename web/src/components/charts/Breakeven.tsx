@@ -1,0 +1,179 @@
+import { useState } from "react";
+import type { Comparison } from "../../api/types";
+import { compact, km, mass, tonnes } from "../../lib/format";
+import { ChartFrame, linear, niceTicks, useTooltip } from "./common";
+
+/** Outcome sentence; a d* beyond the lifetime is "no crossover within lifetime" (methodology §2.3). */
+export function outcomeText(b: Comparison["breakeven"]): string {
+  if (b.within_lifetime === false) return "No crossover within lifetime";
+  return OUTCOME_TEXT[b.outcome];
+}
+
+export const OUTCOME_TEXT: Record<Comparison["breakeven"]["outcome"], string> = {
+  ev_lower_beyond_d: "EV is lower beyond the breakeven distance",
+  ev_lower_from_first_km: "EV is lower from the first kilometre",
+  ev_lower_only_up_to_d: "EV is lower only up to the breakeven distance",
+  ev_never_lower: "EV is never lower within these assumptions",
+  no_crossover: "No crossover: the vehicle with lower fixed emissions stays lower",
+};
+
+/** Cumulative emissions vs distance for both vehicles; crossover marked when it exists. */
+export function Breakeven({
+  data,
+  names,
+  colors,
+  lifetimeKm,
+}: {
+  data: Comparison;
+  names: Record<string, string>;
+  colors: Record<string, string>;
+  lifetimeKm: number;
+}) {
+  const tt = useTooltip();
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const W = 760;
+  const H = 300;
+  const m = { l: 52, r: 96, t: 30, b: 30 };
+  const all = data.cumulative.flatMap((c) => c.points);
+  const xMax = Math.max(...all.map((p) => p[0]));
+  const yTicks = niceTicks(0, Math.max(...all.map((p) => p[1])), 5);
+  const xTicks = niceTicks(0, xMax, 6);
+  const x = linear(0, xTicks.at(-1)!, m.l, W - m.r);
+  const y = linear(0, yTicks.at(-1)!, H - m.b, m.t);
+  const d = data.breakeven.d_star_km;
+  const crossY =
+    d !== null && d > 0
+      ? (() => {
+          const pts = data.cumulative[0].points;
+          const i = pts.findIndex((p) => p[0] >= d);
+          if (i <= 0) return null;
+          const [x0, y0] = pts[i - 1];
+          const [x1, y1] = pts[i];
+          return y0 + ((d - x0) / (x1 - x0)) * (y1 - y0);
+        })()
+      : null;
+  const n = data.cumulative[0].points.length;
+
+  const table = (
+    <div className="table-wrap">
+      <table className="table">
+        <thead>
+          <tr>
+            <th scope="col" className="r">Distance (km)</th>
+            {data.cumulative.map((c) => (
+              <th key={c.variant_id} scope="col" className="r">
+                {names[c.variant_id]} (t CO2e)
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.cumulative[0].points
+            .filter((_, i) => i % 4 === 0 || i === n - 1)
+            .map((p) => (
+              <tr key={p[0]}>
+                <td className="r">{Math.round(p[0]).toLocaleString("en-GB")}</td>
+                {data.cumulative.map((c) => (
+                  <td key={c.variant_id} className="r">
+                    {tonnes(c.points.find((q) => q[0] === p[0])![1])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <ChartFrame
+      title="Breakeven distance"
+      subtitle={outcomeText(data.breakeven)}
+      legend={data.cumulative.map((c) => ({ label: names[c.variant_id], color: colors[c.variant_id], line: true }))}
+      illustrative={data.illustrative}
+      table={table}
+    >
+      <div
+        ref={tt.ref}
+        style={{ position: "relative" }}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          tt.hide();
+        }}
+      >
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`Cumulative emissions over distance. ${outcomeText(data.breakeven)}${d ? ` at about ${km(Math.round(d / 1000) * 1000)}` : ""}.`}
+          onMouseMove={(e) => {
+            const svg = e.currentTarget;
+            const r = svg.getBoundingClientRect();
+            const px = ((e.clientX - r.left) / r.width) * W;
+            const dist = ((px - m.l) / (W - m.r - m.l)) * xTicks.at(-1)!;
+            const idx = Math.max(0, Math.min(n - 1, Math.round((dist / xMax) * (n - 1))));
+            setHoverIdx(idx);
+            const rows = data.cumulative.map(
+              (c) => [names[c.variant_id], mass(c.points[idx][1])] as [string, string],
+            );
+            tt.show(e, km(Math.round(data.cumulative[0].points[idx][0])), rows);
+          }}
+        >
+          {yTicks.map((t) => (
+            <g key={t} className="tick">
+              <line x1={m.l} x2={W - m.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />
+              <text x={m.l - 8} y={y(t) + 4} textAnchor="end">
+                {tonnes(t)}
+              </text>
+            </g>
+          ))}
+          {xTicks.map((t) => (
+            <g key={t} className="tick">
+              <text x={x(t)} y={H - 10} textAnchor="middle">
+                {compact(t)}
+              </text>
+            </g>
+          ))}
+          <text x={m.l - 8} y={m.t - 16} textAnchor="end" className="tick">
+            <tspan style={{ fill: "var(--text-3)" }}>t CO2e</tspan>
+          </text>
+          <line x1={x(lifetimeKm)} x2={x(lifetimeKm)} y1={m.t} y2={H - m.b} stroke="var(--axis)" />
+          <text x={x(lifetimeKm) + 4} y={m.t + 10} style={{ fill: "var(--text-3)" }}>
+            lifetime
+          </text>
+          {data.cumulative.map((c) => {
+            const path = c.points.map((p, i) => `${i ? "L" : "M"}${x(p[0])},${y(p[1])}`).join("");
+            const last = c.points.at(-1)!;
+            return (
+              <g key={c.variant_id}>
+                <path d={path} fill="none" stroke={colors[c.variant_id]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                <circle cx={x(last[0])} cy={y(last[1])} r={4} fill={colors[c.variant_id]} stroke="var(--chart-surface)" strokeWidth={2} />
+                <text x={x(last[0]) + 10} y={y(last[1]) + 4} className="label-strong">
+                  {names[c.variant_id]}
+                </text>
+              </g>
+            );
+          })}
+          {d !== null && d > 0 && d <= xMax && crossY !== null && (
+            <g>
+              <line x1={x(d)} x2={x(d)} y1={y(crossY)} y2={H - m.b} stroke="var(--text-3)" />
+              <circle cx={x(d)} cy={y(crossY)} r={5} fill="var(--sand)" stroke="var(--chart-surface)" strokeWidth={2} />
+              <text x={x(d)} y={y(crossY) - 12} textAnchor="middle" className="label-strong">
+                d* ≈ {km(Math.round(d / 1000) * 1000)}
+              </text>
+            </g>
+          )}
+          {hoverIdx !== null && (
+            <line
+              x1={x(data.cumulative[0].points[hoverIdx][0])}
+              x2={x(data.cumulative[0].points[hoverIdx][0])}
+              y1={m.t}
+              y2={H - m.b}
+              stroke="var(--line-strong)"
+            />
+          )}
+        </svg>
+        {tt.node}
+      </div>
+    </ChartFrame>
+  );
+}

@@ -1,0 +1,24 @@
+# Track 4 parameter draft (Phase 2). Value pending primary read.
+code: distribution_distance_km
+name: Plant-to-dealer distance
+group: parameters
+value: null
+unit: km
+source:
+  citation_key: null
+  locator: null
+  licence: null
+  candidates:
+    - "Tata Motors plant location for each variant (manufacturer)"
+    - "SIAM / dealer distribution data, if any"
+quality:
+  source_type: manufacturer
+  verification: unverified
+  origin: india
+  transformation: none
+  estimation_basis: measured
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+curated_by: "Track 4 · Anas Arfeen"
+reviewed_by: null
+notes: "Plant location for each variant still to confirm; a national average distance would be ESTIMATED."

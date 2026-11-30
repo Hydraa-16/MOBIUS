@@ -43,6 +43,9 @@ services:
     build: ./web
     environment:
       VITE_API_PROXY: http://api:8000
+      MOBIUS_CACHE_DIR: /data/cache
+    volumes:
+      - ./data/cache:/data/cache:ro
     ports:
       - "${WEB_PORT:-5173}:5173"
     depends_on:

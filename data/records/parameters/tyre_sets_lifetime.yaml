@@ -1,0 +1,24 @@
+# Track 4 parameter draft (Phase 2). Value pending primary read.
+code: tyre_sets_lifetime
+name: Tyre sets replaced over lifetime
+group: parameters
+value: null
+unit: count
+source:
+  citation_key: null
+  locator: null
+  licence: null
+  candidates:
+    - "Tyre manufacturer life ratings vs 150,000 km"
+    - "GREET 2 default schedule (PROXY)"
+quality:
+  source_type: manufacturer
+  verification: unverified
+  origin: india
+  transformation: none
+  estimation_basis: measured
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+curated_by: "Track 4 · Anas Arfeen"
+reviewed_by: null
+notes: "Range needed for OAT sensitivity."

@@ -1,0 +1,156 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Scenario } from "../api/types";
+import { canonicalJson } from "../lib/hash";
+
+export const DEFAULT_SCENARIO: Scenario = {
+  dataset_version: "seed-v0.1 (draft)",
+  lifetime_km: 150_000,
+  years: 10,
+  grid_scenario: "constant",
+  blend: "E20",
+  full_chain: false,
+  occupancy: 1,
+  battery_replacement: 0,
+  cell_country: "IN",
+  overrides: {},
+  user_assumptions: [],
+};
+
+export interface AssessmentState {
+  segment: string | null;
+  subcategory: string | null;
+  variantIds: string[];
+  scenario: Scenario;
+  runIds: string[];
+  /** Canonical scenario the current runs were made with (for the "stale" state). */
+  ranWith: string | null;
+}
+
+const INITIAL: AssessmentState = {
+  segment: null,
+  subcategory: null,
+  variantIds: [],
+  scenario: DEFAULT_SCENARIO,
+  runIds: [],
+  ranWith: null,
+};
+
+const KEY = "mobius.assessment.v1";
+
+function load(): AssessmentState {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return INITIAL;
+    const parsed = JSON.parse(raw) as Partial<AssessmentState>;
+    return { ...INITIAL, ...parsed, scenario: { ...DEFAULT_SCENARIO, ...(parsed.scenario ?? {}) } };
+  } catch {
+    return INITIAL;
+  }
+}
+
+interface Api {
+  state: AssessmentState;
+  setSegment(code: string): void;
+  setSubcategory(code: string): void;
+  toggleVariant(id: string): void;
+  setVariants(ids: string[]): void;
+  updateScenario(patch: Partial<Scenario>): void;
+  setOverride(code: string, value: number | null): void;
+  setAssumption(code: string, value: number | null): void;
+  setRuns(ids: string[]): void;
+  reset(): void;
+  stale: boolean;
+}
+
+const Ctx = createContext<Api | null>(null);
+
+export function AssessmentProvider({ children, initial }: { children: ReactNode; initial?: Partial<AssessmentState> }) {
+  const [state, setState] = useState<AssessmentState>(() => ({ ...load(), ...initial }));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      /* storage unavailable: state still works for this tab */
+    }
+  }, [state]);
+
+  const setSegment = useCallback(
+    (code: string) =>
+      setState((s) => (s.segment === code ? s : { ...s, segment: code, subcategory: null, variantIds: [] })),
+    [],
+  );
+  const setSubcategory = useCallback(
+    (code: string) => setState((s) => (s.subcategory === code ? s : { ...s, subcategory: code, variantIds: [] })),
+    [],
+  );
+  const toggleVariant = useCallback(
+    (id: string) =>
+      setState((s) => {
+        const has = s.variantIds.includes(id);
+        const next = has ? s.variantIds.filter((v) => v !== id) : [...s.variantIds, id].slice(-2);
+        return { ...s, variantIds: next };
+      }),
+    [],
+  );
+  const setVariants = useCallback((ids: string[]) => setState((s) => ({ ...s, variantIds: ids.slice(0, 2) })), []);
+  const updateScenario = useCallback(
+    (patch: Partial<Scenario>) => setState((s) => ({ ...s, scenario: { ...s.scenario, ...patch } })),
+    [],
+  );
+  const setOverride = useCallback(
+    (code: string, value: number | null) =>
+      setState((s) => {
+        const overrides = { ...s.scenario.overrides };
+        if (value === null) delete overrides[code];
+        else overrides[code] = value;
+        return { ...s, scenario: { ...s.scenario, overrides } };
+      }),
+    [],
+  );
+  const setAssumption = useCallback(
+    (code: string, value: number | null) =>
+      setState((s) => {
+        const overrides = { ...s.scenario.overrides };
+        let ua = s.scenario.user_assumptions.filter((c) => c !== code);
+        if (value === null || Number.isNaN(value)) delete overrides[code];
+        else {
+          overrides[code] = value;
+          ua = [...ua, code];
+        }
+        return { ...s, scenario: { ...s.scenario, overrides, user_assumptions: ua.sort() } };
+      }),
+    [],
+  );
+  const setRuns = useCallback(
+    (ids: string[]) => setState((s) => ({ ...s, runIds: ids, ranWith: canonicalJson(s.scenario) })),
+    [],
+  );
+  const reset = useCallback(() => setState(INITIAL), []);
+
+  const stale = state.ranWith !== null && state.ranWith !== canonicalJson(state.scenario);
+
+  const api = useMemo<Api>(
+    () => ({
+      state,
+      setSegment,
+      setSubcategory,
+      toggleVariant,
+      setVariants,
+      updateScenario,
+      setOverride,
+      setAssumption,
+      setRuns,
+      reset,
+      stale,
+    }),
+    [state, setSegment, setSubcategory, toggleVariant, setVariants, updateScenario, setOverride, setAssumption, setRuns, reset, stale],
+  );
+  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+}
+
+export function useAssessment(): Api {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useAssessment outside AssessmentProvider");
+  return v;
+}

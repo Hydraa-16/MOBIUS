@@ -1,0 +1,40 @@
+# Track 4 seed record draft (Phase 2, due 5 Dec 2026). Value pending primary read.
+code: logistics-road-freight-factor
+name: Road freight emission factor, car carrier truck
+group: assembly-logistics
+stage: distribution
+value: null                      # PENDING: read from the primary source; never estimate here
+unit: kg CO2e/tonne-km
+boundary: well_to_wheel
+gas_basis: co2e
+gwp_set: IPCC-AR6-GWP100
+geography: IN
+reference_year: null
+
+source:
+  citation_key: null
+  locator: null
+  document_sha256: null
+  licence: null
+  candidates:
+    - "Open India Emission Factors (CC0): road freight factor (AI-extracted by its author; check each value against its primary source)"
+    - "ICCT India heavy-duty / freight studies (INDUSTRY)"
+
+quality:
+  source_type: government
+  verification: unverified
+  origin: india                  # set to foreign_or_generic if a proxy is used
+  origin_geography: IN
+  origin_year: null
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }
+alternatives: []
+
+curated_by: "Track 4 · Anas Arfeen"
+reviewed_by: null                # Track 3 (Udarsh) per the review ring 3 → 4
+notes: "Boundary must match the slot: a combustion-only factor cannot fill a well-to-wheel slot (V2)."

@@ -1,39 +1,50 @@
-import { useEffect, useState } from "react";
-import { NavLink, Route, Routes } from "react-router-dom";
-import { api } from "./api/client";
-import type { Health } from "./api/types";
-import { ModeBanner } from "./components/ModeBanner";
-import { Comparison } from "./pages/Comparison";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AppShell } from "./components/AppShell";
+import { AssessmentProvider } from "./context/AssessmentContext";
+import { CatalogProvider } from "./context/CatalogContext";
+import { DataProvider } from "./context/DataContext";
+import { InspectorProvider } from "./context/InspectorContext";
+import type { DataSource } from "./data/source";
+import { AssessLayout } from "./pages/assess/AssessLayout";
+import { Compare } from "./pages/Compare";
 import { CuratorReview } from "./pages/CuratorReview";
-import { ScenarioSetup } from "./pages/ScenarioSetup";
+import { Database } from "./pages/Database";
+import { Home } from "./pages/Home";
+import { Methodology } from "./pages/Methodology";
+import { Overview } from "./pages/Overview";
+import { Reports } from "./pages/Reports";
+import { ResultsPage } from "./pages/results/ResultsPage";
 
-export default function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-
-  useEffect(() => {
-    api.health().then(setHealth).catch(() => setHealth(null));
-  }, []);
-
-  const mode = health?.status === "ok" ? "live" : "cached";
-
+export function AppRoutes() {
   return (
-    <div className="app">
-      <header className="topbar">
-        <span className="brand">MOBIUS</span>
-        <nav>
-          <NavLink to="/">Scenario</NavLink>
-          <NavLink to="/compare">Comparison</NavLink>
-          <NavLink to="/curate">Curator</NavLink>
-        </nav>
-      </header>
-      <ModeBanner mode={mode} />
-      <main>
-        <Routes>
-          <Route path="/" element={<ScenarioSetup />} />
-          <Route path="/compare" element={<Comparison />} />
-          <Route path="/curate" element={<CuratorReview />} />
-        </Routes>
-      </main>
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/app" element={<AppShell />}>
+        <Route index element={<Overview />} />
+        <Route path="assess" element={<Navigate to="/app/assess/vehicle" replace />} />
+        <Route path="assess/:step" element={<AssessLayout />} />
+        <Route path="results" element={<ResultsPage />} />
+        <Route path="compare" element={<Compare />} />
+        <Route path="database" element={<Database />} />
+        <Route path="methodology" element={<Methodology />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="curate" element={<CuratorReview />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App({ source }: { source?: DataSource }) {
+  return (
+    <DataProvider source={source}>
+      <CatalogProvider>
+        <AssessmentProvider>
+          <InspectorProvider>
+            <AppRoutes />
+          </InspectorProvider>
+        </AssessmentProvider>
+      </CatalogProvider>
+    </DataProvider>
   );
 }

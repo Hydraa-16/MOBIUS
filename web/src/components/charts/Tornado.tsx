@@ -1,0 +1,118 @@
+import type { Tornado as TornadoData } from "../../api/types";
+import { compact, mass, num, signed } from "../../lib/format";
+import { ChartFrame, hbar, linear, niceTicks, useTooltip } from "./common";
+
+/**
+ * One-at-a-time sensitivity of the EV − petrol difference. Each bar spans the change in the
+ * difference when the parameter moves from its low to its high sourced bound.
+ */
+export function Tornado({ data }: { data: TornadoData }) {
+  const tt = useTooltip();
+  const W = 760;
+  const left = 220;
+  const right = 24;
+  const barH = 14;
+  const rowH = 30;
+  const top = 18;
+  const axisH = 26;
+  const H = top + data.bars.length * rowH + axisH;
+  const vals = data.bars.flatMap((b) => [b.low_difference, b.high_difference, 0]);
+  const ext = Math.max(...vals.map(Math.abs)) || 1;
+  const ticks = niceTicks(-ext, ext, 6);
+  const x = linear(ticks[0], ticks.at(-1)!, left, W - right);
+  const color = "var(--moss)";
+
+  const table = (
+    <div className="table-wrap">
+      <table className="table">
+        <thead>
+          <tr>
+            <th scope="col">Parameter</th>
+            <th scope="col" className="r">Low bound</th>
+            <th scope="col" className="r">Δ at low (kg)</th>
+            <th scope="col" className="r">High bound</th>
+            <th scope="col" className="r">Δ at high (kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.bars.map((b) => (
+            <tr key={b.code}>
+              <th scope="row">{b.label}</th>
+              <td className="r">
+                {num(b.low_value)} {b.unit}
+              </td>
+              <td className="r">{Math.round(b.low_difference).toLocaleString("en-GB")}</td>
+              <td className="r">
+                {num(b.high_value)} {b.unit}
+              </td>
+              <td className="r">{Math.round(b.high_difference).toLocaleString("en-GB")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  return (
+    <ChartFrame
+      title="What moves the result"
+      subtitle={`Change in the EV − petrol lifecycle difference (baseline ${signed(data.baseline_difference)}) when one parameter moves across its sourced range`}
+      illustrative={data.illustrative}
+      table={table}
+    >
+      {data.bars.length === 0 ? (
+        <p className="muted">No parameter has a sourced range yet, so nothing is sampled.</p>
+      ) : (
+        <div ref={tt.ref} style={{ position: "relative" }}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Tornado sensitivity chart">
+            <text x={x(0)} y={10} textAnchor="middle" className="tick">
+              <tspan style={{ fill: "var(--text-3)" }}>← EV advantage grows · EV advantage shrinks →</tspan>
+            </text>
+            {ticks.map((t) => (
+              <g key={t} className="tick">
+                <line x1={x(t)} x2={x(t)} y1={top} y2={H - axisH} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />
+                <text x={x(t)} y={H - 8} textAnchor="middle">
+                  {t > 0 ? "+" : ""}
+                  {compact(t)}
+                </text>
+              </g>
+            ))}
+            {data.bars.map((b, i) => {
+              const y = top + i * rowH + (rowH - barH) / 2;
+              const lo = Math.min(b.low_difference, b.high_difference);
+              const hi = Math.max(b.low_difference, b.high_difference);
+              const rows: [string, string][] = [
+                [`At ${num(b.low_value)} ${b.unit}`, signed(b.low_difference)],
+                [`At ${num(b.high_value)} ${b.unit}`, signed(b.high_difference)],
+                ["Span", mass(hi - lo)],
+              ];
+              return (
+                <g key={b.code}>
+                  <text x={0} y={y + barH / 2 + 4} className="label-strong">
+                    {b.label}
+                  </text>
+                  {lo < 0 && <path className="mark" d={hbar(x(0), x(lo), y, barH)} fill={color} />}
+                  {hi > 0 && <path className="mark" d={hbar(x(0), x(hi), y, barH)} fill={color} opacity={0.55} />}
+                  <rect
+                    className="hit"
+                    x={x(lo) - 4}
+                    y={y - 6}
+                    width={Math.max(x(hi) - x(lo), 8) + 8}
+                    height={barH + 12}
+                    tabIndex={0}
+                    aria-label={`${b.label}: ${rows.map((r) => r.join(" ")).join("; ")}`}
+                    onMouseMove={(e) => tt.show(e, b.label, rows)}
+                    onMouseLeave={tt.hide}
+                    onFocus={(e) => tt.showAt(e.currentTarget, b.label, rows)}
+                    onBlur={tt.hide}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+          {tt.node}
+        </div>
+      )}
+    </ChartFrame>
+  );
+}

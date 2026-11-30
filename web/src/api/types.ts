@@ -1,8 +1,22 @@
-// Mirrors app/routers/*.py. Keep in sync with docs/api-contract.md (frozen 30 Nov 2026).
+// /api/v1 contract types. Mirrors docs/api-contract.md.
+// Taxonomy + health are implemented by the API; run/result/comparison types are the
+// Track 4 proposal pending Track 3 sign-off (see "Proposed resources" in the contract).
+
 export type Tier = "A" | "B" | "C";
 export type FunctionalUnit = "vehicle_km" | "passenger_km" | "tonne_km";
-export type Mode = "live" | "cached";
-export type EngineKind = "openlca-ipc" | "numpy-fallback";
+export type DataMode = "live" | "cached" | "illustrative";
+export type EngineKind = "openlca-ipc" | "numpy-fallback" | "illustrative-model";
+
+export const STAGES = [
+  "materials",
+  "components",
+  "assembly",
+  "distribution",
+  "use",
+  "maintenance",
+  "end_of_life",
+] as const;
+export type Stage = (typeof STAGES)[number];
 
 export interface Health {
   status: "ok" | "degraded";
@@ -12,6 +26,7 @@ export interface Health {
   engine_reachable: boolean;
 }
 
+// ---------------------------------------------------------------- taxonomy
 export interface Subcategory {
   code: string;
   name: string;
@@ -31,11 +46,210 @@ export interface Powertrain {
   name: string;
 }
 
+export type PairStatus = "planned_mvp" | "stretch_goal" | "data_pending";
+
 export interface Pair {
   subcategory_code: string;
   powertrain_code: string;
   tier: Tier;
-  status: "planned_mvp" | "stretch_goal" | "data_pending";
+  status: PairStatus;
+}
+
+// ---------------------------------------------------------------- provenance
+/** The six independent quality fields (docs/data-quality.md). */
+export interface QualityFields {
+  source_type: "government" | "peer_reviewed" | "industry" | "manufacturer" | "team";
+  verification: "verified" | "unverified";
+  origin: "india" | "foreign_or_generic";
+  transformation: "none" | "derived" | "adapted";
+  estimation_basis: "measured" | "estimated";
+  publication_status: "draft" | "reviewed" | "published" | "placeholder";
+}
+
+export interface SourceRef {
+  id: string;
+  citation_key: string;
+  title: string;
+  publisher?: string;
+  edition?: string;
+  locator: string;
+  licence_code?: string;
+}
+
+// ---------------------------------------------------------------- variants & parameters
+export interface Variant {
+  id: string;
+  subcategory_code: string;
+  powertrain_code: string;
+  sub_type: string | null;
+  make: string;
+  model: string;
+  variant: string;
+  model_year: number | null;
+  kerb_weight_kg: number | null;
+  functional_unit: FunctionalUnit;
+  dataset_version: string;
+}
+
+export type ParameterStatus = "sourced" | "assumption" | "source_required";
+
+export interface ParameterDef {
+  code: string;
+  label: string;
+  unit: string;
+  /** Base value; null when the source is still required. */
+  base: number | null;
+  low: number | null;
+  high: number | null;
+  step: number;
+  applies_to: string[]; // powertrain codes; empty = all
+  status: ParameterStatus;
+  why: string;
+  source: SourceRef | null;
+  quality: QualityFields | null;
+  note?: string;
+}
+
+export interface CoverageGap {
+  code: string;
+  label: string;
+  stage: Stage | "parameter" | "scenario";
+  reason: string;
+  /** Whether an exploratory run may fill this gap with an explicit user assumption. */
+  assumable: boolean;
+  unit?: string;
+  hint?: string;
+}
+
+export interface Coverage {
+  variant_id: string;
+  complete: boolean;
+  gaps: CoverageGap[];
+}
+
+// ---------------------------------------------------------------- scenario & runs
+export type GridScenario = "constant" | "switch_to_renewables" | "high_ambition" | "user_defined";
+export type Blend = "E0" | "E10" | "E20";
+
+export interface Scenario {
+  dataset_version: string;
+  lifetime_km: number;
+  years: number;
+  grid_scenario: GridScenario;
+  blend: Blend;
+  full_chain: boolean;
+  occupancy: number;
+  battery_replacement: 0 | 1;
+  cell_country: "IN" | "CN";
+  /** Adjusted values for sourced parameters, and values for gaps the user chose to assume. */
+  overrides: Record<string, number>;
+  /** Codes in `overrides` that are user assumptions filling a SOURCE_REQUIRED gap. */
+  user_assumptions: string[];
+}
+
+export interface RunCreate {
+  variant_id: string;
+  scenario: Scenario;
+}
+
+export type RunStatus = "queued" | "running" | "succeeded" | "failed";
+
+export interface Run {
+  id: string;
+  variant_id: string;
+  status: RunStatus;
+  snapshot_hash: string;
+  dataset_version: string;
+  engine: EngineKind;
+  mode: DataMode;
+  created_at: string;
+  finished_at: string | null;
+  error: { code: string; message: string } | null;
+}
+
+export interface StageResult {
+  stage: Stage;
+  kg_co2e: number;
+}
+
+export interface InputUse {
+  code: string;
+  label: string;
+  stage: Stage;
+  value: number;
+  unit: string;
+  share_of_total: number;
+  source: SourceRef | null;
+  quality: QualityFields;
+}
+
+export interface QualityShares {
+  /** Per field: value → share of total (each field sums to 1). */
+  by_field: Record<keyof QualityFields, Record<string, number>>;
+  /** Overlapping flags, reported separately. */
+  proxy: number;
+  adapted: number;
+  estimated: number;
+  /** Share resting on values the user typed to fill a gap. */
+  user_assumption: number;
+}
+
+export interface RunResult {
+  run_id: string;
+  variant_id: string;
+  snapshot_hash: string;
+  dataset_version: string;
+  engine: EngineKind;
+  mode: DataMode;
+  illustrative: boolean;
+  functional_unit: FunctionalUnit;
+  lifetime_km: number;
+  total_kg_co2e: number;
+  stages: StageResult[];
+  /** Substitution credits, reported separately, always <= 0, never netted. */
+  eol_credit_kg_co2e: number;
+  /** F: fixed lifecycle emissions counted at purchase. */
+  fixed_kg_co2e: number;
+  /** v: distance-dependent emissions per km (use + maintenance). */
+  per_km_kg_co2e: number;
+  quality_shares: QualityShares;
+  inputs: InputUse[];
+  scenario: Scenario;
+  versions: Record<string, string>;
+}
+
+// ---------------------------------------------------------------- comparison & sensitivity
+export type BreakevenOutcome =
+  | "ev_lower_beyond_d"
+  | "ev_lower_from_first_km"
+  | "ev_lower_only_up_to_d"
+  | "ev_never_lower"
+  | "no_crossover";
+
+export interface Comparison {
+  run_ids: [string, string];
+  comparable: boolean;
+  reasons: string[];
+  difference_kg_co2e: number; // EV − ICE
+  breakeven: { outcome: BreakevenOutcome; d_star_km: number | null; within_lifetime: boolean | null };
+  cumulative: { variant_id: string; points: [number, number][] }[];
+  illustrative: boolean;
+}
+
+export interface TornadoBar {
+  code: string;
+  label: string;
+  unit: string;
+  low_value: number;
+  high_value: number;
+  low_difference: number;
+  high_difference: number;
+}
+
+export interface Tornado {
+  baseline_difference: number;
+  bars: TornadoBar[];
+  illustrative: boolean;
 }
 
 export interface ApiErrorBody {

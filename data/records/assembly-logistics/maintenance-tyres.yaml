@@ -1,0 +1,40 @@
+# Track 4 seed record draft (Phase 2, due 5 Dec 2026). Value pending primary read.
+code: maintenance-tyres
+name: Replacement tyres over lifetime
+group: assembly-logistics
+stage: maintenance
+value: null                      # PENDING: read from the primary source; never estimate here
+unit: kg CO2e/tyre
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: IPCC-AR6-GWP100
+geography: IN
+reference_year: null
+
+source:
+  citation_key: null
+  locator: null
+  document_sha256: null
+  licence: null
+  candidates:
+    - "GREET 2 vehicle-cycle: tyre replacement schedule and tyre production burden (PROXY)"
+    - "Indian tyre-industry LCA or ATMA disclosures, if any (preferred)"
+
+quality:
+  source_type: peer_reviewed
+  verification: unverified
+  origin: india                  # set to foreign_or_generic if a proxy is used
+  origin_geography: IN
+  origin_year: null
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }
+alternatives: []
+
+curated_by: "Track 4 · Anas Arfeen"
+reviewed_by: null                # Track 3 (Udarsh) per the review ring 3 → 4
+notes: "Distance-dependent: counted in v (per-km term) so the breakeven view includes it (methodology §2.3)."

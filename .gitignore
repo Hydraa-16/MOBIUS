@@ -35,3 +35,6 @@ openLCA-data*/
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
+test-results/
+playwright-report/
+*.tsbuildinfo

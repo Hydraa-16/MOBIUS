@@ -1,0 +1,125 @@
+/* MOBIUS design tokens. Decisions: docs/design/13_Decisions.md */
+:root {
+  color-scheme: dark;
+
+  /* Brand */
+  --forest: #0e1f17;
+  --forest-2: #13271d;
+  --forest-3: #1a3326;
+  --forest-4: #234232;
+  --sage: #2e5e45;
+  --moss: #8daf8f;
+  --pale-moss: #c6d8b8;
+  --sand: #edebe3;
+  --charcoal: #1a1a1a;
+
+  /* Roles (dark, default) */
+  --bg: var(--forest);
+  --surface: var(--forest-2);
+  --surface-raised: var(--forest-3);
+  --surface-hover: var(--forest-4);
+  --line: rgba(237, 235, 227, 0.1);
+  --line-strong: rgba(237, 235, 227, 0.2);
+  --text: var(--sand);
+  --text-2: #b4bcb3;
+  --text-3: #8a948b;
+  --accent: var(--moss);
+  --accent-ink: #0e1f17;
+  --accent-soft: rgba(141, 175, 143, 0.14);
+  --focus: var(--pale-moss);
+
+  /* Status (fixed; always paired with icon + word) */
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --good-text: #63c66f;
+  --warning-text: #f5c251;
+  --critical-text: #f08a8a;
+
+  /* Mode banner */
+  --live: #2e5e45;
+  --cached: #6b5310;
+  --illustrative: #4a3d6e;
+
+  /* Chart chrome */
+  --chart-surface: var(--forest-2);
+  --grid: #24392d;
+  --axis: #3c5446;
+
+  /* Validated series: petrol vs EV (all pairs) */
+  --series-ice: #9b8de6;
+  --series-ev: #4fae6a;
+
+  /* Validated stage order (adjacent pairs) */
+  --stage-materials: #338ced;
+  --stage-components: #e76624;
+  --stage-assembly: #00a888;
+  --stage-distribution: #d28e05;
+  --stage-use: #e24d8b;
+  --stage-maintenance: #0aac23;
+  --stage-end_of_life: #9887ef;
+
+  /* Type */
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope Variable", Manrope, var(--font-sans);
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+  --fs-hero: clamp(2.25rem, 4.5vw, 3.75rem);
+
+  /* Space & shape */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-panel: 240ms;
+
+  --sidebar-w: 232px;
+}
+
+/* Warm ivory theme for reports and documentation */
+[data-theme="ivory"] {
+  color-scheme: light;
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --surface-raised: #efede6;
+  --surface-hover: #e6e3da;
+  --line: rgba(14, 31, 23, 0.1);
+  --line-strong: rgba(14, 31, 23, 0.2);
+  --text: #0e1f17;
+  --text-2: #3f4b43;
+  --text-3: #66706a;
+  --accent: #2e5e45;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(46, 94, 69, 0.1);
+  --focus: #2e5e45;
+  --chart-surface: #ffffff;
+  --grid: #e7e5df;
+  --axis: #c2c0b8;
+  --good-text: #006c10;
+  --warning-text: #8a5a00;
+  --critical-text: #b42324;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-panel: 0ms;
+  }
+}
