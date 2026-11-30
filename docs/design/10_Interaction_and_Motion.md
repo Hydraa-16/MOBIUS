@@ -1,35 +1,26 @@
-# Interaction & Motion
+# 10 · Interaction and motion
 
-## Principles
-- Motion is purposeful and understated.
-- Maintain clear feedback for user actions.
-- Preserve context during investigation.
-- Respect reduced-motion settings.
-- Keep animations performant and non-blocking.
+## Signature: the stage lens
 
-## Signature interactions
-### Lifecycle ribbon
-Use subtle movement or surface transitions in hero and section contexts. It should not be required to understand the page.
+Hovering or focusing any stage (a ribbon segment, a legend chip, a stage bar, an input row) sets the lens. That stage stays lit, and every other stage dims to 20% across the ribbon, the stage bars and the inputs table at once. Clicking a legend chip pins the lens; clicking a mark opens the inspector.
 
-### Source inspection
-Clicking a figure or chart segment opens a contextual inspector with source and calculation information.
+## Exploratory vs official
 
-### Assumption lens
-Allow users to change supported assumptions and understand how the result changes. Clearly distinguish exploratory scenarios from saved or official calculation runs.
+Any scenario change after a run marks the results **stale**. The ledger dims, a warning reads *Scenario changed since this run*, and the run status turns amber. Nothing recalculates silently. Re-run makes the results current again.
 
-### Scenario comparison
-Keep options, units, boundaries and assumptions visible during comparison.
+## Motion grammar
 
-### Reproducibility panel
-Display dataset versions, model configuration and run metadata from actual calculation records.
+| Moment | Motion |
+|---|---|
+| Control state (hover, press, toggle) | 140 ms, `cubic-bezier(.16,1,.3,1)` |
+| Panel and tab changes | 200 ms fade or colour |
+| Ribbon segments when a run lands | 420 ms flex-basis morph |
+| Drawer | 420 ms slide plus blur-in |
+| Popover | 200 ms drop plus scale |
+| Homepage panes | 14 s drift, a few pixels |
+
+Under `prefers-reduced-motion` every duration drops to 0 and the drift and shimmer stop.
 
 ## States
-Define explicit:
-- Loading.
-- Empty.
-- Error.
-- Invalid input.
-- Calculation in progress.
-- Calculation complete.
-- Stale data or changed assumptions.
-- Unsupported scenario.
+
+Loading (skeleton bars), empty (choose vehicles, run to see results), error (with code and retry), invalid input (under the field), run blocked (with reason), calculating, up to date, stale, not comparable, runs no longer available (re-run), CACHED read-only.

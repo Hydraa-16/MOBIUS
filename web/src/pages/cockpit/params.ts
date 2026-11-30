@@ -1,0 +1,86 @@
+import type { Coverage, CoverageGap, Run } from "../../api/types";
+import { useAssessment } from "../../context/AssessmentContext";
+import { useSource } from "../../context/DataContext";
+import { ApiError, type DataSource } from "../../data/source";
+import { num } from "../../lib/format";
+import { useAsync } from "../../lib/useAsync";
+
+/** Scenario panel groups, in reading order. */
+export const GROUPS: { id: string; title: string; codes: string[] }[] = [
+  { id: "life", title: "Lifetime", codes: ["lifetime_km"] },
+  { id: "elec", title: "Electricity · EV use", codes: ["grid_ef", "lambda_td", "eta_batt", "eta_chg"] },
+  { id: "fuel", title: "Fuel · petrol use", codes: ["fe_test", "k_rw", "density", "ef_fuel", "ncv"] },
+  { id: "batt", title: "Battery", codes: ["battery_kwh", "battery_ef"] },
+];
+
+/** Physical bounds for field validation (not the sourced range). */
+export const BOUNDS: Record<string, [number, number]> = {
+  fraction: [0, 1],
+  ratio: [0.3, 1.5],
+  "km/kWh": [1, 20],
+  "km/L": [3, 40],
+  "kg/L": [0.6, 0.9],
+  km: [10_000, 600_000],
+  "kg CO2/kWh": [0, 2],
+  "kg CO2e/kWh": [10, 500],
+  "kg CO2/GJ": [40, 100],
+  "MJ/kg": [30, 60],
+  kWh: [1, 200],
+  kg: [300, 4000],
+  g: [100, 2000],
+};
+
+export function validate(value: number, unit: string): string | null {
+  if (!Number.isFinite(value)) return "Enter a number.";
+  const b = BOUNDS[unit];
+  if (b && (value < b[0] || value > b[1])) return `Must be between ${num(b[0])} and ${num(b[1])} ${unit}.`;
+  if (unit === "fraction" && value === 0) return "Must be greater than 0.";
+  return null;
+}
+
+export function useCoverage(variantIds: string[]) {
+  const source = useSource();
+  const { state } = useAssessment();
+  const s = state.scenario;
+  return useAsync<Coverage[]>(
+    () => Promise.all(variantIds.map((id) => source.coverage(id, s))),
+    [source, variantIds.join(","), s.user_assumptions.join(","), s.full_chain],
+  );
+}
+
+const POLL_MS = 250;
+const TIMEOUT_MS = 125_000; // engine timeout is 120 s (architecture.md)
+
+/** Create one run per variant and wait for all of them (V8: no stuck jobs, timeout surfaced). */
+export async function runAll(source: DataSource, variantIds: string[], scenario: Parameters<DataSource["createRun"]>[0]["scenario"]) {
+  const created = await Promise.all(variantIds.map((id) => source.createRun({ variant_id: id, scenario })));
+  const t0 = Date.now();
+  const done: Run[] = [];
+  for (const r of created) {
+    for (;;) {
+      const cur = await source.run(r.id);
+      if (cur.status === "succeeded" || cur.status === "failed") {
+        done.push(cur);
+        break;
+      }
+      if (Date.now() - t0 > TIMEOUT_MS) throw new ApiError(504, "ENGINE_TIMEOUT", "The run did not finish within 120 s.");
+      await new Promise((res) => setTimeout(res, POLL_MS));
+    }
+  }
+  const failed = done.find((r) => r.status === "failed");
+  if (failed) throw new ApiError(500, failed.error?.code ?? "RUN_FAILED", failed.error?.message ?? "The run failed.");
+  return done;
+}
+
+/** Open gaps across vehicles, one entry per code; scenario-wide gaps are tagged as such. */
+export function uniqueGaps(coverage: Coverage[] | undefined): { g: CoverageGap; variantId: string; scope: "variant" | "scenario" }[] {
+  const seen = new Set<string>();
+  const out: { g: CoverageGap; variantId: string; scope: "variant" | "scenario" }[] = [];
+  for (const c of coverage ?? [])
+    for (const g of c.gaps) {
+      if (seen.has(g.code)) continue;
+      seen.add(g.code);
+      out.push({ g, variantId: c.variant_id, scope: g.stage === "scenario" ? "scenario" : "variant" });
+    }
+  return out;
+}

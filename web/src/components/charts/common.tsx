@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../Icon";
 
 /** Round tick values covering [min, max]. Always includes 0 when the domain spans it. */
@@ -48,9 +48,21 @@ export interface TooltipData {
   rows: [string, string][];
 }
 
-export function useTooltip() {
+/**
+ * Tooltip state plus the chart's measured width, so every chart draws at its real pixel size
+ * (text stays 11px in a half-width panel instead of shrinking with a scaled viewBox).
+ */
+export function useTooltip(minWidth = 420) {
   const ref = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<TooltipData | null>(null);
+  const [width, setWidth] = useState(minWidth);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setWidth(Math.max(minWidth, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [minWidth]);
   const show = useCallback((e: { clientX: number; clientY: number }, title: string, rows: [string, string][]) => {
     const box = ref.current?.getBoundingClientRect();
     if (!box) return;
@@ -65,7 +77,7 @@ export function useTooltip() {
   }, []);
   const hide = useCallback(() => setTip(null), []);
   const node = tip ? (
-    <div className="chart-tooltip" style={{ left: tip.x, top: tip.y }} role="tooltip">
+    <div className="tooltip" style={{ left: tip.x, top: tip.y }} role="tooltip">
       <div className="t-title">{tip.title}</div>
       {tip.rows.map(([k, v]) => (
         <div className="t-row" key={k}>
@@ -75,7 +87,7 @@ export function useTooltip() {
       ))}
     </div>
   ) : null;
-  return { ref, show, showAt, hide, node };
+  return { ref, show, showAt, hide, node, width };
 }
 
 export interface LegendItem {
@@ -98,8 +110,8 @@ export function Legend({ items }: { items: LegendItem[] }) {
 }
 
 /**
- * Card wrapper for every chart: title, legend, a table-view twin (WCAG-clean equivalent),
- * and an ILLUSTRATIVE watermark when the data is not from the engine.
+ * Glass panel for every chart: title, legend, a table-view twin (WCAG-clean equivalent), and an
+ * ILLUSTRATIVE tag when the data is not from the engine. `lens` dims marks outside the active stage.
  */
 export function ChartFrame({
   title,
@@ -108,6 +120,8 @@ export function ChartFrame({
   table,
   illustrative,
   actions,
+  lens,
+  className = "",
   children,
 }: {
   title: string;
@@ -116,41 +130,40 @@ export function ChartFrame({
   table: ReactNode;
   illustrative: boolean;
   actions?: ReactNode;
+  lens?: string | null;
+  className?: string;
   children: ReactNode;
 }) {
   const [asTable, setAsTable] = useState(false);
   return (
-    <section className="card chart-card" aria-label={title}>
-      <div className="card-head">
+    <section className={`glass panel chart-card ${className}`} aria-label={title}>
+      <header className="panel-head">
         <div>
-          <h3>{title}</h3>
-          {subtitle && <p className="subtle" style={{ fontSize: "var(--fs-xs)", marginTop: 2 }}>{subtitle}</p>}
+          <h2>{title}</h2>
+          {subtitle && <p className="sub">{subtitle}</p>}
         </div>
-        <div className="row">
+        <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
+          {illustrative && (
+            <span className="badge" style={{ color: "var(--mode-illustrative)", borderColor: "rgba(183,168,242,0.3)" }} title="Not engine results; do not quote">
+              ILLUSTRATIVE
+            </span>
+          )}
           {actions}
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            aria-pressed={asTable}
-            onClick={() => setAsTable((v) => !v)}
-          >
+          <button type="button" className="btn btn-ghost btn-sm" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>
             <Icon name={asTable ? "chart" : "table"} /> {asTable ? "Chart" : "Table"}
           </button>
         </div>
+      </header>
+      <div className="panel-body">
+        {asTable ? (
+          table
+        ) : (
+          <div className="chart" data-lens={lens ?? undefined}>
+            {legend && legend.length > 1 && <Legend items={legend} />}
+            {children}
+          </div>
+        )}
       </div>
-      {asTable ? (
-        table
-      ) : (
-        <div className="chart">
-          {legend && legend.length > 1 && <Legend items={legend} />}
-          {children}
-          {illustrative && (
-            <div className="watermark" aria-hidden="true">
-              ILLUSTRATIVE
-            </div>
-          )}
-        </div>
-      )}
     </section>
   );
 }

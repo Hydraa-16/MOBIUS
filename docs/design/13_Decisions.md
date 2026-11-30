@@ -1,64 +1,47 @@
-# 13 · Decisions: blueprint × MOBIUS rules
+# 13 · Decisions: design × MOBIUS rules
 
-The blueprint is the visual and UX direction. The methodology ([../methodology.md](../methodology.md)), data-quality scheme ([../data-quality.md](../data-quality.md)) and team charter are binding. This file records where they meet.
+## Redesign record
 
-## Reconciliations
+| Date | Decision |
+|---|---|
+| 30 Nov 2026 | First direction ("living scientific instrument", editorial dark/ivory, wizard flow) built in PR #9 |
+| 30 Nov 2026 | User replaced it: "darkish greenish tinted frosted glass", "really nice good dashboard for simulation". Brand colours and the mark kept. Reference craft bar: Dribbble "Synthex UI Analytics SaaS Dashboard" (page not machine-readable, so not copied) |
+| 30 Nov 2026 | Wizard replaced by a single simulation cockpit (abstract Fig. 7a + 7b); analysts first |
+| 1 Dec 2026 | Finish review: 8 fixes (ribbon as glass bands, homepage ribbon and worked trace, visible frost, encoding collisions, dataset chip, phone run bar) |
+| 1 Dec 2026 | User re-pinned the balance: "majorly blackish/whitish with some tinted green". Ground moved to near-black, glass to whitish frost, green kept as tint |
 
-| Blueprint / concept board | Decision | Why |
+## Reconciliations with the method
+
+| Temptation | Decision | Rule |
 |---|---|---|
-| Quality badges `Q1 Verified`, `Q2 Proxy`, `Q3 Estimated` | Use the project's **eight labels** (VERIFIED, PEER_REVIEWED, INDUSTRY, DERIVED, ADAPTED, PROXY, ESTIMATED, PLACEHOLDER), derived from the six stored fields. Several labels can apply to one value. No Q-ranking. | The labels are not one ranking (data-quality.md). Blueprint §06 also says to use the project's defined scheme. |
-| Donut chart for lifecycle contribution | **Stage bars** (grouped per stage, petrol vs EV) and a **tall segmented bar** per vehicle. No donut. | Close values are unreadable on a donut. EoL credits must sit below zero, which a donut cannot show. |
-| Headline "Total GWP (Range) 23.4 – 26.8" and "vs Petrol ↓31.4%" | A range is shown only when it comes from the model's sensitivity or Monte Carlo output. A percentage difference is shown only when both runs share a functional unit and boundary (V13). | Methodology §5 and blueprint §05: "Do not present unsupported uncertainty." |
-| Vehicle picker 2W · 3W · Car · Bus · LCV · HCV, all selectable | All six segments are shown. Only Tier A pairs can be run; Tier B is shown as a stretch goal; Tier C shows "Framework ready, data pending" with its missing inputs. | Taxonomy tiers (taxonomy.md); blueprint §04 says to offer only categories the datasets support. |
-| Make / Model dropdowns | Picker order is segment → subcategory → powertrain → variant. Make is shown on the variant card. | The classification levels in taxonomy.md. |
-| App sidebar: Overview, Assess, Database, Methodology, Compare, Reports | Kept, plus **Curator** for Track 5's review workflow. Reports is a "planned" state until export is built (priority 8). | Charter Track 5 owns Curator Review. |
-| Car render and landscape imagery | Not used in the app. The hero uses the ribbon mark only. | Blueprint §03: avoid busy collage imagery; no third-party car renders in a public repo. |
-| Illustrative numbers in prototypes | Every mock value is served with `illustrative: true`, and the UI shows an **ILLUSTRATIVE** banner and a watermark on every chart. | Blueprint §05 / §08 integrity rules; README "no lifecycle total is quoted". |
+| Q1/Q2/Q3 quality ranks | Eight labels derived from six fields; several can apply | data-quality.md |
+| Donut or pie of stages | Lifecycle ribbon: one band per vehicle on a shared scale, credits below a shared zero | Credits never netted; close values unreadable on a donut |
+| A big "EV saves X%" hero | Ledger with totals, difference and breakeven, each tied to its run and hash; "conditional on…" under the difference | No percentage or saving before V1–V18 |
+| Breakeven number beyond the lifetime | "None within lifetime", with the constant-rate crossing as context | Methodology §2.3 |
+| Auto-recalculate on every slider move | Explicit Run; any change marks results stale | Exploratory vs official runs distinguished |
+| All segments selectable | Tier A selectable; Tier B stretch; Tier C data pending, with reasons | taxonomy.md |
+| Glass everywhere | Glass only on real panels and overlays; overlays use denser frost for legibility | Craft floor: glass is a specific effect |
 
-## Data modes (LIVE · CACHED · ILLUSTRATIVE)
+## Data modes
 
-| Mode | Source | Banner |
+| Mode | Source | Signal |
 |---|---|---|
-| LIVE | `/api/v1` on the running stack | `LIVE`: results calculated on the engine for the pinned dataset version |
-| CACHED | Verified run snapshots in `data/cache/`, served at `/cache/` | `CACHED`: stored, verified run snapshots; no calculation running |
-| ILLUSTRATIVE | In-browser fixtures (`VITE_DATA_MODE=mock`) for design and development | `ILLUSTRATIVE`: not MOBIUS results; for interface development only |
+| LIVE | `/api/v1` | green mode pill |
+| CACHED | `data/cache/` replay, read-only | amber pill, strip under the top bar |
+| ILLUSTRATIVE | in-browser fixtures (`npm run dev:mock`) | lilac pill, strip, ILLUSTRATIVE tag on every chart |
 
-CACHED is a demo safety net, never a calculation path (ADR 0003). ILLUSTRATIVE never ships in the finale build.
+## Chart colours: one chart, one encoding
 
-## Tokens as implemented
+The finish review found the vehicle hues colliding with stage hues (petrol lavender ≈ end-of-life lavender, EV green ≈ maintenance green). Seven stage hues cover the wheel, so the fix is structural:
 
-Source of truth: [`web/src/styles/tokens.css`](../../web/src/styles/tokens.css).
+- **Stage hues** appear only where colour means stage: the lifecycle ribbon and the homepage stage section. No vehicle swatch sits beside them.
+- **Vehicles** are a lightness pair in brand tones: petrol Sand `#E6DFCB`, EV Moss `#5E9A72`. Separation is ΔE 28.1 normal, 27.2 deutan, 24.5 protan and 28.6 tritan. Contrast against the chart surface is 11.7:1 and 4.7:1. The pair fails the validator's categorical chroma floor by design (they are neutrals), and every chart pairs them with a legend and direct labels.
+- **Quality bars** use neutral fills with patterns instead of hue: solid Sand for VERIFIED, hatched grey for PROXY and ADAPTED, dotted for ESTIMATED, an outline for USER ASSUMPTION. They can never read as a stage or as the ILLUSTRATIVE lavender. Each bar keeps its labelled badge.
 
-### Brand
+Seven stages, validated against the chart surface `#171A19` (adjacent pairs): materials `#4F95E0`, components `#E07B3C`, assembly `#20AD98`, distribution `#BF9018`, use `#DC5F97`, maintenance `#52AD4A`, end of life `#978AE8`. PASS: worst adjacent CVD ΔE 9.3, normal ΔE 18.6, contrast ≥ 3:1.
 
-| Token | Hex | Role |
-|---|---|---|
-| `--forest` | `#0E1F17` | App background |
-| `--forest-2` | `#13271D` | Card / chart surface |
-| `--forest-3` | `#1A3326` | Raised surface, hover |
-| `--sage` | `#2E5E45` | Accent surface, selected |
-| `--moss` | `#8DAF8F` | Accent, primary button |
-| `--pale-moss` | `#C6D8B8` | Highlight |
-| `--sand` | `#EDEBE3` | Primary text on dark; ivory theme surface |
-| `--charcoal` | `#1A1A1A` | Neutral |
+Ribbon segments are glass: the hue at 50% over the panel (`#181B1A`), with Sand labels at ≥ 5.8:1 on every stage. Vehicle contrast on the surface: Sand 13.2:1, Moss 5.3:1.
 
-### Chart series (validated)
+## Contrast
 
-Run with the dataviz validator against the dark chart surface `#13271D`:
-
-| Use | Colours | Result |
-|---|---|---|
-| Petrol vs EV (2 series, all pairs) | Petrol `#9B8DE6`, EV `#4FAE6A` | PASS: CVD ΔE 17.9, normal ΔE 24.8, contrast ≥ 3:1 |
-| Seven lifecycle stages (adjacent) | `#338CED` materials · `#E76624` components · `#00A888` assembly · `#D28E05` distribution · `#E24D8B` use · `#0AAC23` maintenance · `#9887EF` end of life | PASS: worst adjacent CVD ΔE 10.1, normal ΔE 21.1 |
-
-Brand greens alone fail the chroma floor and the CVD checks as a categorical set, so charts use the validated hues above. Brand colour stays on surfaces, controls and accents. Text never takes a series colour.
-
-### Type
-
-- **Inter** (variable) for UI and body; **Manrope** (variable) for headings and hero figures. Both are bundled through `@fontsource-variable/*`, so the offline demo has no network fetch.
-- `tabular-nums` only in tables and axis ticks; proportional figures for hero numbers.
-- Wide tracking (0.32em) only for the wordmark and the TRACE · ASSESS · COMPARE · DECIDE line.
-
-### Motion
-
-`--ease-out: cubic-bezier(.2,.7,.2,1)`. Durations are 120 ms for controls and 240 ms for panels. The hero ribbon drifts on a 24 s cycle and stops under `prefers-reduced-motion: reduce`.
+Ratios are computed on the composited surface: field `#111312` under the strongest Sage glow (26%), then each glass layer. `--ink-3 #A3A8A3` is 5.8 / 5.4 / 4.9:1 on the 4 / 6.5 / 10% layers that carry text. `--ink-2 #C6C9C5` is at least 7:1.

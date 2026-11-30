@@ -1,23 +1,14 @@
-# Implementation Priorities
+# 11 · Implementation priorities
 
-## Build in this order
-1. **One end-to-end vehicle comparison** — ensure the core calculation path works.
-2. **Assessment flow** — vehicle selection, parameter entry, review and run.
-3. **Results overview** — total result and stage breakdown.
-4. **Source Inspector** — trace displayed inputs and results to provenance.
-5. **Sensitivity** — implement only supported, validated variables.
-6. **Database Explorer** — searchable curated data catalogue.
-7. **Comparison experience** — compare vehicles and assumptions.
-8. **Exportable evidence/report** — preserve sources and run metadata.
+| # | Item | Status (1 Dec 2026) |
+|---|---|---|
+| 1 | One end-to-end vehicle comparison | Built in the UI against ILLUSTRATIVE data; LIVE waits on Track 3's run API and Track 2's engine |
+| 2 | Simulation cockpit (vehicle, scenario, coverage, run) | Done |
+| 3 | Results ledger, lifecycle ribbon, stage bars | Done |
+| 4 | Source Inspector | Trigger contract and drawer done; Track 5 adds licence, document hash and history |
+| 5 | Sensitivity (tornado, breakeven) | Done on sourced ranges; Monte Carlo is Phase 4 |
+| 6 | Database Explorer | Seed parameters done; records need Track 1 endpoints |
+| 7 | Comparison | Inside the cockpit |
+| 8 | Exportable evidence report | Planned; print styles already render results on white |
 
-## MVP principle
-Prefer one fully validated, reproducible assessment over many partially implemented categories.
-
-## Integration risk
-Test the calculation-engine integration early. Keep a fallback only if it can reproduce the same model and pass the same validation tests.
-
-## Design implementation
-- Establish tokens and reusable components first.
-- Use consistent layouts and navigation.
-- Prototype the critical assessment and results flows before polishing the public homepage.
-- Use realistic data only when verified; otherwise label it as illustrative.
+Prefer one fully validated, reproducible assessment over many partial ones. Realistic data appears only when verified; until then it is labelled ILLUSTRATIVE.

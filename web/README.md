@@ -1,8 +1,8 @@
 # mobius-web
 
-React + TypeScript dashboard. Owners: **Track 4** (design system, app shell, Assess flow, Results, Compare, charts, LIVE | CACHED) and **Track 5** (Source Inspector contents, Curator Review).
+React + TypeScript simulation dashboard: near-black frosted glass, mostly black and white, with green as a tint. Owners: **Track 4** (design system, app shell, Assess flow, Results, Compare, charts, LIVE | CACHED) and **Track 5** (Source Inspector contents, Curator Review).
 
-**How to change things: [GUIDE.md](GUIDE.md).** Design direction and decisions: [`docs/design/`](../docs/design/) (start with [13_Decisions.md](../docs/design/13_Decisions.md)).
+**How to change things: [GUIDE.md](GUIDE.md).** Visual system: [DESIGN.md](../DESIGN.md). Design intent: [`docs/design/`](../docs/design/) (start with [13_Decisions.md](../docs/design/13_Decisions.md)).
 
 ```bash
 npm install
@@ -30,13 +30,14 @@ All three implement one interface, `DataSource` in `src/data/source.ts`. ILLUSTR
 | Path | Purpose |
 |---|---|
 | `src/api/types.ts` | `/api/v1` contract types (incl. the Track 4 proposal in docs/api-contract.md) |
-| `src/data/` | `source.ts` (LIVE, CACHED), `mockSource.ts` + `model.ts` + `fixtures.ts` (ILLUSTRATIVE) |
-| `src/context/` | Data mode, catalogue, assessment state (persisted), Source Inspector trigger |
-| `src/lib/` | Formatting, quality-label derivation, canonical JSON + SHA-256, equation twins |
-| `src/components/` | Design-system pieces (`ui.tsx`, `Icon.tsx`), `AppShell`, `SourceInspector` (T5) |
-| `src/components/charts/` | Stacked stages (credits below zero), stage bars, tornado, breakeven; every chart has a table view |
-| `src/pages/` | Home, Overview, Assess (vehicle → parameters → review), Results (5 tabs), Compare, Database, Methodology |
-| `src/styles/` | `tokens.css` (brand + validated chart colours), components, layout |
+| `src/data/` | `source.ts` (LIVE, CACHED), `mockSource.ts` + `model.ts` + `fixtures.ts` (ILLUSTRATIVE), `examples.ts` |
+| `src/context/` | Data mode, catalogue, assessment state (persisted), Source Inspector trigger, stage lens |
+| `src/lib/` | Formatting, names, quality-label derivation, canonical JSON + SHA-256, equation twins |
+| `src/components/` | `ui.tsx` (glass components), `Icon.tsx`, `AppShell.tsx` (rail + top bar), `SourceInspector.tsx` (T5) |
+| `src/components/charts/` | `LifecycleRibbon` (signature), `StageBars`, `Tornado`, `Breakeven`; all draw at measured width with a table twin |
+| `src/pages/cockpit/` | The simulation cockpit: `Cockpit`, `ScenarioPanel`, `ResultsCanvas`, `VehiclePicker`, `params` |
+| `src/pages/` | `Home`, `Database`, `Methodology`, `Reports`, `CuratorReview`, `NotFound`, `DevGallery` |
+| `src/styles/` | `tokens.css`, `glass.css` (material + components), `shell.css`, `cockpit.css`, `charts.css`, `pages.css` |
 | `e2e/` | Playwright flows |
 
 ## Rules the UI enforces

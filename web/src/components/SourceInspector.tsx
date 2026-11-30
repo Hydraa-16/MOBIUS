@@ -64,21 +64,20 @@ function Body({ t }: { t: InspectTarget }) {
       return (
         <>
           <div className="stack">
-            <span className="eyebrow">Parameter</span>
-            <div className="stat-value">
+                        <div className="figure">
               {t.value ?? p.base ?? "—"}
               <small>{p.unit}</small>
             </div>
             <QualityBadges quality={p.quality} userAssumption={t.userAssumption} />
-            <p className="muted">{p.why}</p>
-            {p.note && <p className="subtle" style={{ fontSize: "var(--fs-sm)" }}>{p.note}</p>}
+            <p className="ink-2">{p.why}</p>
+            {p.note && <p className="small ink-3">{p.note}</p>}
           </div>
           <section className="stack">
-            <h4>Source</h4>
+            <h3>Source</h3>
             <SourceBlock source={p.source} />
           </section>
           <section className="stack">
-            <h4>Quality fields</h4>
+            <h3>Quality fields</h3>
             <FieldsBlock q={p.quality} />
           </section>
         </>
@@ -88,23 +87,23 @@ function Body({ t }: { t: InspectTarget }) {
       return (
         <>
           <div className="stack">
-            <span className="eyebrow">{STAGE_LABEL[t.input.stage]}</span>
-            <div className="stat-value">
+            <span className="small ink-3">{STAGE_LABEL[t.input.stage]}</span>
+            <div className="figure">
               {mass(t.input.value)}
               <small>{pct(t.input.share_of_total)} of total</small>
             </div>
             <QualityBadges quality={t.input.quality} />
           </div>
           <section className="stack">
-            <h4>Source</h4>
+            <h3>Source</h3>
             <SourceBlock source={t.input.source} />
           </section>
           <section className="stack">
-            <h4>Quality fields</h4>
+            <h3>Quality fields</h3>
             <FieldsBlock q={t.input.quality} />
           </section>
           <section className="stack">
-            <h4>Calculation context</h4>
+            <h3>Calculation context</h3>
             <dl className="kv">
               <dt>Run</dt>
               <dd className="mono">{t.run.run_id}</dd>
@@ -121,22 +120,22 @@ function Body({ t }: { t: InspectTarget }) {
       return (
         <>
           <div className="stack">
-            <span className="eyebrow">{t.variantName}</span>
-            <div className="stat-value">
+            <span className="small ink-3">{t.variantName}</span>
+            <div className="figure">
               {mass(t.stage.kg_co2e)}
               <small>{pct(t.stage.kg_co2e / t.run.total_kg_co2e)} of total</small>
             </div>
           </div>
           <section className="stack">
-            <h4>Inputs in this stage</h4>
+            <h3>Inputs in this stage</h3>
             {inputs.map((i) => (
-              <div key={i.code} className="card card-tight stack">
-                <div className="row row-between">
-                  <strong style={{ fontSize: "var(--fs-sm)" }}>{i.label}</strong>
+              <div key={i.code} className="inset stack" style={{ gap: 8 }}>
+                <div className="row between">
+                  <strong className="small">{i.label}</strong>
                   <span className="num">{num(i.value, 0)} {i.unit}</span>
                 </div>
                 <QualityBadges quality={i.quality} />
-                <span className="subtle" style={{ fontSize: "var(--fs-xs)" }}>
+                <span className="small ink-3">
                   {i.source ? `${i.source.publisher ?? i.source.title} · ${i.source.locator}` : "No source on record"}
                 </span>
               </div>
@@ -200,12 +199,14 @@ export function SourceInspector() {
   if (!target) return null;
   return (
     <>
-      <div className="drawer-scrim" onClick={close} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label={`Source Inspector: ${titleOf(target)}`}>
+      <div className="scrim" onClick={close} />
+      <aside className="glass glass-raised drawer" role="dialog" aria-modal="true" aria-label={`Source Inspector: ${titleOf(target)}`}>
         <header>
           <div>
-            <span className="eyebrow">Source Inspector</span>
-            <h3 style={{ marginTop: 4 }}>{titleOf(target)}</h3>
+            <h2>{titleOf(target)}</h2>
+            <p className="small ink-3" style={{ marginTop: 2 }}>
+              Source Inspector
+            </p>
           </div>
           <button ref={closeRef} className="btn btn-ghost btn-icon" onClick={close} aria-label="Close inspector">
             <Icon name="x" />

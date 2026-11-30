@@ -10,7 +10,10 @@ Images are stored as WebP to keep the repository small. Production icons derived
 |---|---|
 | ![Matte dark loop mark](assets/mobius_logo_matte_dark.webp) | ![Mark with wordmark](assets/mobius_logo_wordmark_dark.webp) |
 
-## Main UI/UX concept
+## First UI concept (superseded)
+
+The editorial concept below was replaced on 30 Nov 2026 by the frosted-glass instrument (see [01](01_Design_Direction.md)). It is kept for its brand material only.
+
 ![UI UX concept board](assets/mobius_uiux_concept_board.webp)
 
 ## Brand identity boards

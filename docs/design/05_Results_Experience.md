@@ -1,32 +1,20 @@
-# Results Experience
+# 05 · Results
 
-## Purpose
-Make the results screen the signature MOBIUS experience: a transparent research tool, not just a chart dashboard.
+## Ledger
 
-## Header
-- Assessment name and vehicle.
-- Functional unit and lifecycle boundary.
-- Run status and calculation identifier where available.
-- Share/export actions.
-
-## Overview
-Show the headline lifecycle result with clear units and a comparison metric only when the comparison is methodologically valid. Range or uncertainty information must be grounded in the actual model.
+One glass strip split into four cells by hairlines (not four cards). The cells are: petrol lifecycle total, EV lifecycle total, EV − petrol difference, and breakeven. Each total shows g/km (and g per passenger-km when occupancy > 1) and its credits, plus a provenance line: run ID and snapshot SHA-256, which opens the reproducibility view. When the breakeven lies beyond the lifetime, the cell reads **None within lifetime** and gives the constant-rate crossing as context. A result that is not comparable says why instead of showing a difference.
 
 ## Tabs
-- **Overview** — summary and main contributions.
-- **Lifecycle** — stage-by-stage breakdown.
-- **Sensitivity** — effect of changing assumptions.
-- **Assumptions** — explicit calculation assumptions.
-- **Sources** — dataset provenance and source details.
 
-## Visualizations
-- Stage contribution chart.
-- Comparison chart where appropriate.
-- Sensitivity plot.
-- Lifecycle stage navigation.
-
-## Interaction
-Clicking a chart segment or figure should open the relevant source or calculation context. Keep investigation in a side panel or contextual view where possible.
+| Tab | Contents |
+|---|---|
+| Overview | Lifecycle ribbon; stage bars; *How much rests on what* (VERIFIED, PROXY, ADAPTED, ESTIMATED, USER ASSUMPTION shares per vehicle); breakeven; tornado |
+| Sensitivity | Tornado and breakeven at full width, plus the OAT method note |
+| Inputs & sources | Every input with stage, value, share, quality badges and source (rows light with the stage lens); quality shares by field (V11) |
+| Assumptions | Scenario of the run, the year-gap note, every parameter used with its basis and source |
 
 ## Integrity
-Mock values in design prototypes must be marked as illustrative. Do not present unsupported uncertainty or confidence claims.
+
+- ILLUSTRATIVE data carries the strip under the top bar, the mode pill and an ILLUSTRATIVE tag on every chart.
+- Credits are always separate and below zero.
+- A range appears only when the model produces it.

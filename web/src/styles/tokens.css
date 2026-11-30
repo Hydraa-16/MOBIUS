@@ -1,125 +1,124 @@
-/* MOBIUS design tokens. Decisions: docs/design/13_Decisions.md */
+/* MOBIUS · frosted-glass world. Source of truth for DESIGN.md. */
 :root {
   color-scheme: dark;
 
-  /* Brand */
+  /* Brand (fixed) */
   --forest: #0e1f17;
-  --forest-2: #13271d;
-  --forest-3: #1a3326;
-  --forest-4: #234232;
   --sage: #2e5e45;
   --moss: #8daf8f;
   --pale-moss: #c6d8b8;
   --sand: #edebe3;
   --charcoal: #1a1a1a;
 
-  /* Roles (dark, default) */
-  --bg: var(--forest);
-  --surface: var(--forest-2);
-  --surface-raised: var(--forest-3);
-  --surface-hover: var(--forest-4);
-  --line: rgba(237, 235, 227, 0.1);
-  --line-strong: rgba(237, 235, 227, 0.2);
-  --text: var(--sand);
-  --text-2: #b4bcb3;
-  --text-3: #9aa49b;
+  /* Field: a near-black ground, warmed by Charcoal and tinted green only by faint glows */
+  --field: #0b0c0c;
+  --field-2: #111312;
+  --field-glow-a: rgba(46, 94, 69, 0.26); /* Sage, behind the scenario column */
+  --field-glow-b: rgba(237, 235, 227, 0.07); /* Sand light, behind the top of the results */
+  --field-glow-c: rgba(141, 175, 143, 0.1); /* Moss, low right */
+
+  /* Glass layers: whitish frost (Sand) with the faintest green cast */
+  --glass-1: rgba(232, 236, 230, 0.04); /* panels */
+  --glass-2: rgba(232, 236, 230, 0.065); /* raised: popovers, hover */
+  --glass-3: rgba(232, 236, 230, 0.1); /* pressed / selected */
+  --glass-solid: #151817; /* fallback without backdrop-filter, and chart surface */
+  --glass-overlay: rgba(22, 25, 24, 0.9); /* popovers, drawers, tooltips */
+  --glass-mix: #181b1a; /* what translucent stage fills mix with */
+  --glass-edge: rgba(237, 235, 227, 0.09);
+  --glass-edge-strong: rgba(237, 235, 227, 0.16);
+  --glass-highlight: rgba(237, 235, 227, 0.2);
+  --glass-blur: 24px;
+  --glass-shadow: 0 1px 0 var(--glass-highlight) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.65),
+    0 2px 6px -2px rgba(0, 0, 0, 0.35);
+
+  /* Ink */
+  --ink: var(--sand);
+  --ink-2: #c6c9c5;
+  --ink-3: #a3a8a3;
+  --ink-on-accent: #0b0f0d;
+
+  /* Action and selection */
   --accent: var(--moss);
-  --accent-ink: #0e1f17;
-  --accent-soft: rgba(141, 175, 143, 0.14);
+  --accent-hover: var(--pale-moss);
+  --accent-wash: rgba(141, 175, 143, 0.14);
+  --accent-line: rgba(141, 175, 143, 0.45);
   --focus: var(--pale-moss);
 
-  /* Status (fixed; always paired with icon + word) */
-  --good: #0aac23;
-  --warning: #fbb315;
-  --serious: #f18a59;
-  --critical: #dc3c3d;
-  --good-text: #63c66f;
-  --warning-text: #f5c251;
-  --critical-text: #f08a8a;
+  /* Status (fixed; always with icon + word) */
+  --good: #4fbf63;
+  --warn: #f2b53a;
+  --bad: #ef6b6b;
+  --warn-wash: rgba(242, 181, 58, 0.1);
+  --bad-wash: rgba(239, 107, 107, 0.1);
+  --good-wash: rgba(79, 191, 99, 0.1);
 
-  /* Mode banner */
-  --live: #2e5e45;
-  --cached: #6b5310;
-  --illustrative: #4a3d6e;
+  /* Data modes */
+  --mode-live: #4fbf63;
+  --mode-cached: #f2b53a;
+  --mode-illustrative: #b7a8f2;
 
-  /* Chart chrome */
-  --chart-surface: var(--forest-2);
-  --grid: #24392d;
-  --axis: #3c5446;
+  /* Charts (validated on #14281E, dataviz validator) */
+  --chart-surface: var(--glass-solid);
+  --grid: rgba(237, 235, 227, 0.07);
+  --axis: rgba(237, 235, 227, 0.22);
+  /* Vehicles: a lightness pair in brand tones (Sand vs Moss), never a stage hue. */
+  --series-ice: #e6dfcb;
+  --series-ev: #5e9a72;
+  --stage-materials: #4f95e0;
+  --stage-components: #e07b3c;
+  --stage-assembly: #20ad98;
+  --stage-distribution: #bf9018;
+  --stage-use: #dc5f97;
+  --stage-maintenance: #52ad4a;
+  --stage-end_of_life: #978ae8;
+  --credit: #7d8a80;
 
-  /* Validated series: petrol vs EV (all pairs) */
-  --series-ice: #9b8de6;
-  --series-ev: #4fae6a;
-
-  /* Validated stage order (adjacent pairs) */
-  --stage-materials: #338ced;
-  --stage-components: #e76624;
-  --stage-assembly: #00a888;
-  --stage-distribution: #d28e05;
-  --stage-use: #e24d8b;
-  --stage-maintenance: #0aac23;
-  --stage-end_of_life: #9887ef;
 
   /* Type */
-  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Manrope Variable", Manrope, var(--font-sans);
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.8125rem;
-  --fs-md: 0.9375rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.5rem;
-  --fs-2xl: 2rem;
-  --fs-hero: clamp(2.25rem, 4.5vw, 3.75rem);
+  --font: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --t-11: 0.6875rem;
+  --t-12: 0.75rem;
+  --t-13: 0.8125rem;
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-18: 1.125rem;
+  --t-22: 1.375rem;
+  --t-28: 1.75rem;
+  --t-36: 2.25rem;
+  --t-display: clamp(2.5rem, 5vw, 4.25rem);
 
-  /* Space & shape */
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-5: 24px;
-  --sp-6: 32px;
-  --sp-7: 48px;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  /* Space, shape */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
   --r-pill: 999px;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
 
   /* Motion */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --t-fast: 120ms;
-  --t-panel: 240ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 140ms;
+  --med: 200ms;
+  --slow: 420ms;
 
-  --sidebar-w: 232px;
-}
-
-/* Warm ivory theme for reports and documentation */
-[data-theme="ivory"] {
-  color-scheme: light;
-  --bg: #f6f4ee;
-  --surface: #ffffff;
-  --surface-raised: #efede6;
-  --surface-hover: #e6e3da;
-  --line: rgba(14, 31, 23, 0.1);
-  --line-strong: rgba(14, 31, 23, 0.2);
-  --text: #0e1f17;
-  --text-2: #3f4b43;
-  --text-3: #66706a;
-  --accent: #2e5e45;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(46, 94, 69, 0.1);
-  --focus: #2e5e45;
-  --chart-surface: #ffffff;
-  --grid: #e7e5df;
-  --axis: #c2c0b8;
-  --good-text: #006c10;
-  --warning-text: #8a5a00;
-  --critical-text: #b42324;
+  --rail-w: 76px;
+  --scenario-w: 372px;
+  --topbar-h: 64px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --t-fast: 0ms;
-    --t-panel: 0ms;
+    --fast: 0ms;
+    --med: 0ms;
+    --slow: 0ms;
   }
 }

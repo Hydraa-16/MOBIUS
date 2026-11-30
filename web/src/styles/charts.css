@@ -1,0 +1,74 @@
+.chart-card .panel-body {
+  padding-top: var(--s-3);
+}
+.chart {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+}
+.chart > * {
+  min-width: 0;
+}
+.chart-svg {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 40px; /* tooltips and end labels may spill a little */
+}
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+/* Charts draw at their measured width; only below the chart minimum (phones) do they scroll. */
+@media (max-width: 640px) {
+  .chart-svg {
+    overflow-x: auto;
+  }
+}
+.chart text {
+  fill: var(--ink-2);
+  font-family: var(--font);
+  font-size: 11px;
+}
+.chart .tick text {
+  fill: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.chart .label-strong {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.chart .hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.chart .mark {
+  transition:
+    opacity var(--med) var(--ease),
+    filter var(--med) var(--ease);
+}
+.chart .hit:hover + .mark,
+.chart .hit:focus-visible + .mark {
+  filter: brightness(1.2);
+}
+.chart[data-lens] .mark[data-stage]:not([data-on="true"]) {
+  opacity: 0.18;
+}
+.chart .hit:focus-visible {
+  stroke: var(--sand);
+  stroke-width: 1.5;
+}
+.watermark {
+  position: absolute;
+  right: 4px;
+  bottom: -2px;
+  pointer-events: none;
+  font-size: var(--t-11);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--mode-illustrative); /* full strength: 7.9:1 on the chart surface */
+}
+

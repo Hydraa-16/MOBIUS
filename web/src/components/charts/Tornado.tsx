@@ -8,8 +8,8 @@ import { ChartFrame, hbar, linear, niceTicks, useTooltip } from "./common";
  */
 export function Tornado({ data }: { data: TornadoData }) {
   const tt = useTooltip();
-  const W = 760;
-  const left = 220;
+  const W = tt.width;
+  const left = Math.min(220, Math.round(W * 0.34));
   const right = 24;
   const barH = 14;
   const rowH = 30;
@@ -63,8 +63,8 @@ export function Tornado({ data }: { data: TornadoData }) {
       {data.bars.length === 0 ? (
         <p className="muted">No parameter has a sourced range yet, so nothing is sampled.</p>
       ) : (
-        <div ref={tt.ref} style={{ position: "relative" }}>
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Tornado sensitivity chart">
+        <div ref={tt.ref} className="chart-svg">
+          <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Tornado sensitivity chart">
             <text x={x(0)} y={10} textAnchor="middle" className="tick">
               <tspan style={{ fill: "var(--text-3)" }}>← EV advantage grows · EV advantage shrinks →</tspan>
             </text>

@@ -5,31 +5,78 @@ import { PAIR_STATUS_LABEL } from "../lib/labels";
 import { LABEL_MEANING, labelsFor } from "../lib/quality";
 import { Icon, type IconName } from "./Icon";
 
-// ------------------------------------------------------------ logo
-export function Logo({ to = "/", compact = false }: { to?: string; compact?: boolean }) {
+// ------------------------------------------------------------ brand
+export function Mark({ size = 44, to = "/" }: { size?: number; to?: string }) {
   return (
-    <Link className="logo" to={to} aria-label="MOBIUS home">
-      <img src="/brand/mark-64.png" alt="" width={30} height={30} />
-      {!compact && <span className="word">MOBIUS</span>}
+    <Link className="mark" to={to} aria-label="MOBIUS home" style={{ width: size, height: size }}>
+      <img src="/brand/mark-192.png" alt="" width={size} height={size} />
     </Link>
   );
 }
 
+export function Wordmark({ to = "/" }: { to?: string }) {
+  return (
+    <Link className="wordmark" to={to} aria-label="MOBIUS home">
+      <img src="/brand/mark-64.png" alt="" width={30} height={30} />
+      <span>MOBIUS</span>
+    </Link>
+  );
+}
+
+// ------------------------------------------------------------ panel
+export function Panel({
+  title,
+  sub,
+  actions,
+  children,
+  className = "",
+  bodyClass = "panel-body",
+  foot,
+  label,
+}: {
+  title?: ReactNode;
+  sub?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  bodyClass?: string;
+  foot?: ReactNode;
+  label?: string;
+}) {
+  return (
+    <section className={`glass panel ${className}`} aria-label={label ?? (typeof title === "string" ? title : undefined)}>
+      {(title || actions) && (
+        <header className="panel-head">
+          <div>
+            {title && <h2>{title}</h2>}
+            {sub && <p className="sub">{sub}</p>}
+          </div>
+          {actions && <div className="row" style={{ gap: 6 }}>{actions}</div>}
+        </header>
+      )}
+      <div className={bodyClass}>{children}</div>
+      {foot && <footer className="panel-foot">{foot}</footer>}
+    </section>
+  );
+}
+
 // ------------------------------------------------------------ badges
-/** Quality labels derived from the six fields. Colour never carries meaning alone. */
+/** Quality labels derived from the six fields. Every badge carries its word. */
 export function QualityBadges({ quality, userAssumption }: { quality: QualityFields | null; userAssumption?: boolean }) {
   if (userAssumption)
     return (
       <span className="badge-row">
-        <span className="badge badge-estimated" title="A value you entered to fill a gap. Exploratory only.">
-          USER ASSUMPTION
+        <span className="badge badge-user" title="A value you entered to fill a gap. Exploratory only.">
+          <i /> USER ASSUMPTION
         </span>
       </span>
     );
   if (!quality)
     return (
       <span className="badge-row">
-        <span className="badge badge-source_required">SOURCE REQUIRED</span>
+        <span className="badge badge-source_required">
+          <i /> SOURCE REQUIRED
+        </span>
       </span>
     );
   const labels = labelsFor(quality);
@@ -37,11 +84,11 @@ export function QualityBadges({ quality, userAssumption }: { quality: QualityFie
     <span className="badge-row">
       {labels.map((l) => (
         <span key={l} className={`badge badge-${l.toLowerCase()}`} title={LABEL_MEANING[l]}>
-          {l.replace("_", " ")}
+          <i /> {l.replace("_", " ")}
         </span>
       ))}
       {quality.verification === "unverified" && (
-        <span className="badge badge-unverified" title="Not yet read from the primary source by two members">
+        <span className="badge" title="Not yet read from the primary source by two members">
           UNVERIFIED
         </span>
       )}
@@ -50,15 +97,19 @@ export function QualityBadges({ quality, userAssumption }: { quality: QualityFie
 }
 
 export function ParamStatusBadge({ status }: { status: ParameterStatus }) {
-  const label = { sourced: "SOURCED", assumption: "DEFAULT ASSUMPTION", source_required: "SOURCE REQUIRED" }[status];
-  return <span className={`badge badge-${status === "sourced" ? "derived" : status}`}>{label}</span>;
+  const label = { sourced: "SOURCED", assumption: "DEFAULT", source_required: "SOURCE REQUIRED" }[status];
+  return (
+    <span className={`badge badge-${status}`}>
+      <i /> {label}
+    </span>
+  );
 }
 
 export function PairBadge({ status }: { status: PairStatus }) {
-  return <span className={`badge badge-${status}`}>{PAIR_STATUS_LABEL[status]}</span>;
+  return <span className={`badge badge-${status}`}>{PAIR_STATUS_LABEL[status].toUpperCase()}</span>;
 }
 
-// ------------------------------------------------------------ mode banner
+// ------------------------------------------------------------ data mode
 const MODE_COPY: Record<DataMode, { word: string; text: string }> = {
   live: { word: "LIVE", text: "Results calculated on the engine for the pinned dataset version." },
   cached: { word: "CACHED", text: "Showing stored, verified run snapshots. No new calculation is running." },
@@ -68,13 +119,22 @@ const MODE_COPY: Record<DataMode, { word: string; text: string }> = {
   },
 };
 
+export function ModePill({ mode }: { mode: DataMode }) {
+  return (
+    <span className={`mode-pill ${mode}`} title={MODE_COPY[mode].text}>
+      {MODE_COPY[mode].word}
+    </span>
+  );
+}
+
+/** Full-width explanation strip; shown for CACHED and ILLUSTRATIVE, where it changes what numbers mean. */
 export function ModeBanner({ mode, reason }: { mode: DataMode; reason?: string | null }) {
   const c = MODE_COPY[mode];
   return (
-    <div role="status" className={`mode-banner ${mode}`}>
+    <div role="status" className={`mode-strip ${mode}`}>
       <strong>{c.word}</strong>
       <span>{c.text}</span>
-      {reason && mode !== "illustrative" && <span className="subtle">({reason})</span>}
+      {reason && mode !== "illustrative" && <span className="ink-3">({reason})</span>}
     </div>
   );
 }
@@ -104,9 +164,10 @@ export function Banner({
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="state" aria-busy="true">
-      <div className="spinner" />
-      <span>{label}…</span>
+    <div className="skeleton" aria-busy="true" aria-label={label}>
+      <span />
+      <span />
+      <span />
     </div>
   );
 }
@@ -126,7 +187,7 @@ export function Empty({
     <div className="state">
       <Icon name={icon} />
       <h3>{title}</h3>
-      {children && <p style={{ maxWidth: "52ch" }}>{children}</p>}
+      {children && <p style={{ maxWidth: "56ch" }}>{children}</p>}
       {action}
     </div>
   );
@@ -136,19 +197,19 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => v
   const code = (error as { code?: string }).code;
   return (
     <div className="state" role="alert">
-      <Icon name="alert" style={{ color: "var(--critical)" }} />
+      <Icon name="alert" style={{ color: "var(--bad)" }} />
       <h3>{code === "NOT_AVAILABLE" ? "Not available yet" : "Something went wrong"}</h3>
-      <p style={{ maxWidth: "56ch" }}>
+      <p style={{ maxWidth: "58ch" }}>
         {error.message}
         {code && (
           <>
             {" "}
-            <code>{code}</code>
+            <code className="mono">{code}</code>
           </>
         )}
       </p>
       {onRetry && (
-        <button className="btn btn-secondary btn-sm" onClick={onRetry}>
+        <button className="btn btn-glass btn-sm" onClick={onRetry}>
           <Icon name="refresh" /> Retry
         </button>
       )}
@@ -170,9 +231,8 @@ export function Tabs<T extends string>({
   label: string;
   segmented?: boolean;
 }) {
-  const role = segmented ? "radiogroup" : "tablist";
   return (
-    <div className={`tabs${segmented ? " segmented" : ""}`} role={role} aria-label={label}>
+    <div className={segmented ? "segmented" : "tabs"} role={segmented ? "radiogroup" : "tablist"} aria-label={label}>
       {items.map((it) => (
         <button
           key={it.value}
@@ -180,10 +240,12 @@ export function Tabs<T extends string>({
           role={segmented ? "radio" : "tab"}
           className="tab"
           disabled={it.disabled}
+          tabIndex={value === it.value ? 0 : -1}
           {...(segmented ? { "aria-checked": value === it.value } : { "aria-selected": value === it.value })}
           onClick={() => onChange(it.value)}
           onKeyDown={(e) => {
             if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
             const enabled = items.filter((x) => !x.disabled);
             const idx = enabled.findIndex((x) => x.value === value);
             const next = enabled[(idx + (e.key === "ArrowRight" ? 1 : enabled.length - 1)) % enabled.length];
@@ -201,31 +263,6 @@ export function Tabs<T extends string>({
   );
 }
 
-// ------------------------------------------------------------ stepper
-export interface Step {
-  key: string;
-  label: string;
-  href?: string;
-}
-
-export function Stepper({ steps, current, maxReached }: { steps: Step[]; current: string; maxReached: number }) {
-  const idx = steps.findIndex((s) => s.key === current);
-  return (
-    <ol className="stepper" aria-label="Assessment steps">
-      {steps.map((s, i) => {
-        const state = i < idx ? "done" : i === idx ? "current" : "todo";
-        const reachable = i <= maxReached && s.href && i !== idx;
-        return (
-          <li key={s.key} data-state={state} aria-current={i === idx ? "step" : undefined}>
-            <span className="dot">{state === "done" ? <Icon name="check" width={12} height={12} /> : i + 1}</span>
-            {reachable ? <Link to={s.href!}>{s.label}</Link> : <span className="label">{s.label}</span>}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 // ------------------------------------------------------------ switch
 export function Switch({
   checked,
@@ -240,14 +277,39 @@ export function Switch({
 }) {
   return (
     <label className="switch">
-      <input
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-      />
+      <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
+  );
+}
+
+/** Range input that paints its filled track (--p) so WebKit matches Firefox's progress fill. */
+export function Range({
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  label,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (v: number) => void;
+  label: string;
+}) {
+  const p = max === min ? 0 : ((Math.min(Math.max(value, min), max) - min) / (max - min)) * 100;
+  return (
+    <input
+      type="range"
+      aria-label={label}
+      min={min}
+      max={max}
+      step={step}
+      value={Math.min(Math.max(value, min), max)}
+      style={{ ["--p" as string]: `${p}%` }}
+      onChange={(e) => onChange(Number(e.target.value))}
+    />
   );
 }

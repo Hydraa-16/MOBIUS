@@ -1,0 +1,847 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T13:00:29+00:00",
+  "title": "Design System: MOBIUS",
+  "extensions": {
+    "colorMeta": {
+      "forest": {
+        "role": "brand",
+        "displayName": "Forest",
+        "canonical": "#0E1F17",
+        "oklch": "oklch(22.1% 0.028 162.6)",
+        "tonalRamp": [
+          "#070d0a",
+          "#1d2822",
+          "#37463e",
+          "#53665d",
+          "#74887d",
+          "#98aaa1",
+          "#c0cdc6",
+          "#e8f1ec"
+        ]
+      },
+      "sage": {
+        "role": "secondary",
+        "displayName": "Deep Sage",
+        "canonical": "#2E5E45",
+        "oklch": "oklch(44.0% 0.067 159.1)",
+        "tonalRamp": [
+          "#020f07",
+          "#102b1d",
+          "#244b37",
+          "#3d6d53",
+          "#5e8f74",
+          "#86b198",
+          "#b3d2bf",
+          "#e0f4e8"
+        ]
+      },
+      "moss": {
+        "role": "primary",
+        "displayName": "Moss",
+        "canonical": "#8DAF8F",
+        "oklch": "oklch(72.0% 0.059 146.5)",
+        "tonalRamp": [
+          "#050e06",
+          "#192a1a",
+          "#304932",
+          "#4b6b4d",
+          "#6b8c6e",
+          "#91ae93",
+          "#bad0bb",
+          "#e5f3e5"
+        ]
+      },
+      "pale-moss": {
+        "role": "primary",
+        "displayName": "Pale Moss",
+        "canonical": "#C6D8B8",
+        "oklch": "oklch(86.0% 0.047 131.4)",
+        "tonalRamp": [
+          "#080d05",
+          "#202819",
+          "#3a4730",
+          "#58674b",
+          "#78896b",
+          "#9cab90",
+          "#c2ceba",
+          "#eaf1e4"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "#EDEBE3",
+        "oklch": "oklch(93.9% 0.011 95.2)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#43423d",
+          "#63615a",
+          "#84827b",
+          "#a7a59f",
+          "#cac9c4",
+          "#efeeeb"
+        ]
+      },
+      "charcoal": {
+        "role": "brand",
+        "displayName": "Charcoal",
+        "canonical": "#1A1A1A",
+        "oklch": "oklch(21.8% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Instrument Black",
+        "canonical": "#0B0C0C",
+        "oklch": "oklch(15.3% 0.002 197.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242525",
+          "#414242",
+          "#606161",
+          "#818383",
+          "#a4a5a5",
+          "#c8c9c9",
+          "#eeeeee"
+        ]
+      },
+      "field-2": {
+        "role": "neutral",
+        "displayName": "Instrument Black, lifted",
+        "canonical": "#111312",
+        "oklch": "oklch(18.4% 0.004 164.6)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242525",
+          "#404241",
+          "#5f6261",
+          "#808382",
+          "#a3a6a4",
+          "#c8c9c9",
+          "#edefee"
+        ]
+      },
+      "glass-1": {
+        "role": "neutral",
+        "displayName": "Frost, panel",
+        "canonical": "rgba(232, 236, 230, 0.04)"
+      },
+      "glass-2": {
+        "role": "neutral",
+        "displayName": "Frost, raised",
+        "canonical": "rgba(232, 236, 230, 0.065)"
+      },
+      "glass-3": {
+        "role": "neutral",
+        "displayName": "Frost, pressed",
+        "canonical": "rgba(232, 236, 230, 0.1)"
+      },
+      "glass-solid": {
+        "role": "neutral",
+        "displayName": "Solid Glass",
+        "canonical": "#151817",
+        "oklch": "oklch(20.5% 0.005 173.9)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#242625",
+          "#404342",
+          "#5e6261",
+          "#7f8382",
+          "#a2a6a5",
+          "#c7cac9",
+          "#edefee"
+        ]
+      },
+      "glass-overlay": {
+        "role": "neutral",
+        "displayName": "Overlay Frost",
+        "canonical": "rgba(22, 25, 24, 0.9)"
+      },
+      "glass-mix": {
+        "role": "neutral",
+        "displayName": "Ribbon Mix Base",
+        "canonical": "#181B1A",
+        "oklch": "oklch(21.9% 0.005 173.9)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#242625",
+          "#404342",
+          "#5e6261",
+          "#7f8382",
+          "#a2a6a5",
+          "#c7cac9",
+          "#edefee"
+        ]
+      },
+      "glass-edge": {
+        "role": "neutral",
+        "displayName": "Frost Hairline",
+        "canonical": "rgba(237, 235, 227, 0.09)"
+      },
+      "glass-edge-strong": {
+        "role": "neutral",
+        "displayName": "Frost Edge, strong",
+        "canonical": "rgba(237, 235, 227, 0.16)"
+      },
+      "glass-highlight": {
+        "role": "neutral",
+        "displayName": "Top Highlight",
+        "canonical": "rgba(237, 235, 227, 0.2)"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Sand Grey",
+        "canonical": "#C6C9C5",
+        "oklch": "oklch(83.2% 0.006 137.8)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242524",
+          "#414340",
+          "#5f625f",
+          "#80837f",
+          "#a3a6a2",
+          "#c8cac7",
+          "#eeefed"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Sage Grey",
+        "canonical": "#A3A8A3",
+        "oklch": "oklch(72.6% 0.009 145.5)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232623",
+          "#3f433f",
+          "#5e635e",
+          "#7f847f",
+          "#a2a6a2",
+          "#c7cac7",
+          "#edefed"
+        ]
+      },
+      "ink-on-accent": {
+        "role": "neutral",
+        "displayName": "Ink on Moss",
+        "canonical": "#0B0F0D",
+        "oklch": "oklch(16.3% 0.008 163.8)",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#3f4341",
+          "#5d6360",
+          "#7e8481",
+          "#a1a6a4",
+          "#c6cac8",
+          "#edefee"
+        ]
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Moss Wash",
+        "canonical": "rgba(141, 175, 143, 0.14)"
+      },
+      "accent-line": {
+        "role": "primary",
+        "displayName": "Moss Line",
+        "canonical": "rgba(141, 175, 143, 0.45)"
+      },
+      "good": {
+        "role": "status",
+        "displayName": "Good",
+        "canonical": "#4FBF63",
+        "oklch": "oklch(71.8% 0.165 147.1)",
+        "tonalRamp": [
+          "#001200",
+          "#003100",
+          "#005403",
+          "#00781c",
+          "#239b41",
+          "#61bd6f",
+          "#9bdca2",
+          "#d2fbd5"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Warn",
+        "canonical": "#F2B53A",
+        "oklch": "oklch(80.9% 0.149 80.6)",
+        "tonalRamp": [
+          "#170700",
+          "#3b1d00",
+          "#643600",
+          "#8b5300",
+          "#af7600",
+          "#ce9b38",
+          "#e9c382",
+          "#ffebc2"
+        ]
+      },
+      "bad": {
+        "role": "status",
+        "displayName": "Bad",
+        "canonical": "#EF6B6B",
+        "oklch": "oklch(68.8% 0.164 22.3)",
+        "tonalRamp": [
+          "#200001",
+          "#4b020b",
+          "#7c101c",
+          "#ab2b33",
+          "#d25153",
+          "#f07e7c",
+          "#ffaeab",
+          "#ffdedb"
+        ]
+      },
+      "mode-live": {
+        "role": "status",
+        "displayName": "LIVE",
+        "canonical": "#4FBF63",
+        "oklch": "oklch(71.8% 0.165 147.1)",
+        "tonalRamp": [
+          "#001200",
+          "#003100",
+          "#005403",
+          "#00781c",
+          "#239b41",
+          "#61bd6f",
+          "#9bdca2",
+          "#d2fbd5"
+        ]
+      },
+      "mode-cached": {
+        "role": "status",
+        "displayName": "CACHED",
+        "canonical": "#F2B53A",
+        "oklch": "oklch(80.9% 0.149 80.6)",
+        "tonalRamp": [
+          "#170700",
+          "#3b1d00",
+          "#643600",
+          "#8b5300",
+          "#af7600",
+          "#ce9b38",
+          "#e9c382",
+          "#ffebc2"
+        ]
+      },
+      "mode-illustrative": {
+        "role": "status",
+        "displayName": "ILLUSTRATIVE Lilac",
+        "canonical": "#B7A8F2",
+        "oklch": "oklch(77.1% 0.105 293.1)",
+        "tonalRamp": [
+          "#0c071b",
+          "#271e42",
+          "#45376d",
+          "#645497",
+          "#8576bc",
+          "#a79bd9",
+          "#cac2f1",
+          "#efeaff"
+        ]
+      },
+      "series-ice": {
+        "role": "data",
+        "displayName": "Petrol Sand",
+        "canonical": "#E6DFCB",
+        "oklch": "oklch(90.4% 0.028 90.9)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#28251b",
+          "#474234",
+          "#67614f",
+          "#888270",
+          "#aaa595",
+          "#cdc9bd",
+          "#f1eee6"
+        ]
+      },
+      "series-ev": {
+        "role": "data",
+        "displayName": "EV Moss",
+        "canonical": "#5E9A72",
+        "oklch": "oklch(63.4% 0.087 154.0)",
+        "tonalRamp": [
+          "#010f05",
+          "#0a2d18",
+          "#1b4d2f",
+          "#34704a",
+          "#56926a",
+          "#80b390",
+          "#aed4b9",
+          "#ddf6e4"
+        ]
+      },
+      "stage-materials": {
+        "role": "data",
+        "displayName": "Stage: Materials",
+        "canonical": "#4F95E0",
+        "oklch": "oklch(65.8% 0.133 251.9)",
+        "tonalRamp": [
+          "#000b20",
+          "#00254c",
+          "#00427c",
+          "#1863a9",
+          "#3f85cf",
+          "#6ea9ea",
+          "#a2cdff",
+          "#d5f2ff"
+        ]
+      },
+      "stage-components": {
+        "role": "data",
+        "displayName": "Stage: Components",
+        "canonical": "#E07B3C",
+        "oklch": "oklch(68.5% 0.147 49.9)",
+        "tonalRamp": [
+          "#1d0200",
+          "#461100",
+          "#732500",
+          "#9f4000",
+          "#c5631f",
+          "#e38c59",
+          "#fbb893",
+          "#ffe4cc"
+        ]
+      },
+      "stage-assembly": {
+        "role": "data",
+        "displayName": "Stage: Assembly",
+        "canonical": "#20AD98",
+        "oklch": "oklch(67.3% 0.116 179.5)",
+        "tonalRamp": [
+          "#00110c",
+          "#003026",
+          "#005243",
+          "#007663",
+          "#009884",
+          "#53baa7",
+          "#94d9ca",
+          "#cef9ef"
+        ]
+      },
+      "stage-distribution": {
+        "role": "data",
+        "displayName": "Stage: Distribution",
+        "canonical": "#BF9018",
+        "oklch": "oklch(68.0% 0.134 84.1)",
+        "tonalRamp": [
+          "#150800",
+          "#381f00",
+          "#5e3a00",
+          "#845800",
+          "#a87a00",
+          "#c79f48",
+          "#e3c589",
+          "#ffecc6"
+        ]
+      },
+      "stage-use": {
+        "role": "data",
+        "displayName": "Stage: Use",
+        "canonical": "#DC5F97",
+        "oklch": "oklch(65.7% 0.167 354.7)",
+        "tonalRamp": [
+          "#1e000d",
+          "#480228",
+          "#760f46",
+          "#a42a66",
+          "#cb4f88",
+          "#e97caa",
+          "#ffadcd",
+          "#ffddf1"
+        ]
+      },
+      "stage-maintenance": {
+        "role": "data",
+        "displayName": "Stage: Maintenance",
+        "canonical": "#52AD4A",
+        "oklch": "oklch(66.9% 0.162 142.1)",
+        "tonalRamp": [
+          "#001100",
+          "#003000",
+          "#005200",
+          "#107607",
+          "#3e9936",
+          "#6fbb67",
+          "#a3da9d",
+          "#d7fad2"
+        ]
+      },
+      "stage-end-of-life": {
+        "role": "data",
+        "displayName": "Stage: End of Life",
+        "canonical": "#978AE8",
+        "oklch": "oklch(68.4% 0.136 288.6)",
+        "tonalRamp": [
+          "#0b0620",
+          "#251b4b",
+          "#42337b",
+          "#6050a9",
+          "#8072ce",
+          "#a299ea",
+          "#c6c1fe",
+          "#ece9ff"
+        ]
+      },
+      "credit": {
+        "role": "data",
+        "displayName": "Credit Hatch",
+        "canonical": "#7D8A80",
+        "oklch": "oklch(62.0% 0.021 152.6)",
+        "tonalRamp": [
+          "#090c09",
+          "#202722",
+          "#3b453d",
+          "#59655b",
+          "#79867c",
+          "#9da9a0",
+          "#c3ccc5",
+          "#eaf0ec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Homepage hero headline only."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Ledger values; tabular."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Homepage band headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page h1."
+      },
+      "panel-title": {
+        "displayName": "Panel title",
+        "purpose": "Panel and card headings."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Homepage support line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All UI copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, chips, legend."
+      },
+      "label-caps": {
+        "displayName": "Label caps",
+        "purpose": "Table column headers, uppercase."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Run IDs, hashes, codes, equations only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass",
+        "value": "0 1px 0 rgba(237,235,227,0.2) inset, 0 24px 48px -24px rgba(0,0,0,0.65), 0 2px 6px -2px rgba(0,0,0,0.35)",
+        "purpose": "Every glass panel, top bar, tooltip."
+      },
+      {
+        "name": "primary-glow",
+        "value": "0 1px 0 rgba(255,255,255,0.35) inset, 0 6px 18px -8px rgba(141,175,143,0.7)",
+        "purpose": "Primary button only."
+      },
+      {
+        "name": "selected-lift",
+        "value": "0 1px 0 rgba(237,235,227,0.2) inset, 0 0 0 1px rgba(237,235,227,0.16)",
+        "purpose": "Active rail link; segmented selection uses the inset line alone."
+      },
+      {
+        "name": "mark-ring",
+        "value": "0 0 0 1px rgba(237,235,227,0.16), 0 8px 22px -10px rgba(0,0,0,0.7)",
+        "purpose": "Brand mark tile in the rail."
+      }
+    ],
+    "glass": {
+      "panel": {
+        "background": "linear-gradient(180deg, glass-2, glass-1 38%)",
+        "border": "1px solid glass-edge",
+        "backdropFilter": "blur(24px) saturate(140%)",
+        "radius": "20px"
+      },
+      "overlay": {
+        "background": "linear-gradient(180deg, rgba(36,40,38,0.92), glass-overlay 45%)",
+        "border": "1px solid glass-edge-strong",
+        "backdropFilter": "blur(32px) saturate(150%)"
+      },
+      "tooltip": {
+        "background": "glass-overlay",
+        "backdropFilter": "blur(12px)",
+        "radius": "10px"
+      },
+      "fallback": "glass-solid without backdrop-filter or under prefers-reduced-transparency",
+      "heroGlow": "behind the homepage pane stack: radial Moss 50%, Sand-white 16%, Sage 55%, blur 6px; .site clips overflow-x",
+      "field": "radial Sage 26% at 16% 58%, Sand 7% at 64% 22%, Moss 10% at 92% 96%, over field-2 to field; 5% fractal grain overlay"
+    },
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing curve."
+      },
+      {
+        "name": "fast",
+        "value": "140ms",
+        "purpose": "Hover, colour, border, press."
+      },
+      {
+        "name": "med",
+        "value": "200ms",
+        "purpose": "Popovers, scrim, lens dimming, switch knob."
+      },
+      {
+        "name": "slow",
+        "value": "420ms",
+        "purpose": "Drawer entry, ribbon segment morph."
+      },
+      {
+        "name": "pane-drift",
+        "value": "14s alternate, 10px",
+        "purpose": "Homepage hero panes only."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all steps 0ms; drift off; loaders 4s",
+        "purpose": "prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "ledger-2up",
+        "value": "1280px"
+      },
+      {
+        "name": "cockpit-stack",
+        "value": "1100px"
+      },
+      {
+        "name": "hero-stack",
+        "value": "1000px"
+      },
+      {
+        "name": "rail-bottom",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ],
+    "contrastFloors": [
+      {
+        "pair": "ink-3 on glass-3 over strongest Sage glow",
+        "ratio": 4.9
+      },
+      {
+        "pair": "ink-3 on glass-1 over strongest Sage glow",
+        "ratio": 5.83
+      },
+      {
+        "pair": "ink-2 on glass-3 over strongest Sage glow",
+        "ratio": 7.09
+      },
+      {
+        "pair": "Sand on ribbon segments (min, maintenance/assembly)",
+        "ratio": 5.83
+      },
+      {
+        "pair": "ink-on-accent on Moss",
+        "ratio": 7.96
+      },
+      {
+        "pair": "series-ev on chart surface",
+        "ratio": 5.4
+      },
+      {
+        "pair": "series-ice on chart surface",
+        "ratio": 13.43
+      },
+      {
+        "pair": "ILLUSTRATIVE tag (mode-illustrative) on chart surface",
+        "ratio": 8.42
+      }
+    ],
+    "lens": {
+      "ribbonUnlit": "opacity 0.22, saturate 0.4",
+      "chartUnlit": "opacity 0.18",
+      "tableUnlit": "opacity 0.45; lit row accent-wash",
+      "homeUnlit": "full strength at rest; on hover/focus unlit 0.32, saturate 0.5; pressed stage 1.5px inset Sand ring",
+      "drivers": "hover, focus, legend toggle"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one Moss action per view: Run, Open the cockpit.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>Run scenario</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;font:600 13px/1 'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif;color:var(--ink,#edebe3);background:transparent;cursor:pointer;transition:background 140ms cubic-bezier(.16,1,.3,1),border-color 140ms cubic-bezier(.16,1,.3,1),color 140ms cubic-bezier(.16,1,.3,1),transform 140ms cubic-bezier(.16,1,.3,1)}.ds-btn svg{width:16px;height:16px}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--focus,#c6d8b8);outline-offset:2px}.ds-btn-primary{background:var(--accent,#8daf8f);color:var(--ink-on-accent,#0b0f0d);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px -8px rgba(141,175,143,.7)}.ds-btn-primary:hover{background:var(--accent-hover,#c6d8b8)}"
+    },
+    {
+      "name": "Glass Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "Secondary actions on frost.",
+      "html": "<button class=\"ds-btn-glass\">Explore the database</button>",
+      "css": ".ds-btn-glass{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--glass-edge-strong,rgba(237,235,227,.16));background:var(--glass-2,rgba(232,236,230,.065));color:var(--ink,#edebe3);font:600 13px/1 'Hanken Grotesk Variable',system-ui,sans-serif;cursor:pointer;transition:background 140ms cubic-bezier(.16,1,.3,1)}.ds-btn-glass:hover{background:var(--glass-3,rgba(232,236,230,.1))}.ds-btn-glass:focus-visible{outline:2px solid var(--focus,#c6d8b8);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Tertiary actions in panel heads and toolbars.",
+      "html": "<button class=\"ds-btn-ghost\">Reset</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;height:36px;padding:0 10px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--ink-2,#c6c9c5);font:600 13px/1 'Hanken Grotesk Variable',system-ui,sans-serif;cursor:pointer;transition:background 140ms cubic-bezier(.16,1,.3,1),color 140ms cubic-bezier(.16,1,.3,1)}.ds-btn-ghost:hover{color:var(--ink,#edebe3);background:var(--glass-2,rgba(232,236,230,.065))}.ds-btn-ghost:focus-visible{outline:2px solid var(--focus,#c6d8b8);outline-offset:2px}"
+    },
+    {
+      "name": "Input with unit",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Dark-well numeric field, tabular, with its unit inside.",
+      "html": "<label class=\"ds-field\"><span>Annual distance</span><span class=\"ds-unit-wrap\"><input class=\"ds-input\" value=\"12,000\"><span class=\"ds-unit\">km/yr</span></span></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:600 13px 'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--ink,#edebe3)}.ds-unit-wrap{position:relative}.ds-input{height:34px;width:100%;padding:0 76px 0 10px;border-radius:10px;background:rgba(0,0,0,.24);border:1px solid var(--glass-edge-strong,rgba(237,235,227,.16));color:var(--ink,#edebe3);font:560 13px 'Hanken Grotesk Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:border-color 140ms cubic-bezier(.16,1,.3,1),background 140ms cubic-bezier(.16,1,.3,1)}.ds-input:hover{border-color:rgba(237,235,227,.28)}.ds-input:focus,.ds-input:focus-visible{outline:none;border-color:var(--accent,#8daf8f);background:rgba(0,0,0,.32);box-shadow:0 0 0 3px var(--accent-wash,rgba(141,175,143,.14))}.ds-unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:400;color:var(--ink-3,#a3a8a3)}"
+    },
+    {
+      "name": "Icon rail",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Slim glass rail; active link lifts to glass-3 with a Moss dot.",
+      "html": "<nav class=\"ds-rail\"><a href=\"#\" class=\"ds-rail-link ds-active\" aria-label=\"Cockpit\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4\"/></svg></a><a href=\"#\" class=\"ds-rail-link\" aria-label=\"Database\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><path d=\"M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6\"/></svg></a></nav>",
+      "css": ".ds-rail{display:inline-grid;gap:6px;padding:16px 14px;border-radius:20px;background:linear-gradient(180deg,rgba(232,236,230,.065),rgba(232,236,230,.04) 38%);border:1px solid rgba(237,235,227,.09);box-shadow:0 1px 0 rgba(237,235,227,.2) inset,0 24px 48px -24px rgba(0,0,0,.65)}.ds-rail-link{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--ink-3,#a3a8a3);transition:background 140ms cubic-bezier(.16,1,.3,1),color 140ms cubic-bezier(.16,1,.3,1)}.ds-rail-link svg{width:21px;height:21px}.ds-rail-link:hover{color:var(--ink,#edebe3);background:rgba(232,236,230,.065)}.ds-rail-link:focus-visible{outline:2px solid var(--focus,#c6d8b8);outline-offset:2px}.ds-active{color:var(--ink,#edebe3);background:rgba(232,236,230,.1);box-shadow:0 1px 0 rgba(237,235,227,.2) inset,0 0 0 1px rgba(237,235,227,.16)}.ds-active::after{content:'';position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent,#8daf8f)}"
+    },
+    {
+      "name": "Quality badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Quality labels in their own tones, always with a word.",
+      "html": "<span class=\"ds-badge ds-verified\"><i></i>VERIFIED</span> <span class=\"ds-badge ds-proxy\"><i></i>PROXY</span> <span class=\"ds-badge ds-required\"><i></i>SOURCE REQUIRED</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:6px;font:650 10.5px 'Hanken Grotesk Variable',system-ui,sans-serif;letter-spacing:.05em;color:#c6c9c5;background:rgba(237,235,227,.06);border:1px solid rgba(237,235,227,.1)}.ds-badge i{width:6px;height:6px;border-radius:2px;background:currentColor}.ds-verified{color:#9fe0a9;background:rgba(79,191,99,.1);border-color:rgba(79,191,99,.28)}.ds-proxy{color:#f0cd85;background:rgba(242,181,58,.1);border-color:rgba(242,181,58,.3)}.ds-required{color:#f6a3a3;background:rgba(239,107,107,.1);border-color:rgba(239,107,107,.34)}"
+    },
+    {
+      "name": "Mode pill",
+      "kind": "chip",
+      "refersTo": "mode-pill",
+      "description": "LIVE, CACHED or ILLUSTRATIVE, always in words.",
+      "html": "<span class=\"ds-mode ds-live\">LIVE</span> <span class=\"ds-mode ds-cached\">CACHED</span> <span class=\"ds-mode ds-illus\">ILLUSTRATIVE</span>",
+      "css": ".ds-mode{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(237,235,227,.16);background:rgba(232,236,230,.04);color:#edebe3;font:650 12px 'Hanken Grotesk Variable',system-ui,sans-serif;letter-spacing:.08em}.ds-mode::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}.ds-live{--c:#4fbf63}.ds-cached{--c:#f2b53a}.ds-illus{--c:#b7a8f2}"
+    },
+    {
+      "name": "Quality bars",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Quality by neutral fill plus pattern, never hue.",
+      "html": "<div class=\"ds-q\"><span class=\"ds-qb ds-qv\" style=\"flex:5\"></span><span class=\"ds-qb ds-qp\" style=\"flex:3\"></span><span class=\"ds-qb ds-qe\" style=\"flex:2\"></span><span class=\"ds-qb ds-qu\" style=\"flex:1\"></span></div>",
+      "css": ".ds-q{display:flex;gap:3px;height:14px;width:320px;max-width:100%}.ds-qb{display:block;height:100%;border-radius:6px}.ds-qv{background:#edebe3}.ds-qp{background:repeating-linear-gradient(135deg,#b8bcb7 0 3px,#6f746f 3px 6px)}.ds-qe{background:radial-gradient(circle,#c9ccc8 1.2px,transparent 1.4px) 0 0/5px 5px,#4b4f4c}.ds-qu{background:transparent;box-shadow:inset 0 0 0 1.5px #c9ccc8}"
+    },
+    {
+      "name": "Glass panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The frost recipe: gradient frost, hairline, lit top edge, blur 24 saturate 140.",
+      "html": "<section class=\"ds-glass\"><header class=\"ds-head\"><h3>Scenario</h3><p>12 parameters \u00b7 2 open gaps</p></header><div class=\"ds-body\">Assumptions sit beside results.</div></section>",
+      "css": ".ds-glass{max-width:360px;border-radius:20px;background:linear-gradient(180deg,rgba(232,236,230,.065),rgba(232,236,230,.04) 38%);border:1px solid rgba(237,235,227,.09);box-shadow:0 1px 0 rgba(237,235,227,.2) inset,0 24px 48px -24px rgba(0,0,0,.65),0 2px 6px -2px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);color:#edebe3;font:400 14px/1.5 'Hanken Grotesk Variable',system-ui,sans-serif}.ds-head{padding:16px 20px 0}.ds-head h3{margin:0;font-size:14px;font-weight:640}.ds-head p{margin:2px 0 0;font-size:12px;color:#a3a8a3}.ds-body{padding:16px 20px 20px;color:#c6c9c5}"
+    },
+    {
+      "name": "Lifecycle ribbon",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Signature: seven-stage glass band, credits hatched left of zero, lens dims unlit stages.",
+      "html": "<div class=\"ds-ribbon\" data-lens><div class=\"ds-track\"><span class=\"ds-credit\"></span><span class=\"ds-zero\"></span><button class=\"ds-seg\" style=\"--c:#4f95e0;flex:0 1 22%\">22%</button><button class=\"ds-seg\" style=\"--c:#e07b3c;flex:0 1 9%\">9%</button><button class=\"ds-seg\" style=\"--c:#20ad98;flex:0 1 4%\"></button><button class=\"ds-seg\" style=\"--c:#bf9018;flex:0 1 3%\"></button><button class=\"ds-seg ds-on\" style=\"--c:#dc5f97;flex:0 1 48%\">58%</button><button class=\"ds-seg\" style=\"--c:#52ad4a;flex:0 1 5%\"></button><button class=\"ds-seg\" style=\"--c:#978ae8;flex:0 1 2%\"></button></div></div>",
+      "css": ".ds-ribbon{width:520px;max-width:100%}.ds-track{display:flex;gap:2px;height:40px;align-items:center}.ds-credit{flex:0 0 6%;height:14px;border-radius:7px 0 0 7px;background:repeating-linear-gradient(135deg,rgba(125,138,128,.55) 0 4px,rgba(125,138,128,.25) 4px 8px)}.ds-zero{width:1px;align-self:stretch;background:rgba(237,235,227,.22)}.ds-seg{position:relative;height:40px;min-width:3px;border:0;padding:0 8px;display:flex;align-items:center;overflow:hidden;cursor:pointer;color:#edebe3;font:650 12px 'Hanken Grotesk Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--c) 50%,#181b1a);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 80%,white 10%),inset 0 1px 0 rgba(255,255,255,.28);transition:flex-basis 420ms cubic-bezier(.16,1,.3,1),opacity 200ms cubic-bezier(.16,1,.3,1),filter 200ms cubic-bezier(.16,1,.3,1)}.ds-zero+.ds-seg{border-radius:12px 0 0 12px}.ds-seg:last-child{border-radius:0 12px 12px 0}.ds-ribbon[data-lens] .ds-seg:not(.ds-on){opacity:.22;filter:saturate(.4)}.ds-ribbon[data-lens]:hover .ds-seg{opacity:1;filter:none}.ds-seg:focus-visible{outline:2px solid #edebe3;outline-offset:2px;z-index:2}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Frosted Instrument",
+    "overview": "**Creative North Star: \"The Frosted Instrument\"**\n\nMOBIUS is a precision instrument seen through frosted glass. A near-black, faintly warm field sits behind everything; whitish Sand frost panels float over it, catching two or three slow glows of Sage, Sand and Moss light. Green is a tint, never a flood: it shows up as the single action colour, as selection, as the EV series and as the light the frost bends. The result reads monochrome first (black and whitish) with green carried in the edges.\n\nDensity is analyst density. The cockpit keeps assumptions and results on one screen in long sessions, so the system favours small, confident type (14px body, 12px labels), tabular figures everywhere a number appears, hairline dividers inside panels rather than nested cards, and pill-shaped controls. The public homepage uses the same material at display scale and reuses the instrument's own parts (ribbon, provenance chips, gap rows) as its proof.\n\nEvery number carries its provenance and its data mode. The lifecycle ribbon is the signature: a seven-stage glass band per vehicle, linked to every chart and table by the stage lens. Colour never carries meaning alone; every signal pairs a hue with a word, an icon or a direct label.",
+    "keyCharacteristics": [
+      "Near-black field (field to field-2 gradient) with fixed radial glows and a 5% fractal grain.",
+      "Whitish Sand frost glass at 4 / 6.5 / 10% with a Sand hairline edge and a lit top edge.",
+      "Moss as the single action and selection colour; green otherwise only as tint and glow.",
+      "Hanken Grotesk for all UI and figures; JetBrains Mono only for run IDs, hashes, codes and equations.",
+      "Three separated encodings: stage hues, a vehicle lightness pair, and quality shown by neutral pattern.",
+      "LIVE / CACHED / ILLUSTRATIVE always visible."
+    ],
+    "rules": [
+      {
+        "name": "The Tint Not Flood Rule",
+        "body": "Green is never a surface. No green panel, no green field. Moss appears as action, selection, a series and glows at 26% alpha or less. If a screen reads \"green\" at a glance, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Chart, One Encoding Rule",
+        "body": "Hue in a chart means stage or vehicle, never both, and quality is shown by pattern, not hue, so no quality mark can be mistaken for a lit stage. In the ribbon, colour means stage only, so no vehicle swatch sits beside it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mode Is Always Stated Rule",
+        "body": "Every surface shows its data mode in words. ILLUSTRATIVE data carries the tag on every chart, and no result is presented without it before engine validation.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figure Rule",
+        "body": "Every number in a table, input, ledger, tooltip, range readout or chart tick uses tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tracked Caps Are Signals Rule",
+        "body": "Wide-tracked capitals are reserved for the wordmark (0.3em), the brand tagline (0.34em), mode words in the pill and strip (0.08 to 0.1em), quality badges (0.05em) and table headers. They are never a decorative label above a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Panel Rule",
+        "body": "Glass goes on real panels and overlays only. Inside a panel, structure is hairlines and darker wells, never another frosted card.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Frost Fallback Rule",
+        "body": "Without backdrop-filter, or under prefers-reduced-transparency, glass becomes `glass-solid`. Legibility never depends on blur.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the ground near-black (`field`) and let green arrive only as Moss action, selection, the EV series and glows at 26% alpha or less.",
+      "Do put glass on real panels and overlays only, with the hairline edge, the top highlight and the `glass-solid` fallback.",
+      "Do keep text at or above these floors on the composited surface (field plus the strongest Sage glow plus the glass layer): ink-3 4.9:1 on glass-3 and 5.4:1 or more on glass-1 and glass-2; ink-2 7.1:1 or more; Sand labels on every ribbon segment 5.8:1 or more; primary button ink 8:1; the ILLUSTRATIVE chart tag 8.4:1 on the chart surface.",
+      "Do pair every colour signal with a word, an icon or a direct label, and give every chart a table twin.",
+      "Do show the data mode (LIVE, CACHED, ILLUSTRATIVE) on every surface and tag every illustrative chart.",
+      "Do use tabular numerals for every figure and JetBrains Mono only for IDs, hashes, codes and equations.",
+      "Do wire any new stage-bearing view into the stage lens."
+    ],
+    "donts": [
+      "Don't use Forest or any green as a panel or page fill; the Tint Not Flood Rule holds.",
+      "Don't use a stage hue for a vehicle, a quality label or decoration, or a hue to encode quality in a chart, or put a vehicle swatch next to the ribbon.",
+      "Don't net end-of-life credits into a total or draw stages as a donut or pie.",
+      "Don't nest frosted cards inside frosted panels; divide with hairlines and wells.",
+      "Don't add a second display face or a tracked-caps label above headings.",
+      "Don't quote a saving or percentage hero figure before engine validation; results stay labelled ILLUSTRATIVE.",
+      "Don't let a layout depend on blur for legibility."
+    ]
+  }
+}

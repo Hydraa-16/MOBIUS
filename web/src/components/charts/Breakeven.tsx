@@ -31,7 +31,7 @@ export function Breakeven({
 }) {
   const tt = useTooltip();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const W = 760;
+  const W = tt.width;
   const H = 300;
   const m = { l: 52, r: 96, t: 30, b: 30 };
   const all = data.cumulative.flatMap((c) => c.points);
@@ -95,13 +95,15 @@ export function Breakeven({
     >
       <div
         ref={tt.ref}
-        style={{ position: "relative" }}
+        className="chart-svg"
         onMouseLeave={() => {
           setHoverIdx(null);
           tt.hide();
         }}
       >
         <svg
+          width={W}
+          height={H}
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           aria-label={`Cumulative emissions over distance. ${outcomeText(data.breakeven)}${d ? ` at about ${km(Math.round(d / 1000) * 1000)}` : ""}.`}

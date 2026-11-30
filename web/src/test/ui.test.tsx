@@ -1,10 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { STAGES, type RunResult } from "../api/types";
-import { StackedStages } from "../components/charts/StackedStages";
-import { ModeBanner, QualityBadges, Stepper } from "../components/ui";
+import { useState } from "react";
+import { LifecycleRibbon } from "../components/charts/LifecycleRibbon";
+import { ModeBanner, ModePill, QualityBadges, Tabs } from "../components/ui";
+import { StageLensProvider } from "../context/StageLens";
 import { resolveSource } from "../context/DataContext";
 import { InspectorProvider } from "../context/InspectorContext";
 import { CachedSource } from "../data/source";
@@ -48,24 +49,27 @@ describe("QualityBadges", () => {
   });
 });
 
-describe("Stepper", () => {
-  it("marks the current step and links only reachable ones", () => {
-    render(
-      <MemoryRouter>
-        <Stepper
-          current="parameters"
-          maxReached={1}
-          steps={[
-            { key: "vehicle", label: "Vehicle", href: "/v" },
-            { key: "parameters", label: "Parameters", href: "/p" },
-            { key: "review", label: "Review", href: "/r" },
-          ]}
-        />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText("Parameters").closest("li")).toHaveAttribute("aria-current", "step");
-    expect(screen.getByRole("link", { name: "Vehicle" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Review" })).toBeNull();
+function TabsHarness() {
+  const [v, setV] = useState("a");
+  return <Tabs label="Views" value={v} onChange={setV} items={[{ value: "a", label: "A" }, { value: "b", label: "B" }, { value: "c", label: "C", disabled: true }]} />;
+}
+
+describe("Tabs", () => {
+  it("moves selection with arrow keys and skips disabled tabs", async () => {
+    render(<TabsHarness />);
+    const a = screen.getByRole("tab", { name: "A" });
+    a.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "B" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "A" })).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+describe("ModePill", () => {
+  it("names the mode in words", () => {
+    render(<ModePill mode="illustrative" />);
+    expect(screen.getByText("ILLUSTRATIVE")).toBeInTheDocument();
   });
 });
 
@@ -90,16 +94,20 @@ const fakeRun = (id: string, credit: number): RunResult => ({
   versions: {},
 });
 
-describe("StackedStages", () => {
-  it("draws credits below zero, outside the total, and has a table twin", async () => {
+describe("LifecycleRibbon", () => {
+  it("hangs credits below zero outside the total, lights the stage lens, and has a table twin", async () => {
     render(
       <InspectorProvider>
-        <StackedStages series={[{ run: fakeRun("a", -800), name: "Car A" }]} />
+        <StageLensProvider>
+          <LifecycleRibbon series={[{ run: fakeRun("a", -800), name: "Car A", color: "var(--series-ev)" }]} />
+        </StageLensProvider>
       </InspectorProvider>,
     );
-    expect(screen.getByLabelText(/Car A, end-of-life credits -800 kg, reported separately/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Car A, end-of-life credits -800 kg, reported separately/ })).toBeInTheDocument();
     expect(screen.getByText("7.0 t")).toBeInTheDocument();
     expect(screen.getByText("ILLUSTRATIVE")).toBeInTheDocument();
+    await userEvent.hover(screen.getByRole("button", { name: /Car A, Use:/ }));
+    expect(screen.getByRole("button", { name: "Use" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: "Table" }));
     expect(screen.getByRole("row", { name: /EoL credits \(separate, not in total\) -800/ })).toBeInTheDocument();
   });

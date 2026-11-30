@@ -1,26 +1,23 @@
-# Homepage UX
+# 03 · Homepage
 
-## Purpose
-Explain MOBIUS clearly and invite users to start an assessment or explore the underlying data.
+**Mode:** Persuade. **Job:** a visitor arriving cold understands within one viewport that MOBIUS traces every number to its source and says how sure it is, then opens the cockpit.
 
-## Hero
-**Headline:** Trace the true environmental impact of mobility.
+## First viewport
 
-**Subheadline:** An India-specific, provenance-first lifecycle assessment platform for vehicles.
+- Left: the headline *Trace the true environmental impact of mobility in India.* at display size (Hanken Grotesk 600, tight tracking), one supporting passage, **Open the cockpit** (primary) and **Explore the database**, then the tagline TRACE · ASSESS · COMPARE · DECIDE.
+- Right: a tilted stack of three glass panes from the real cockpit, built from its components with illustrative data, over a Moss glow so the frost is visible:
+  1. the lifecycle ribbon for the Nexon pair, drawn as glass bands and labelled ILLUSTRATIVE;
+  2. a provenance pane: the CEA V22.0 grid factor with its locator and quality badges;
+  3. one open gap: *Charging efficiency · Nexon.ev*, SOURCE REQUIRED, with its reason.
+- The panes drift a few pixels on a 14 s cycle; the drift stops under reduced motion.
 
-Primary CTA: `Assess a vehicle`  
-Secondary CTA: `Explore the database`
+## Below the fold
 
-## Visual
-A large, subtle Möbius ribbon anchors the hero. Within or around it, restrained visual cues suggest material extraction, manufacturing, energy and recycling. Avoid busy collage imagery.
+1. **Seven stages, one connected loop**: the cockpit's own lifecycle ribbon for both vehicles. At rest every stage shows at full strength. Any segment is a stage selector: hover or focus dims the others, click selects, and the panel below explains the selected stage (Use by default).
+2. **One number, traced end to end**: a worked trace of the CEA V22.0 grid factor through three recorded states. *Published* gives the value, source, locator and licence. *Interpreted* gives the six quality fields and their labels. *Calculated* shows the term in equation (2) and the Nexon.ev charging-electricity result.
+3. **Missing data is shown as missing**: the real open gaps for the Nexon comparison.
+4. A closing glass panel for the demonstration case, with *Open the cockpit*.
 
-## Scroll experience
-- Brief explanation of MOBIUS's approach.
-- Lifecycle stages represented as an interactive visual.
-- Provenance-first methodology.
-- Sample assessment or comparison.
-- Data and methodology credibility.
-- CTA to start.
+## Rules
 
-## Hero motion
-A slow, subtle ribbon movement or surface transition. Motion should be low-key, performant, and reduced-motion aware. Avoid animation that interferes with reading.
+No stock imagery, no invented savings or customers. Every number on the page comes from the fixtures and is marked as illustrative.

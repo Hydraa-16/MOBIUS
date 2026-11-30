@@ -1,32 +1,5 @@
-# Database Explorer
+# 07 · Database Explorer
 
-## Purpose
-Provide a research-oriented catalogue of curated LCA inputs and datasets.
+A single glass panel. Its header holds the record count, a search field and a segmented quality filter (All, VERIFIED, PEER REVIEWED, INDUSTRY, PROXY, ESTIMATED, SOURCE REQUIRED). Below is a dense table: parameter (with its code in mono), applies to, base, sourced range, quality, source. A row opens in the Source Inspector.
 
-## Layout
-- Search field.
-- Filters: category, geography, source, data-quality classification and dataset status, where supported.
-- Dense but readable catalogue table.
-- Expandable rows or details panel.
-- Version and provenance indicators.
-
-## Suggested table fields
-- Dataset/process name.
-- Category.
-- Geography.
-- Quality/status classification.
-- Source.
-- Version or publication year, when known.
-
-## Detail view
-- Description and scope.
-- Dataset metadata.
-- Source reference.
-- Version and update history.
-- Quality flags and limitations.
-- Dependencies or related datasets, where available.
-
-## UX principles
-- Search and filters should remain accessible.
-- Use badges sparingly and consistently.
-- Do not imply that proxy or adapted data is verified.
+Today it lists the seed parameters behind the Nexon comparison. Process and factor records, version history and the licence audit arrive with Track 1's endpoints. Proxy and adapted values are never styled as verified.

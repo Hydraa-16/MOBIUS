@@ -36,6 +36,10 @@ Week of **30 Nov – 6 Dec 2026**. Charter: [team-charter.md](../team-charter.md
 - **Robustness**: per-route error boundary, 404 inside the shell, lazy-loaded routes, page titles, focus to the heading on navigation, a skip link, print styles for reports.
 - **Accessibility fixes**: `--text-3` lifted to 4.5:1 on raised surfaces; in-segment chart labels use dark ink (≥ 5.3:1 on every stage colour); no horizontal page scroll at 390 px (e2e-checked); charts keep a legible size and scroll inside their card on phones.
 
+## Redesign (30 Nov – 1 Dec)
+
+The user replaced the first look with a frosted-glass simulation dashboard, then set its balance: mostly black and white with green as a tint (brand colours and mark kept). The wizard became one **simulation cockpit**: scenario and results side by side, with the lifecycle ribbon and linked stage lens as its signature. Design docs were rewritten (`docs/design/`), PRODUCT.md and DESIGN.md were added, and the e2e suite was rewritten for the cockpit.
+
 ## Handoffs
 
 | To | What | Where |

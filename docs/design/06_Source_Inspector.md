@@ -1,24 +1,16 @@
-# Source Inspector
+# 06 · Source Inspector
 
-## Purpose
-Make MOBIUS's provenance-first promise tangible: users should be able to investigate where a result or input comes from.
+A raised glass drawer that slides in from the right (420 ms, blur-in) over a light scrim. The result behind it stays visible. Escape or the close button returns focus to the element that opened it.
 
-## Trigger
-Click a result figure, data point, lifecycle contribution or dataset reference.
+**Opens from:** any ribbon segment, stage bar, input row, parameter row or source link, and from a run's provenance line.
 
-## Panel contents
-- Parameter or dataset name.
-- Value and unit.
-- Source and citation.
-- Dataset version.
-- Geography or region.
-- Quality classification (using the project's defined scheme).
-- Adaptations or proxy status, if applicable.
-- Calculation context and dependent inputs.
-- Link to the dataset record or source document, where available.
+**Contents by target:**
 
-## UX
-Prefer a contextual slide-in panel over a full page change. Keep the underlying result visible, and preserve the user's position.
+| Target | Shows |
+|---|---|
+| Parameter | Value and unit, quality badges or USER ASSUMPTION, why it matters, source (title, publisher, edition, locator, citation key, licence), the six quality fields |
+| Input | Value and share of total, badges, source, quality fields, calculation context (run, dataset version, engine) |
+| Stage | Stage total and share, then every input in that stage with its badges and source line |
+| Run | Run ID, snapshot SHA-256, dataset version, engine, library versions |
 
-## Data integrity
-Use real database metadata. Do not invent source details, quality labels, verification status or dataset versions in production.
+Track 5 extends it with licence permissions, the document hash and version history from `GET /api/v1/sources/{id}`. Real metadata only: nothing in the drawer is invented.

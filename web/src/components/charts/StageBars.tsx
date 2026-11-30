@@ -3,14 +3,21 @@ import { useInspector } from "../../context/InspectorContext";
 import { compact, mass, signed } from "../../lib/format";
 import { STAGE_LABEL } from "../../lib/labels";
 import { ChartFrame, hbar, linear, signedDomain, useTooltip } from "./common";
-import { StageTable, type SeriesRun } from "./StackedStages";
+import { useStageLens } from "../../context/StageLens";
+import type { RunResult } from "../../api/types";
+
+export interface SeriesRun {
+  run: RunResult;
+  name: string;
+}
 
 /** Petrol vs EV per stage, grouped. Credits row sits below zero. Colour = vehicle identity. */
 export function StageBars({ series, colors }: { series: SeriesRun[]; colors: string[] }) {
   const { inspect } = useInspector();
+  const { stage: lens, setStage } = useStageLens();
   const tt = useTooltip();
   const rows = [...STAGES, "credits"] as const;
-  const W = 760;
+  const W = tt.width;
   const left = 156;
   const right = 24;
   const barH = 10;
@@ -31,9 +38,10 @@ export function StageBars({ series, colors }: { series: SeriesRun[]; colors: str
       legend={series.map((s, i) => ({ label: s.name, color: colors[i] }))}
       illustrative={series.some((s) => s.run.illustrative)}
       table={<StageTable series={series} />}
+      lens={lens}
     >
-      <div ref={tt.ref} style={{ position: "relative" }}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Emissions per lifecycle stage for each vehicle">
+      <div ref={tt.ref} className="chart-svg">
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Emissions per lifecycle stage for each vehicle">
           {shownTicks.map((t) => (
             <g key={t} className="tick">
               <line x1={x(t)} x2={x(t)} y1={top} y2={H - axisH} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />
@@ -68,7 +76,14 @@ export function StageBars({ series, colors }: { series: SeriesRun[]; colors: str
                   if (diff !== null) rowsT.push(["Difference", signed(diff)]);
                   return (
                     <g key={s.run.run_id}>
-                      <path className="mark" d={hbar(x(0), x(v), y, barH)} fill={colors[si]} opacity={row === "credits" ? 0.6 : 1} />
+                      <path
+                        className="mark"
+                        data-stage={row}
+                        data-on={lens === row}
+                        d={hbar(x(0), x(v), y, barH)}
+                        fill={colors[si]}
+                        opacity={row === "credits" ? 0.6 : 1}
+                      />
                       <rect
                         className="hit"
                         x={Math.min(x(0), x(v)) - 2}
@@ -77,10 +92,22 @@ export function StageBars({ series, colors }: { series: SeriesRun[]; colors: str
                         height={barH + 2}
                         tabIndex={0}
                         aria-label={`${label}, ${s.name}: ${mass(v)}`}
-                        onMouseMove={(e) => tt.show(e, label, rowsT)}
-                        onMouseLeave={tt.hide}
-                        onFocus={(e) => tt.showAt(e.currentTarget, label, rowsT)}
-                        onBlur={tt.hide}
+                        onMouseMove={(e) => {
+                          tt.show(e, label, rowsT);
+                          if (row !== "credits") setStage(row);
+                        }}
+                        onMouseLeave={() => {
+                          tt.hide();
+                          setStage(null);
+                        }}
+                        onFocus={(e) => {
+                          tt.showAt(e.currentTarget, label, rowsT);
+                          if (row !== "credits") setStage(row);
+                        }}
+                        onBlur={() => {
+                          tt.hide();
+                          setStage(null);
+                        }}
                         onClick={() => st && inspect({ kind: "stage", stage: st, run: s.run, variantName: s.name })}
                       />
                     </g>
@@ -93,5 +120,74 @@ export function StageBars({ series, colors }: { series: SeriesRun[]; colors: str
         {tt.node}
       </div>
     </ChartFrame>
+  );
+}
+
+export function StageTable({ series }: { series: SeriesRun[] }) {
+  const { stage: lens } = useStageLens();
+  return (
+    <div className="table-wrap">
+      <table className="table">
+        <thead>
+          <tr>
+            <th scope="col">Stage</th>
+            {series.map((s) => (
+              <th key={s.run.run_id} scope="col" className="r">
+                {s.name} (kg CO2e)
+              </th>
+            ))}
+            {series.length === 2 && (
+              <th scope="col" className="r">
+                Difference
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {STAGES.map((st) => {
+            const vals = series.map((s) => s.run.stages.find((x) => x.stage === st)?.kg_co2e ?? 0);
+            return (
+              <tr key={st} className={lens === st ? "lit" : lens ? "dim" : undefined}>
+                <th scope="row">{STAGE_LABEL[st]}</th>
+                {vals.map((v, i) => (
+                  <td key={i} className="r">
+                    {Math.round(v).toLocaleString("en-GB")}
+                  </td>
+                ))}
+                {vals.length === 2 && <td className="r">{Math.round(vals[1] - vals[0]).toLocaleString("en-GB")}</td>}
+              </tr>
+            );
+          })}
+          <tr>
+            <th scope="row">
+              <strong>Total</strong>
+            </th>
+            {series.map((s) => (
+              <td key={s.run.run_id} className="r">
+                <strong>{Math.round(s.run.total_kg_co2e).toLocaleString("en-GB")}</strong>
+              </td>
+            ))}
+            {series.length === 2 && (
+              <td className="r">
+                <strong>
+                  {Math.round(series[1].run.total_kg_co2e - series[0].run.total_kg_co2e).toLocaleString("en-GB")}
+                </strong>
+              </td>
+            )}
+          </tr>
+          <tr>
+            <th scope="row" className="muted">
+              EoL credits (separate, not in total)
+            </th>
+            {series.map((s) => (
+              <td key={s.run.run_id} className="r muted">
+                {Math.round(s.run.eol_credit_kg_co2e).toLocaleString("en-GB")}
+              </td>
+            ))}
+            {series.length === 2 && <td />}
+          </tr>
+        </tbody>
+      </table>
+    </div>
   );
 }
