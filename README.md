@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/design/assets/mobius_logo_wordmark_dark.webp" alt="MOBIUS" width="220"></p>
+
 # MOBIUS
 
 **A provenance-first, India-specific automotive Life Cycle Assessment (LCA) database and assessment platform.**
@@ -96,6 +98,7 @@ make validate    # run the V1–V18 acceptance suite and print its status
 | [Team charter](docs/team-charter.md) | Five equal tracks, review ring, coordination rules |
 | [Roadmap](docs/roadmap.md) | 16-day sprint (30 Nov – 16 Dec 2026) and exit gates |
 | [API contract](docs/api-contract.md) | `/api/v1` resources, frozen on Day 1 |
+| [UI/UX blueprint](docs/design/) | Design direction, flows, design system, brand assets |
 | [Architecture decisions](docs/adr/) | ADRs |
 | [Corrections register](docs/corrections-register.md) | Known source errors and their resolution |
 | [Disclosures](docs/disclosures.md) | AI use, AI-extracted data, software, synthetic data |
