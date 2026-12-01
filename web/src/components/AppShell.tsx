@@ -5,7 +5,7 @@ import { useData } from "../context/DataContext";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Icon, type IconName } from "./Icon";
 import { SourceInspector } from "./SourceInspector";
-import { Loading, ModeBanner, ModePill } from "./ui";
+import { Loading, ModeBanner, ModePill, Wordmark } from "./ui";
 
 const NAV_COLLAPSED_KEY = "mobius.navCollapsed";
 
@@ -25,7 +25,7 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean; meta?: st
   { to: "/app/database", label: "Database", icon: "database" },
   { to: "/app/methodology", label: "Methodology", icon: "methodology" },
   { to: "/app/reports", label: "Reports", icon: "reports", meta: "Planned" },
-  { to: "/app/curate", label: "Curator review", icon: "curator", meta: "T5" },
+  { to: "/app/curate", label: "Data review", icon: "curator", meta: "Draft" },
 ];
 
 function ThemeToggle() {
@@ -72,10 +72,7 @@ export function AppShell() {
       </a>
       <aside className="glass nav">
         <div className="nav-head">
-          <Link className="wordmark" to="/" aria-label="MOBIUS home">
-            <img src="/brand/mark-64.png" alt="" width={30} height={30} />
-            <span>MOBIUS</span>
-          </Link>
+          <Wordmark />
           <button
             type="button"
             className="nav-collapse"

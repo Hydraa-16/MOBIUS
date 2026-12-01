@@ -26,23 +26,38 @@ export function Database() {
       return p.quality ? labelsFor(p.quality).includes(f) : false;
     });
   }, [cat.data, q, f]);
+  const all = cat.data?.parameters ?? [];
+  const unverifiedCount = all.filter((p) => p.quality?.verification === "unverified").length;
+  const sourceRequiredCount = all.filter((p) => p.status === "source_required").length;
+
+  const openRecord = (parameter: (typeof rows)[number]) => inspect({ kind: "parameter", parameter });
 
   return (
     <Page title="Lifecycle database" crumbs={[{ to: "/app", label: "Simulation" }, { label: "Database" }]}>
-      <Banner tone="info" title="Seed parameters, draft.">
-        The inputs behind the Nexon comparison. Process and factor records, version history and the licence audit arrive with
-        the database endpoints (Track 1). Nothing here is VERIFIED until two members have read it from the primary source.
+      <Banner tone="info" title="A working dataset, with review status shown clearly.">
+        Open any record to see its source and quality details. Values marked unverified still need primary-source review.
       </Banner>
+      {cat.data && <div className="database-status-strip" aria-label="Dataset overview">
+        <span><strong>{all.length}</strong> parameters</span>
+        <span><strong>{unverifiedCount}</strong> unverified</span>
+        <span><strong>{sourceRequiredCount}</strong> source required</span>
+      </div>}
       <Panel
         title={`${rows.length} record${rows.length === 1 ? "" : "s"}`}
-        sub="Click a row to open it in the Source Inspector."
+        sub="Select a record to inspect its source, quality fields and assumptions."
         actions={
-          <div className="filters">
-            <div className="search-wrap" style={{ width: 260 }}>
+          <div className="filters database-toolbar">
+            <div className="search-wrap database-search">
               <Icon name="search" />
-              <input className="input input-search" type="search" placeholder="Search parameters and sources" aria-label="Search the database" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="input input-search" type="search" placeholder="Search records or sources" aria-label="Search the database" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
-            <Tabs segmented label="Quality filter" value={f} onChange={setF} items={FILTERS.map((x) => ({ value: x, label: x === "ALL" ? "All" : x.replace("_", " ") }))} />
+            <div className="database-quality-tabs"><Tabs segmented label="Quality filter" value={f} onChange={setF} items={FILTERS.map((x) => ({ value: x, label: x === "ALL" ? "All" : x.replace("_", " ") }))} /></div>
+            <label className="database-quality-select">Quality
+              <select className="input" aria-label="Quality filter" value={f} onChange={(e) => setF(e.target.value as Filter)}>
+                {FILTERS.map((x) => <option key={x} value={x}>{x === "ALL" ? "All records" : x.replace("_", " ")}</option>)}
+              </select>
+            </label>
+            {(q || f !== "ALL") && <button className="btn btn-glass btn-sm database-clear" type="button" onClick={() => { setQ(""); setF("ALL"); }}>Clear filters</button>}
           </div>
         }
       >
@@ -55,7 +70,8 @@ export function Database() {
             Try another search or clear the quality filter.
           </Empty>
         ) : (
-          <div className="table-wrap">
+          <>
+          <div className="table-wrap database-desktop-table">
             <table className="table">
               <thead>
                 <tr>
@@ -69,7 +85,7 @@ export function Database() {
               </thead>
               <tbody>
                 {rows.map((p) => (
-                  <tr key={p.code} className="clickable" tabIndex={0} onClick={() => inspect({ kind: "parameter", parameter: p })} onKeyDown={(e) => e.key === "Enter" && inspect({ kind: "parameter", parameter: p })}>
+                  <tr key={p.code} className="clickable" tabIndex={0} aria-label={`Inspect ${p.label}`} onClick={() => openRecord(p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openRecord(p); } }}>
                     <th scope="row">
                       {p.label}
                       <div className="hash">{p.code}</div>
@@ -84,6 +100,16 @@ export function Database() {
               </tbody>
             </table>
           </div>
+          <div className="database-mobile-list" aria-label="Database records">
+            {rows.map((p) => <button type="button" className="db-record" key={p.code} onClick={() => openRecord(p)}>
+              <span className="db-record-head"><span><strong>{p.label}</strong><span className="hash">{p.code}</span></span><Icon name="arrowRight" /></span>
+              <span className="db-record-value">{p.base === null ? "No base value" : `${num(p.base)} ${p.unit}`}</span>
+              <span className="db-record-detail">{p.applies_to.length ? p.applies_to.map((c) => POWERTRAIN_SHORT[c]).join(", ") : "Applies to all"}{p.low !== null && p.high !== null && p.low !== p.high ? ` · Range ${num(p.low)}–${num(p.high)}` : ""}</span>
+              <span className="db-record-quality">{p.status === "sourced" ? <QualityBadges quality={p.quality} /> : <ParamStatusBadge status={p.status} />}</span>
+              <span className="db-record-source">{p.source ? `${p.source.publisher ?? p.source.title}${p.source.edition ? ` · ${p.source.edition}` : ""}` : "No source attached"}</span>
+            </button>)}
+          </div>
+          </>
         )}
       </Panel>
     </Page>

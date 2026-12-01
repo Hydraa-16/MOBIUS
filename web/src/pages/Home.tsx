@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { STAGES, type Stage } from "../api/types";
 import { Icon } from "../components/Icon";
-import { QualityBadges } from "../components/ui";
+import { QualityBadges, Wordmark } from "../components/ui";
 import { DEFAULT_SCENARIO } from "../context/AssessmentContext";
 import { EXAMPLES } from "../data/examples";
 import { COVERAGE, PARAMETERS, VARIANTS } from "../data/fixtures";
@@ -86,10 +86,7 @@ export function Home() {
   return (
     <div className="site">
       <header className="glass site-nav">
-        <Link className="wordmark" to="/" aria-label="MOBIUS home">
-          <img src="/brand/mark-64.png" alt="" width={30} height={30} />
-          <span>MOBIUS</span>
-        </Link>
+        <Wordmark />
         <nav aria-label="Site">
           <Link to="/app/methodology">Methodology</Link>
           <Link to="/app/database">Database</Link>

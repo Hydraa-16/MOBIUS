@@ -31,9 +31,55 @@
 }
 .wordmark span {
   font-weight: 650;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.18em;
   font-size: var(--t-14);
 }
+
+/* Database: quick status context, compact controls and a touch-friendly mobile record view. */
+.database-status-strip { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.database-status-strip span { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border:1px solid var(--edge); border-radius:999px; background:var(--panel-raised); color:var(--ink-2); font-size:var(--t-12); }
+.database-status-strip strong { color:var(--ink); font-variant-numeric:tabular-nums; }
+.database-toolbar { justify-content:flex-end; max-width:100%; }
+.database-search { width:260px; }
+.database-quality-select,.database-mobile-list { display:none; }
+.database-mobile-list { gap:10px; }
+.db-record { display:grid; gap:8px; width:100%; padding:14px; border:1px solid var(--edge); border-radius:var(--r-md); background:var(--panel-raised); color:var(--ink); text-align:left; cursor:pointer; transition:border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+.db-record:hover { border-color:var(--edge-strong); transform:translateY(-1px); box-shadow:var(--shadow); }
+.db-record:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent); outline-offset:2px; }
+.db-record-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.db-record-head > span { display:grid; gap:3px; }
+.db-record-head > svg { width:18px; height:18px; color:var(--ink-3); flex:none; }
+.db-record-value { font-size:var(--t-17); font-weight:650; font-variant-numeric:tabular-nums; }
+.db-record-detail,.db-record-source { color:var(--ink-2); font-size:var(--t-12); line-height:1.5; }
+.db-record-quality { display:flex; flex-wrap:wrap; }
+
+/* Planned workflow pages still give people a clear next step and useful context. */
+.report-intro,.review-intro { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr); gap:clamp(24px,5vw,72px); align-items:center; padding:clamp(22px,4vw,42px); }
+.report-intro-copy h2,.review-intro h2 { max-width:18ch; margin:12px 0 10px; font-size:clamp(25px,3.2vw,38px); line-height:1.12; letter-spacing:-.035em; }
+.report-intro-copy p,.review-intro p { max-width:62ch; margin:0; color:var(--ink-2); line-height:1.65; }
+.eyebrow { display:inline-flex; align-items:center; gap:8px; color:var(--ink-2); font-size:var(--t-10); font-weight:700; letter-spacing:.08em; }
+.status-dot,.review-dot { width:8px; height:8px; border-radius:50%; background:#9c7a35; box-shadow:0 0 0 3px color-mix(in srgb,#9c7a35 14%,transparent); }
+.report-actions,.review-actions { gap:9px; margin-top:22px; flex-wrap:wrap; }
+.report-preview { display:grid; gap:16px; min-height:220px; padding:20px; border:1px solid var(--edge); border-radius:var(--r-md); background:linear-gradient(145deg,var(--panel-raised),var(--inset-bg)); box-shadow:var(--shadow); transform:rotate(1deg); }
+.report-preview-head,.report-preview-foot { display:flex; align-items:center; gap:8px; color:var(--ink-3); font-size:9px; font-weight:700; letter-spacing:.07em; }
+.report-mark { display:grid; place-items:center; width:22px; height:22px; border-radius:6px; background:var(--accent); color:#fff; font-size:12px; }
+.report-line { height:1px; flex:1; background:var(--edge-strong); }
+.report-preview > strong { font-size:20px; line-height:1.15; letter-spacing:-.03em; }
+.report-chart { display:flex; align-items:end; gap:5px; height:42px; padding-top:5px; border-bottom:1px solid var(--edge-strong); }
+.report-chart i { flex:1; height:var(--bar); border-radius:3px 3px 0 0; background:var(--accent); opacity:.76; }
+.report-chart i:nth-child(1){--bar:38%}.report-chart i:nth-child(2){--bar:56%;opacity:.48}.report-chart i:nth-child(3){--bar:30%;opacity:.34}.report-chart i:nth-child(4){--bar:77%}.report-chart i:nth-child(5){--bar:46%;opacity:.48}.report-chart i:nth-child(6){--bar:63%;opacity:.64}.report-chart i:nth-child(7){--bar:36%;opacity:.36}
+.report-preview-foot { justify-content:space-between; letter-spacing:0; text-transform:none; font-weight:550; }
+.report-outline,.review-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; }
+.report-outline-item,.review-step { display:grid; grid-template-columns:auto 1fr; align-content:start; gap:13px; padding:8px 18px; }
+.report-outline-item + .report-outline-item,.review-step + .review-step { border-left:1px solid var(--edge); }
+.report-outline-item > span { color:var(--accent); font-size:var(--t-11); font-weight:700; }
+.report-outline-item h3,.review-step h3 { margin:0 0 6px; font-size:var(--t-14); }
+.report-outline-item p,.review-step p { margin:0; color:var(--ink-2); font-size:var(--t-13); line-height:1.55; }
+.review-intro { grid-template-columns:auto minmax(0,1fr); }
+.review-symbol { display:grid; place-items:center; width:64px; height:64px; border:1px solid var(--edge); border-radius:18px; background:var(--inset-bg); color:var(--accent); }
+.review-symbol svg { width:30px; height:30px; }
+.review-dot { background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent); }
+.review-step-number { display:grid; place-items:center; width:28px; height:28px; border:1px solid var(--edge-strong); border-radius:50%; color:var(--accent); font-size:var(--t-12); font-weight:700; }
 
 /* ------------------------------------------------------------------ public site */
 .site {
@@ -748,6 +794,23 @@
   }
 }
 @media (max-width: 640px) {
+  .database-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; width:100%; gap:8px; }
+  .database-search { grid-column:1 / -1; width:100%; }
+  .database-quality-tabs { display:none; }
+  .database-quality-select { display:grid; gap:4px; color:var(--ink-3); font-size:var(--t-10); font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .database-quality-select .input { min-width:0; }
+  .database-clear { align-self:end; }
+  .database-desktop-table { display:none; }
+  .database-mobile-list { display:grid; }
+  .database-status-strip { gap:6px; }
+  .database-status-strip span { padding:6px 9px; font-size:var(--t-11); }
+  .report-intro { grid-template-columns:minmax(0,1fr); }
+  .report-preview { display:none; }
+  .report-outline,.review-steps { grid-template-columns:minmax(0,1fr); }
+  .report-outline-item,.review-step { padding:14px 4px; }
+  .report-outline-item + .report-outline-item,.review-step + .review-step { border-left:0; border-top:1px solid var(--edge); }
+  .review-intro { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .review-symbol { width:52px; height:52px; border-radius:15px; }
   .site {
     padding: 8px;
   }

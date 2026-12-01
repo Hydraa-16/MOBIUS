@@ -17,7 +17,7 @@ export function Mark({ size = 44, to = "/" }: { size?: number; to?: string }) {
 export function Wordmark({ to = "/" }: { to?: string }) {
   return (
     <Link className="wordmark" to={to} aria-label="MOBIUS home">
-      <img src="/brand/mark-64.png" alt="" width={30} height={30} />
+      <img src="/brand/mark-180.png" alt="" width={34} height={34} />
       <span>MOBIUS</span>
     </Link>
   );
