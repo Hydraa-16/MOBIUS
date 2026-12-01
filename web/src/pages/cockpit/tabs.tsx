@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import type { GridScenario, ParameterDef } from "../../api/types";
 import { Icon, type IconName } from "../../components/Icon";
-import { Banner, Range, Switch } from "../../components/ui";
+import { Banner, ErrorState, Loading, Range, Switch } from "../../components/ui";
 import { DEFAULT_SCENARIO } from "../../context/AssessmentContext";
 import { GRID_LABEL } from "../../lib/labels";
 import { GROUPS, uniqueGaps, useBaselineGaps } from "./params";
@@ -43,9 +43,22 @@ const GRID_TEXT: Record<Exclude<GridScenario, "user_defined">, string> = {
   high_ambition: "A faster decline (illustrative). Uses the ITF tool's scenario names for comparability.",
 };
 
+function moveRadio(e: KeyboardEvent<HTMLButtonElement>) {
+  const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (delta === undefined) return;
+  const group = e.currentTarget.closest('[role="radiogroup"]');
+  const options = group ? Array.from(group.querySelectorAll<HTMLButtonElement>('button[role="radio"]')) : [];
+  if (options.length < 2) return;
+  e.preventDefault();
+  const current = options.indexOf(e.currentTarget);
+  const next = options[(current + delta + options.length) % options.length];
+  next.focus();
+  next.click();
+}
+
 function ChoiceCard({ on, title, text, onClick, icon }: { on: boolean; title: string; text: string; onClick: () => void; icon?: IconName }) {
   return (
-    <button type="button" role="radio" aria-checked={on} className="choice-card" onClick={onClick}>
+    <button type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className="choice-card" onClick={onClick} onKeyDown={moveRadio}>
       <span className="choice-top">
         {icon && <Icon name={icon} />}
         <strong>{title}</strong>
@@ -186,29 +199,37 @@ export function DataTab({ sim }: { sim: Simulation }) {
         title="What is still missing?"
         lede="Inputs with no source on record. Official runs stay blocked until each is sourced. For an exploratory run you may enter an explicit assumption; it is labelled on every result."
       />
-      {total > 0 && (
-        <div className="progress" aria-label={`${done} of ${total} gaps filled with assumptions`}>
-          <div className="progress-bar">
-            <span style={{ transform: `scaleX(${done / total})` }} />
-          </div>
-          <span className="small ink-2 num">
-            {done} of {total} filled · {gaps.length} open
-          </span>
-        </div>
+      {baseline.error || sim.coverage.error ? (
+        <ErrorState error={baseline.error ?? sim.coverage.error!} onRetry={() => { baseline.reload(); sim.coverage.reload(); }} />
+      ) : !baseline.data || !sim.coverage.data ? (
+        <Loading label="Checking sources and coverage" />
+      ) : (
+        <>
+          {total > 0 && (
+            <div className="progress" aria-label={`${done} of ${total} gaps filled with assumptions`}>
+              <div className="progress-bar">
+                <span style={{ transform: `scaleX(${done / total})` }} />
+              </div>
+              <span className="small ink-2 num">
+                {done} of {total} filled · {gaps.length} open
+              </span>
+            </div>
+          )}
+          {gaps.length === 0 && (
+            <Banner tone="good" title={total ? "Coverage complete." : "No missing inputs."}>
+              {total ? "Every input has a source or an explicit assumption." : "All required inputs are sourced for the selected vehicles and scenario."}
+            </Banner>
+          )}
+          {/* Keep each gap in place when its status changes so the list remains easy to scan. */}
+          {total > 0 && <div className="gap-list">
+            {all.map(({ g, variant }) => {
+              const p = byCode.get(g.code) ?? sim.catalog.data?.parameters.find((x) => x.code === g.code);
+              return p ? <ParamRow key={g.code} p={p} /> : <GapRow key={g.code} g={g} variant={variant} />;
+            })}
+          </div>}
+        </>
       )}
-      {gaps.length === 0 && (
-        <Banner tone="good" title="Coverage complete.">
-          Every input has a source or an explicit assumption.
-        </Banner>
-      )}
-      {/* One stable list in first-seen order: a row never moves when it is filled. */}
-      <div className="gap-list">
-        {all.map(({ g, variant }) => {
-          const p = byCode.get(g.code) ?? sim.catalog.data?.parameters.find((x) => x.code === g.code);
-          return p ? <ParamRow key={g.code} p={p} /> : <GapRow key={g.code} g={g} variant={variant} />;
-        })}
-      </div>
-      {assumptions.length > 0 && (
+      {!baseline.error && !sim.coverage.error && baseline.data && sim.coverage.data && assumptions.length > 0 && (
         <section className="assume-review" aria-label="Assumptions you entered">
           <header>
             <div>

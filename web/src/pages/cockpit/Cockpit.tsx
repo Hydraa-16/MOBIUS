@@ -26,13 +26,19 @@ function HasRunbar() {
  */
 function StepTabs({ sim, active, go }: { sim: Simulation; active: TabId; go: (t: TabId) => void }) {
   const [hint, setHint] = useState<string | null>(null);
+  const nav = useRef<HTMLElement>(null);
   // A new step answers the question, so the previous explanation no longer applies.
   useEffect(() => setHint(null), [active]);
+  // Keep the active step visible on narrow screens after Next, Edit or a successful run.
+  useEffect(() => {
+    const current = nav.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (typeof current?.scrollIntoView === "function") current.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
   const lockedReason = (id: TabId) =>
     id === "results" ? "Results opens after a run. Fill any open input, then run the scenario." : "Choose a vehicle first: the remaining steps need one.";
   return (
     <div className="step-tabs-wrap">
-      <nav className="glass step-tabs" aria-label="Simulation steps">
+      <nav ref={nav} className="glass step-tabs" aria-label="Simulation steps">
         {TABS.map((t) => {
           const st = sim.tabState[t.id];
           const locked = st === "locked";
@@ -78,6 +84,13 @@ function StepTabs({ sim, active, go }: { sim: Simulation; active: TabId; go: (t:
 
 function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; onRun: () => void }) {
   const s = sim.state.scenario;
+  const reviewStatus = !sim.variants.length
+    ? "choose a vehicle"
+    : sim.gaps.length
+      ? `${sim.gaps.length} open input${sim.gaps.length === 1 ? "" : "s"}`
+      : sim.blockReason
+        ? "run unavailable"
+        : "ready to run";
   const rows: { tab: TabId; label: string; value: string; warn?: boolean }[] = [
     { tab: "vehicles", label: "Vehicles", value: sim.variants.length ? sim.variants.map((v) => displayName(v)).join(" vs ") : "None chosen" },
     {
@@ -93,26 +106,28 @@ function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; 
     },
     { tab: "parameters", label: "Parameters", value: sim.paramChanges ? `${sim.paramChanges} adjusted from base` : "All at base values" },
   ];
+  const details = rows.map((r) => (
+    <div key={r.tab}>
+      <dt>{r.label}</dt>
+      <dd data-warn={r.warn}>
+        <span>{r.value}</span>
+        {sim.variants.length > 0 && (
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => go(r.tab)} aria-label={`Edit ${r.label}`}>
+            Edit
+          </button>
+        )}
+      </dd>
+    </div>
+  ));
   return (
-    <aside className="glass summary" aria-label="Simulation summary">
+    <>
+    <aside className="glass summary summary-desktop" aria-label="Simulation summary">
       <header>
         <h2>Summary</h2>
         <span className="small ink-3">{s.dataset_version}</span>
       </header>
       <dl>
-        {rows.map((r) => (
-          <div key={r.tab}>
-            <dt>{r.label}</dt>
-            <dd data-warn={r.warn}>
-              <span>{r.value}</span>
-              {sim.variants.length > 0 && (
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => go(r.tab)} aria-label={`Edit ${r.label}`}>
-                  Edit
-                </button>
-              )}
-            </dd>
-          </div>
-        ))}
+        {details}
       </dl>
       <footer>
         <span className={`run-status ${sim.status.cls}`} role="status">
@@ -125,6 +140,14 @@ function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; 
         </button>
       </footer>
     </aside>
+    <details className="glass summary-mobile">
+      <summary>
+        <span><strong>Review setup</strong><small>{sim.variants.length} vehicle{sim.variants.length === 1 ? "" : "s"} · {reviewStatus}</small></span>
+        <Icon name="chevron" />
+      </summary>
+      <dl>{details}</dl>
+    </details>
+    </>
   );
 }
 
@@ -227,14 +250,20 @@ export function Cockpit() {
                         View results <Icon name="arrowRight" />
                       </button>
                     ) : (
-                      <span className="small ink-3">Run the scenario from the summary when it is ready.</span>
+                      <span className="small ink-3">
+                        {sim.gaps.length
+                          ? `Resolve ${sim.gaps.length} open input${sim.gaps.length === 1 ? "" : "s"} in Missing data before running.`
+                          : sim.blockReason
+                            ? `${sim.blockReason}.`
+                            : "Run the scenario to unlock Results."}
+                      </span>
                     )}
                   </div>
                 </div>
                 <Summary sim={sim} go={go} onRun={onRun} />
               </div>
             )}
-            {sim.variants.length > 0 && (
+            {sim.variants.length > 0 && active !== "results" && (
               <>
                 <HasRunbar />
                 <div className="glass glass-raised mobile-runbar">

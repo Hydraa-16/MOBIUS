@@ -55,13 +55,15 @@ export function useSimulation() {
       ? "Choose a vehicle in Vehicles"
       : fus.size > 1
         ? "Different functional units cannot be compared (V13)"
-        : !coverage.data
-          ? "Checking coverage"
-          : gaps.length > 0
-            ? `${gaps.length} input${gaps.length === 1 ? "" : "s"} in Missing data still need a source or assumption`
-            : mode === "cached"
-              ? "CACHED mode replays stored runs only"
-              : null;
+        : coverage.error
+          ? "Coverage could not be checked"
+          : coverage.loading || !coverage.data
+            ? "Checking coverage"
+            : gaps.length > 0
+              ? `${gaps.length} input${gaps.length === 1 ? "" : "s"} in Missing data still need a source or assumption`
+              : mode === "cached"
+                ? "CACHED mode replays stored runs only"
+                : null;
   const canRun = blockReason === null && !running;
   const runLabel = !variants.length ? "Choose vehicles" : stale || state.runIds.length ? "Re-run" : "Run scenario";
 
