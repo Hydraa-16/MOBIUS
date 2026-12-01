@@ -1,0 +1,150 @@
+import { useEffect, useState } from "react";
+import type { CoverageGap, ParameterDef } from "../../api/types";
+import { ParamStatusBadge, QualityBadges, Range } from "../../components/ui";
+import { useAssessment } from "../../context/AssessmentContext";
+import { useInspector } from "../../context/InspectorContext";
+import { num } from "../../lib/format";
+import { STAGE_LABEL } from "../../lib/labels";
+import { validate } from "./params";
+
+// ------------------------------------------------------------------ parameter row
+export function ParamRow({ p }: { p: ParameterDef }) {
+  const { state, setOverride, setAssumption, updateScenario } = useAssessment();
+  const { inspect } = useInspector();
+  const s = state.scenario;
+  const required = p.status === "source_required";
+  const current = p.code === "lifetime_km" ? s.lifetime_km : (s.overrides[p.code] ?? p.base);
+  const [draft, setDraft] = useState(current === null || current === undefined ? "" : String(current));
+  useEffect(() => {
+    if (document.activeElement?.id === `p-${p.code}`) return; // never rewrite what the user is typing
+    setDraft(current === null || current === undefined ? "" : String(current));
+  }, [current, p.code]);
+  const [focused, setFocused] = useState(false);
+  const value = draft === "" ? NaN : Number(draft.replace(/,/g, ""));
+  // Large numbers read with grouping (150,000) except while the field is being edited.
+  const shown = !focused && Number.isFinite(value) && Math.abs(value) >= 10_000 ? value.toLocaleString("en-GB") : draft;
+  const error = draft === "" ? (required ? null : "Enter a number.") : validate(value, p.unit);
+  const ranged = p.low !== null && p.high !== null && p.low !== p.high;
+  const outside = !error && ranged && (value < p.low! || value > p.high!);
+  const changed = !required && p.base !== null && Number.isFinite(value) && value !== p.base;
+  const filled = required && draft !== "" && !error;
+  const id = `p-${p.code}`;
+
+  const commit = (raw: string) => {
+    setDraft(raw);
+    const v = raw === "" ? NaN : Number(raw.replace(/,/g, ""));
+    if (raw !== "" && validate(v, p.unit)) return;
+    if (required) return setAssumption(p.code, raw === "" ? null : v);
+    if (p.code === "lifetime_km") return updateScenario({ lifetime_km: v });
+    setOverride(p.code, v === p.base ? null : v);
+  };
+
+  return (
+    <div className="prow" id={`param-${p.code}`} data-changed={changed} data-required={required} data-filled={filled}>
+      <div className="prow-top">
+        <label htmlFor={id}>{p.label}</label>
+        <input
+          id={id}
+          className="input"
+          inputMode="decimal"
+          value={shown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder={required ? "Assume…" : undefined}
+          aria-invalid={!!error}
+          aria-describedby={`${id}-unit ${id}-meta${error ? ` ${id}-err` : ""}`}
+          onChange={(e) => commit(e.target.value.trim())}
+        />
+        <span className="prow-unit" id={`${id}-unit`}>
+          {p.unit}
+        </span>
+      </div>
+      {ranged && (
+        <div className="prow-range">
+          <span>{num(p.low!)}</span>
+          <Range label={`${p.label} within sourced range`} min={p.low!} max={p.high!} step={p.step} value={Number.isFinite(value) ? value : (p.base ?? p.low!)} onChange={(v) => commit(String(v))} />
+          <span>{num(p.high!)}</span>
+        </div>
+      )}
+      <div className="prow-meta" id={`${id}-meta`}>
+        {filled ? <QualityBadges quality={null} userAssumption /> : <ParamStatusBadge status={p.status} />}
+        {changed && <span className="badge">ADJUSTED</span>}
+        <button
+          type="button"
+          className="src"
+          title={p.why}
+          onClick={() => inspect({ kind: "parameter", parameter: p, value: Number.isFinite(value) ? value : undefined, userAssumption: filled })}
+        >
+          {p.source ? `${p.source.publisher ?? p.source.title}${p.source.edition ? ` · ${p.source.edition}` : ""}` : "No source yet"}
+        </button>
+        {changed && (
+          <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: "auto", height: 22 }} onClick={() => commit(String(p.base))}>
+            Reset
+          </button>
+        )}
+      </div>
+      {error && (
+        <span className="field-error" id={`${id}-err`}>
+          {error}
+        </span>
+      )}
+      {outside && <span className="field-help">Outside the sourced range: allowed, flagged on the result.</span>}
+      {required && !filled && <span className="why">{p.why}</span>}
+    </div>
+  );
+}
+
+export function GapRow({ g, variant }: { g: CoverageGap; variant: string }) {
+  // Same anatomy as ParamRow: label · input · unit on one line, badge and reason below.
+  const { state, setAssumption } = useAssessment();
+  const v = state.scenario.overrides[g.code];
+  const [draft, setDraft] = useState(v === undefined ? "" : String(v));
+  const filled = v !== undefined;
+  const id = `g-${g.code}`;
+  const value = draft === "" ? NaN : Number(draft);
+  const error = draft === "" ? null : validate(value, g.unit ?? "");
+  return (
+    <div className="prow" data-required="true" data-filled={filled}>
+      <div className="prow-top">
+        <label htmlFor={id}>
+          {g.label} <span className="ink-3" style={{ fontWeight: 500 }}>· {variant}</span>
+        </label>
+        {g.assumable ? (
+          <input
+            id={id}
+            className="input"
+            inputMode="decimal"
+            aria-label={`Assumption for ${g.label}`}
+            placeholder="Assume…"
+            value={draft}
+            aria-invalid={!!error}
+            onChange={(e) => {
+              const raw = e.target.value.trim();
+              setDraft(raw);
+              const n = Number(raw);
+              if (raw === "") setAssumption(g.code, null);
+              else if (!validate(n, g.unit ?? "")) setAssumption(g.code, n);
+            }}
+          />
+        ) : (
+          <span className="small" style={{ color: "var(--bad)", textAlign: "right" }}>
+            Cannot be assumed
+          </span>
+        )}
+        <span className="prow-unit">{g.unit}</span>
+      </div>
+      <div className="prow-meta">
+        <span className="badge">{g.stage === "parameter" ? "Parameter" : g.stage === "scenario" ? "Scenario" : STAGE_LABEL[g.stage]}</span>
+        {filled ? (
+          <QualityBadges quality={null} userAssumption />
+        ) : (
+          <span className="badge badge-source_required">
+            <i /> SOURCE REQUIRED
+          </span>
+        )}
+      </div>
+      {error && <span className="field-error">{error}</span>}
+      <span className="why">{g.assumable ? g.reason : `${g.reason} Turn the full-chain scenario off or source the factor.`}</span>
+    </div>
+  );
+}

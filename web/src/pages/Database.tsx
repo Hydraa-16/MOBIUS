@@ -28,7 +28,7 @@ export function Database() {
   }, [cat.data, q, f]);
 
   return (
-    <Page title="Lifecycle database" crumbs={[{ to: "/app", label: "Cockpit" }, { label: "Database" }]}>
+    <Page title="Lifecycle database" crumbs={[{ to: "/app", label: "Simulation" }, { label: "Database" }]}>
       <Banner tone="info" title="Seed parameters, draft.">
         The inputs behind the Nexon comparison. Process and factor records, version history and the licence audit arrive with
         the database endpoints (Track 1). Nothing here is VERIFIED until two members have read it from the primary source.

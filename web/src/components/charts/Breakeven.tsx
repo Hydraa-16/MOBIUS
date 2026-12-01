@@ -33,11 +33,12 @@ export function Breakeven({
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const W = tt.width;
   const H = 300;
-  const m = { l: 52, r: 96, t: 30, b: 30 };
+  const narrow = W < 480; // the legend names both lines; end labels only when there is room
+  const m = { l: 44, r: narrow ? 24 : 96, t: 30, b: 30 };
   const all = data.cumulative.flatMap((c) => c.points);
   const xMax = Math.max(...all.map((p) => p[0]));
   const yTicks = niceTicks(0, Math.max(...all.map((p) => p[1])), 5);
-  const xTicks = niceTicks(0, xMax, 6);
+  const xTicks = niceTicks(0, xMax, W < 480 ? 3 : 6);
   const x = linear(0, xTicks.at(-1)!, m.l, W - m.r);
   const y = linear(0, yTicks.at(-1)!, H - m.b, m.t);
   const d = data.breakeven.d_star_km;
@@ -136,10 +137,10 @@ export function Breakeven({
             </g>
           ))}
           <text x={m.l - 8} y={m.t - 16} textAnchor="end" className="tick">
-            <tspan style={{ fill: "var(--text-3)" }}>t CO2e</tspan>
+            <tspan style={{ fill: "var(--ink-3)" }}>t CO2e</tspan>
           </text>
           <line x1={x(lifetimeKm)} x2={x(lifetimeKm)} y1={m.t} y2={H - m.b} stroke="var(--axis)" />
-          <text x={x(lifetimeKm) + 4} y={m.t + 10} style={{ fill: "var(--text-3)" }}>
+          <text x={x(lifetimeKm) + (narrow ? -4 : 4)} y={m.t + 10} textAnchor={narrow ? "end" : "start"} style={{ fill: "var(--ink-3)" }}>
             lifetime
           </text>
           {data.cumulative.map((c) => {
@@ -149,16 +150,18 @@ export function Breakeven({
               <g key={c.variant_id}>
                 <path d={path} fill="none" stroke={colors[c.variant_id]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
                 <circle cx={x(last[0])} cy={y(last[1])} r={4} fill={colors[c.variant_id]} stroke="var(--chart-surface)" strokeWidth={2} />
-                <text x={x(last[0]) + 10} y={y(last[1]) + 4} className="label-strong">
-                  {names[c.variant_id]}
-                </text>
+                {!narrow && (
+                  <text x={x(last[0]) + 10} y={y(last[1]) + 4} className="label-strong">
+                    {names[c.variant_id]}
+                  </text>
+                )}
               </g>
             );
           })}
           {d !== null && d > 0 && d <= xMax && crossY !== null && (
             <g>
-              <line x1={x(d)} x2={x(d)} y1={y(crossY)} y2={H - m.b} stroke="var(--text-3)" />
-              <circle cx={x(d)} cy={y(crossY)} r={5} fill="var(--sand)" stroke="var(--chart-surface)" strokeWidth={2} />
+              <line x1={x(d)} x2={x(d)} y1={y(crossY)} y2={H - m.b} stroke="var(--ink-3)" />
+              <circle cx={x(d)} cy={y(crossY)} r={5} fill="var(--ink)" stroke="var(--chart-surface)" strokeWidth={2} />
               <text x={x(d)} y={y(crossY) - 12} textAnchor="middle" className="label-strong">
                 d* ≈ {km(Math.round(d / 1000) * 1000)}
               </text>
@@ -170,7 +173,7 @@ export function Breakeven({
               x2={x(data.cumulative[0].points[hoverIdx][0])}
               y1={m.t}
               y2={H - m.b}
-              stroke="var(--line-strong)"
+              stroke="var(--edge-strong)"
             />
           )}
         </svg>

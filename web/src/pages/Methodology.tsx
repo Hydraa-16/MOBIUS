@@ -15,7 +15,7 @@ export function Methodology() {
   return (
     <Page
       title="LCA methodology"
-      crumbs={[{ to: "/app", label: "Cockpit" }, { label: "Methodology" }]}
+      crumbs={[{ to: "/app", label: "Simulation" }, { label: "Methodology" }]}
       actions={
         <a className="btn btn-glass btn-sm" href={DOC}>
           Full document <Icon name="external" />

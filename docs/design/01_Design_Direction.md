@@ -2,14 +2,18 @@
 
 ## Concept
 
-One working instrument for life cycle assessment. Layers of whitish frosted glass float over a near-black field that is tinted green only by faint light. The balance is the user's own pin (30 Nov): "majorly blackish/whitish with some tinted green". Each layer is a job: the **scenario** (what we assume), the **results** (what the engine calculated), and the **inspector** (where a number came from). Glass is used for one specific effect: it shows that these layers sit on top of one another and belong together. The results never hide the assumptions they rest on.
+One working instrument for life cycle assessment, calm enough for long analyst sessions. Whitish frosted panels sit on a soft grey page. Type and controls are near-black; green appears only as the accent (selection, done steps, the EV series, focus). The simulation is split into **five tabs**, one decision per screen: Vehicles, Scenario, Missing data, Parameters, Results. A sticky summary card beside the setup tabs keeps the whole scenario readable in one glance and holds the Run gate, so assumptions never disappear behind a Run button.
+
+History: the first build was an editorial dark/ivory wizard, and the second was near-black glass (30 Nov). On 1 Dec the user re-pinned the look to the light references (AutoUltimate's filter panel, Signalry's KPI dashboard): "use proper color palette", "more stepped and divided to be less information overload", then "more divided into different tabs and much much better in User Experience".
 
 ## Material
 
-- **Field:** near-black `#0B0C0C` to `#111312` (Charcoal family). Faint glows sit *behind* the panels so the frost has light to bend: Sage behind the scenario column, Sand-white behind the top of the results, Moss low right and behind the homepage panes. A fine 5% grain covers it.
-- **Glass:** whitish Sand frost at 4–10% opacity, `backdrop-filter: blur(24px) saturate(140%)`, a 1px Sand hairline at 9–16%, a brighter top-edge highlight, and a soft offset shadow. Overlays (popovers, drawers) use denser frost so nothing behind competes with their text.
-- **Ink:** Sand-white for text, two neutral greys for secondary text (both ≥ 4.5:1 on every text layer), Moss as the single action colour, Pale Moss for focus. Green is a tint, never the ground.
-- **Data colour:** seven validated stage hues, used only where colour means stage. Vehicles are a lightness pair in brand tones (Sand and Moss). Quality labels have their own tones (see 13).
+- **Page:** soft grey `#EEF0ED` to `#F6F7F5`, with a faint Moss light behind the setup column.
+- **Panels:** white at 84% with a 20px frost, a 7% ink hairline and a soft two-step shadow. Overlays (drawer, tooltip) are 96–97% white.
+- **Ink:** `#111613` primary, `#3D4540` secondary, `#5C655F` tertiary (≥ 5.2:1 on the page).
+- **Controls:** near-black primary buttons, outlined pills for choices (the selected pill takes a black outline), black checkboxes and slider fill, a green switch when on.
+- **Green:** Sage `#2E5E45` for green text and links (7.5:1 on white), and a Moss wash for selected or changed rows. Never a ground colour.
+- **Dark theme:** the earlier near-black glass, kept as `[data-theme="dark"]` for projectors.
 
 ## What it refuses
 
@@ -17,6 +21,7 @@ One working instrument for life cycle assessment. Layers of whitish frosted glas
 - A wizard that hides the assumptions once you press Run.
 - Glass as decoration: every frosted layer is a real panel with a job.
 - Glowing neon accents, gradient text, or tinted halos.
+- A long form wall: each tab asks one question, and parameters show one group at a time.
 - Any number without its run, dataset version and quality share.
 
 ## Three experiences

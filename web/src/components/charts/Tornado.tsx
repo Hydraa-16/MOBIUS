@@ -9,7 +9,7 @@ import { ChartFrame, hbar, linear, niceTicks, useTooltip } from "./common";
 export function Tornado({ data }: { data: TornadoData }) {
   const tt = useTooltip();
   const W = tt.width;
-  const left = Math.min(220, Math.round(W * 0.34));
+  const left = Math.min(220, Math.round(W * 0.38));
   const right = 24;
   const barH = 14;
   const rowH = 30;
@@ -18,9 +18,9 @@ export function Tornado({ data }: { data: TornadoData }) {
   const H = top + data.bars.length * rowH + axisH;
   const vals = data.bars.flatMap((b) => [b.low_difference, b.high_difference, 0]);
   const ext = Math.max(...vals.map(Math.abs)) || 1;
-  const ticks = niceTicks(-ext, ext, 6);
+  const ticks = niceTicks(-ext, ext, W < 480 ? 4 : 6);
   const x = linear(ticks[0], ticks.at(-1)!, left, W - right);
-  const color = "var(--moss)";
+  const color = "var(--accent-fill)";
 
   const table = (
     <div className="table-wrap">
@@ -65,9 +65,20 @@ export function Tornado({ data }: { data: TornadoData }) {
       ) : (
         <div ref={tt.ref} className="chart-svg">
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Tornado sensitivity chart">
-            <text x={x(0)} y={10} textAnchor="middle" className="tick">
-              <tspan style={{ fill: "var(--text-3)" }}>← EV advantage grows · EV advantage shrinks →</tspan>
-            </text>
+            {W >= 560 ? (
+              <text x={x(0)} y={10} textAnchor="middle" className="tick">
+                <tspan style={{ fill: "var(--ink-3)" }}>← EV advantage grows · EV advantage shrinks →</tspan>
+              </text>
+            ) : (
+              <>
+                <text x={x(0) - 6} y={10} textAnchor="end" className="tick">
+                  <tspan style={{ fill: "var(--ink-3)" }}>← EV gains</tspan>
+                </text>
+                <text x={x(0) + 6} y={10} textAnchor="start" className="tick">
+                  <tspan style={{ fill: "var(--ink-3)" }}>EV loses →</tspan>
+                </text>
+              </>
+            )}
             {ticks.map((t) => (
               <g key={t} className="tick">
                 <line x1={x(t)} x2={x(t)} y1={top} y2={H - axisH} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} />

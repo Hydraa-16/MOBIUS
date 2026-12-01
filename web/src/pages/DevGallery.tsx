@@ -50,7 +50,7 @@ export function DevGallery() {
   const colors = { [VARIANTS[0].id]: "var(--series-ice)", [VARIANTS[1].id]: "var(--series-ev)" };
 
   return (
-    <Page title="Component gallery" crumbs={[{ to: "/app", label: "Cockpit" }, { label: "Dev" }]}>
+    <Page title="Component gallery" crumbs={[{ to: "/app", label: "Simulation" }, { label: "Dev" }]}>
       <div className="chart-grid">
         <Section title="Data modes">
           <div className="row">

@@ -1,0 +1,123 @@
+import { useState } from "react";
+import type { Variant } from "../../api/types";
+import { DEFAULT_SCENARIO, useAssessment } from "../../context/AssessmentContext";
+import { useCatalog } from "../../context/CatalogContext";
+import { useData, useSource } from "../../context/DataContext";
+import type { ApiError } from "../../data/source";
+import { namesById } from "../../lib/names";
+import { runAll, uniqueGaps, useCoverage } from "./params";
+
+export type TabId = "vehicles" | "scenario" | "data" | "parameters" | "results";
+export type TabState = "done" | "attention" | "todo" | "locked";
+
+export const TABS: { id: TabId; n: number; label: string }[] = [
+  { id: "vehicles", n: 1, label: "Vehicles" },
+  { id: "scenario", n: 2, label: "Scenario" },
+  { id: "data", n: 3, label: "Missing data" },
+  { id: "parameters", n: 4, label: "Parameters" },
+  { id: "results", n: 5, label: "Results" },
+];
+
+/** Everything the simulation tabs share: selection, coverage, run gate, run action and status. */
+export function useSimulation() {
+  const source = useSource();
+  const { mode } = useData();
+  const catalog = useCatalog();
+  const a = useAssessment();
+  const { state, setRuns, stale } = a;
+  const coverage = useCoverage(state.variantIds);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState<(Error & { code?: string }) | null>(null);
+
+  const s = state.scenario;
+  const variants: Variant[] = (catalog.data?.variants ?? []).filter((v) => state.variantIds.includes(v.id));
+  const names = namesById(variants);
+  const pts = new Set(variants.map((v) => v.powertrain_code));
+  const gaps = uniqueGaps(coverage.data).map((x) => ({ ...x, variant: x.scope === "scenario" ? "Both vehicles" : (names[x.variantId] ?? "") }));
+  const params = (catalog.data?.parameters ?? []).filter((p) => p.applies_to.length === 0 || p.applies_to.some((c) => pts.has(c)));
+  const fus = new Set(variants.map((v) => catalog.data?.segments.flatMap((x) => x.subcategories).find((x) => x.code === v.subcategory_code)?.functional_unit));
+
+  const switchChanges =
+    Number(s.grid_scenario !== DEFAULT_SCENARIO.grid_scenario) +
+    Number(s.blend !== DEFAULT_SCENARIO.blend) +
+    Number(s.full_chain !== DEFAULT_SCENARIO.full_chain) +
+    Number(s.battery_replacement !== DEFAULT_SCENARIO.battery_replacement) +
+    Number(s.occupancy !== DEFAULT_SCENARIO.occupancy);
+  const paramCodes = new Set(params.map((p) => p.code));
+  const paramChanges =
+    Object.keys(s.overrides).filter((k) => !s.user_assumptions.includes(k) && paramCodes.has(k)).length +
+    Number(s.lifetime_km !== DEFAULT_SCENARIO.lifetime_km);
+  // Gaps the user filled with an assumption are resolved; everything still open blocks.
+  const resolvedAssumptions = s.user_assumptions.length;
+
+  const blockReason =
+    variants.length === 0
+      ? "Choose a vehicle in Vehicles"
+      : fus.size > 1
+        ? "Different functional units cannot be compared (V13)"
+        : !coverage.data
+          ? "Checking coverage"
+          : gaps.length > 0
+            ? `${gaps.length} input${gaps.length === 1 ? "" : "s"} in Missing data still need a source or assumption`
+            : mode === "cached"
+              ? "CACHED mode replays stored runs only"
+              : null;
+  const canRun = blockReason === null && !running;
+  const runLabel = stale || state.runIds.length ? "Re-run" : "Run scenario";
+
+  const run = async (): Promise<boolean> => {
+    setRunning(true);
+    setError(null);
+    try {
+      const done = await runAll(source, state.variantIds, state.scenario);
+      setRuns(done.map((r) => r.id));
+      return true;
+    } catch (e) {
+      setError(e as ApiError);
+      return false;
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const status = running
+    ? { cls: "", c: "var(--accent-fill)", text: "Calculating…" }
+    : stale
+      ? { cls: "stale", c: "var(--warn)", text: "Scenario changed · re-run" }
+      : state.runIds.length
+        ? { cls: "", c: "var(--good)", text: `${state.runIds.length} run${state.runIds.length === 1 ? "" : "s"} up to date` }
+        : { cls: "", c: "var(--ink-3)", text: "Not run yet" };
+
+  const tabState: Record<TabId, TabState> = {
+    vehicles: variants.length ? "done" : "todo",
+    scenario: !variants.length ? "locked" : "done",
+    data: !variants.length ? "locked" : gaps.length ? "attention" : "done",
+    parameters: !variants.length ? "locked" : "done",
+    results: state.runIds.length ? (stale ? "attention" : "done") : "locked",
+  };
+
+  return {
+    ...a,
+    mode,
+    catalog,
+    coverage,
+    variants,
+    names,
+    pts,
+    gaps,
+    params,
+    switchChanges,
+    paramChanges,
+    resolvedAssumptions,
+    blockReason,
+    canRun,
+    runLabel,
+    run,
+    running,
+    error,
+    status,
+    tabState,
+  };
+}
+
+export type Simulation = ReturnType<typeof useSimulation>;

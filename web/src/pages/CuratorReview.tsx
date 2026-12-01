@@ -5,7 +5,7 @@ import { Empty, Panel } from "../components/ui";
 
 export function CuratorReview() {
   return (
-    <Page title="Curator review" crumbs={[{ to: "/app", label: "Cockpit" }, { label: "Curator" }]}>
+    <Page title="Curator review" crumbs={[{ to: "/app", label: "Simulation" }, { label: "Curator" }]}>
       <Panel>
         <Empty icon="curator" title="Review queue">
           Draft records awaiting two-person review, version diffs and the source-correction workflow appear here (Track 5).

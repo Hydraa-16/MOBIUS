@@ -5,8 +5,9 @@
 | Path | Screen |
 |---|---|
 | `/` | Public homepage |
-| `/app` | **Simulation cockpit** (home of the app) |
-| `/app?tab=overview\|sensitivity\|inputs\|assumptions` | Cockpit result tabs |
+| `/app` | **Simulation**: stepped setup beside the results (home of the app) |
+| `/app?step=vehicles\|scenario\|data\|parameters\|results` | Simulation tabs |
+| `/app?step=results&tab=overview\|sensitivity\|inputs\|assumptions` | Result sub-tabs |
 | `/app/database` | Database Explorer |
 | `/app/methodology` | Methodology summary |
 | `/app/reports` | Reports (planned) |
@@ -17,7 +18,7 @@ The old wizard URLs (`/app/assess/*`, `/app/results`, `/app/compare`) redirect i
 
 ## Navigation model
 
-- **Glass rail** (76px) on the left: mark, then one icon per destination, with tooltips on hover and focus. The active item is a raised glass tile with a Moss dot. On phones the rail becomes a floating glass bar at the bottom.
+- **Labelled sidebar** (216px) on the left, as in the AutoUltimate reference: wordmark, then icon and label for each destination (Simulation, Database, Methodology, Reports *Planned*, Curator review *T5*), the gallery in dev, and the theme toggle at the foot. The active item is a white tile with a hairline and a green icon. Below 1360px it collapses to icons; on phones it becomes a floating bar at the bottom.
 - **Glass top bar** on every app screen: breadcrumb and title on the left; screen-specific controls in the centre (the cockpit puts its vehicle chips here); actions on the right, always ending with the **mode pill** (LIVE, CACHED or ILLUSTRATIVE).
 - **Public site:** a floating glass bar with the wordmark, three links and *Open the cockpit*.
 

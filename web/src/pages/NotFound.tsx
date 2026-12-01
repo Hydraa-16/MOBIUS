@@ -11,7 +11,7 @@ export function NotFound() {
           title="Nothing lives at this address"
           action={
             <Link className="btn btn-primary btn-sm" to="/app">
-              Go to the cockpit
+              Go to the simulation
             </Link>
           }
         />

@@ -1,6 +1,6 @@
 # MOBIUS design
 
-MOBIUS is a near-black **frosted-glass** analytics instrument: mostly black and white, with green used as a tint. It is built for analysts who ask "what if?" and "how sure are we?" on the same screen. Brand colours and the ribbon mark are fixed. Everything else here describes the redesign of 30 November 2026, which replaced the first editorial direction.
+MOBIUS is a calm, light analytics instrument: whitish frosted panels on a soft grey page, near-black type and controls, and green as the single accent. A dark theme is a toggle for projectors. The simulation is split into five tabs (Vehicles, Scenario, Missing data, Parameters, Results), one decision per screen, with a live summary and the run gate beside them. It is built for analysts who ask "what if?" and "how sure are we?" on the same screen. Brand colours and the ribbon mark are fixed. Everything else here describes the redesign of 30 November 2026, which replaced the first editorial direction.
 
 Binding product truth lives in [PRODUCT.md](../../PRODUCT.md). The implemented system (tokens, components, rules) is recorded in [DESIGN.md](../../DESIGN.md). These documents explain the intent behind it.
 
@@ -9,7 +9,7 @@ Binding product truth lives in [PRODUCT.md](../../PRODUCT.md). The implemented s
 | [01 Design direction](01_Design_Direction.md) | The glass instrument: concept, material, what it refuses |
 | [02 Sitemap & navigation](02_Sitemap_and_Navigation.md) | Glass rail, top bar, routes |
 | [03 Homepage](03_Homepage.md) | Public page: the floating cockpit panes |
-| [04 Simulation cockpit](04_Assessment_Flow.md) | Scenario and results on one screen |
+| [04 Simulation](04_Assessment_Flow.md) | Five tabs, one decision per screen, live summary and run gate |
 | [05 Results](05_Results_Experience.md) | Ledger, lifecycle ribbon, tabs |
 | [06 Source Inspector](06_Source_Inspector.md) | Provenance drawer |
 | [07 Database Explorer](07_Database_Explorer.md) | Searchable catalogue |

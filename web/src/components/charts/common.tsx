@@ -52,7 +52,7 @@ export interface TooltipData {
  * Tooltip state plus the chart's measured width, so every chart draws at its real pixel size
  * (text stays 11px in a half-width panel instead of shrinking with a scaled viewBox).
  */
-export function useTooltip(minWidth = 420) {
+export function useTooltip(minWidth = 300) {
   const ref = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<TooltipData | null>(null);
   const [width, setWidth] = useState(minWidth);
@@ -144,7 +144,7 @@ export function ChartFrame({
         </div>
         <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
           {illustrative && (
-            <span className="badge" style={{ color: "var(--mode-illustrative)", borderColor: "rgba(183,168,242,0.3)" }} title="Not engine results; do not quote">
+            <span className="badge" style={{ color: "var(--mode-illustrative)", background: "var(--mode-strip-illustrative)" }} title="Not engine results; do not quote">
               ILLUSTRATIVE
             </span>
           )}

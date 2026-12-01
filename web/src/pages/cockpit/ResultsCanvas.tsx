@@ -24,6 +24,48 @@ const TABS: { value: Tab; label: string }[] = [
   { value: "assumptions", label: "Assumptions" },
 ];
 
+// ------------------------------------------------------------------ run context
+/** What these results rest on, in one line, so assumptions never disappear after Run. */
+function RunContext({ b, onEdit }: { b: RunBundle; onEdit?: (tab: "scenario" | "data" | "parameters") => void }) {
+  const s = b.results[0].scenario;
+  const ua = s.user_assumptions.length;
+  const adjusted = Object.keys(s.overrides).filter((k) => !s.user_assumptions.includes(k)).length;
+  return (
+    <div className="glass run-context" aria-label="Run context">
+      {ua > 0 ? (
+        <span className="badge badge-user" title="This run uses values you entered to fill gaps. It is not an official run.">
+          <i /> EXPLORATORY · {ua} USER ASSUMPTION{ua === 1 ? "" : "S"}
+        </span>
+      ) : (
+        <span className="badge badge-verified">
+          <i /> NO USER ASSUMPTIONS
+        </span>
+      )}
+      <span className="ctx">
+        <span>{GRID_LABEL[s.grid_scenario]} grid</span>
+        <span>{s.blend}</span>
+        <span>Full chain {s.full_chain ? "on" : "off"}</span>
+        <span>{s.battery_replacement ? "One battery replacement" : "No battery replacement"}</span>
+        <span>{km(s.lifetime_km)}</span>
+        {adjusted > 0 && <span>{adjusted} adjusted</span>}
+      </span>
+      {onEdit && (
+        <span className="ctx-links">
+          <button type="button" className="link-btn" onClick={() => onEdit("scenario")}>
+            Scenario
+          </button>
+          <button type="button" className="link-btn" onClick={() => onEdit("data")}>
+            Missing data
+          </button>
+          <button type="button" className="link-btn" onClick={() => onEdit("parameters")}>
+            Parameters
+          </button>
+        </span>
+      )}
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------ ledger
 function Provenance({ r, name }: { r: RunResult; name: string }) {
   const { inspect } = useInspector();
@@ -84,7 +126,7 @@ function Ledger({ b, stale }: { b: RunBundle; stale: boolean }) {
                 <span className="sub">Conditional on grid, efficiency, battery factor and lifetime.</span>
               </>
             ) : (
-              <span className="sub" style={{ color: "#f6a3a3" }}>
+              <span className="sub" style={{ color: "var(--bad)" }}>
                 Not comparable: {c.reasons.join(" ")}
               </span>
             )}
@@ -150,7 +192,7 @@ function QualityPanel({ b }: { b: RunBundle }) {
                     <span className={`badge ${row.cls}`} style={{ justifySelf: "start" }}>
                       <i /> {row.label}
                     </span>
-                    <span style={{ height: 8, borderRadius: 6, background: "rgba(237,235,227,0.07)", overflow: "hidden" }}>
+                    <span className="qtrack">
                       <span className={`qbar qbar-${row.key}`} style={{ width: `${v * 100}%` }} />
                     </span>
                     <span className="num small" style={{ textAlign: "right" }}>
@@ -168,15 +210,22 @@ function QualityPanel({ b }: { b: RunBundle }) {
 }
 
 // ------------------------------------------------------------------ tabs
-function Overview({ b, stale }: { b: RunBundle; stale: boolean }) {
+function Overview({ b, stale, onSensitivity }: { b: RunBundle; stale: boolean; onSensitivity: () => void }) {
   const series = b.results.map((r) => ({ run: r, name: b.names[r.variant_id], color: b.colors[r.variant_id] }));
   return (
     <div className="chart-grid">
       <LifecycleRibbon series={series} stale={stale} />
       <StageBars series={series} colors={series.map((s) => s.color)} />
       <QualityPanel b={b} />
-      {b.comparison && <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} />}
-      {b.tornado && <Tornado data={b.tornado} />}
+      {b.comparison && (
+        <p className="small ink-2 span-2">
+          What moves the difference, and where the curves cross:{" "}
+          <button type="button" className="link-btn" onClick={onSensitivity}>
+            open Sensitivity
+          </button>
+          .
+        </p>
+      )}
     </div>
   );
 }
@@ -363,12 +412,29 @@ function Assumptions({ b }: { b: RunBundle }) {
 }
 
 // ------------------------------------------------------------------ canvas
-export function ResultsCanvas({ onRun, canRun, running }: { onRun: () => void; canRun: boolean; running: boolean }) {
+export function ResultsCanvas({ onRun, canRun, running, hasVehicles, onEdit }: { onRun: () => void; canRun: boolean; running: boolean; hasVehicles: boolean; onEdit?: (tab: "scenario" | "data" | "parameters") => void }) {
   const { state, stale } = useAssessment();
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") as Tab) ?? "overview";
+  const setTab = (v: Tab) =>
+    setParams((prev) => {
+      const n = new URLSearchParams(prev);
+      n.set("tab", v);
+      return n;
+    }, { replace: true });
   const bundle = useRunBundle(state.runIds);
 
+  if (!hasVehicles)
+    return (
+      <div className="results">
+        <Panel>
+          <Empty icon="CAR" title="Start with step 1: choose the vehicles">
+            Six segments × nine powertrains are mapped. The Tata Nexon petrol vs Nexon.ev pair is the planned MVP and the
+            only pair that can be calculated in this build.
+          </Empty>
+        </Panel>
+      </div>
+    );
   if (state.runIds.length === 0)
     return (
       <div className="results">
@@ -382,8 +448,8 @@ export function ResultsCanvas({ onRun, canRun, running }: { onRun: () => void; c
               </button>
             }
           >
-            The lifecycle ribbon, stage split, sensitivity and breakeven appear here once every input is sourced or explicitly
-            assumed and the run succeeds.
+            Work through the steps on the left. The lifecycle ribbon, stage split, sensitivity and breakeven appear here once
+            every input is sourced or explicitly assumed and the run succeeds.
           </Empty>
         </Panel>
       </div>
@@ -395,9 +461,14 @@ export function ResultsCanvas({ onRun, canRun, running }: { onRun: () => void; c
   return (
     <div className="results" aria-busy={bundle.loading}>
       {stale && (
-        <Banner tone="warning" title="Scenario changed since this run.">
-          These results reflect the earlier scenario. Re-run to update them.
-        </Banner>
+        <div className="stale-bar">
+          <Banner tone="warning" title="Scenario changed since this run.">
+            These results reflect the earlier scenario. Re-run to update them.
+          </Banner>
+          <button className="btn btn-primary" onClick={onRun} disabled={!canRun || running} aria-busy={running}>
+            {running ? <span className="spinner" /> : <Icon name="refresh" />} Re-run
+          </button>
+        </div>
       )}
       {bundle.error && (bundle.error as { code?: string }).code === "NOT_FOUND" ? (
         <Panel>
@@ -415,10 +486,11 @@ export function ResultsCanvas({ onRun, canRun, running }: { onRun: () => void; c
         </Panel>
       ) : (
         <>
+          <RunContext b={b} onEdit={onEdit} />
           <Ledger b={b} stale={stale} />
-          <Tabs label="Result views" value={tab} onChange={(v) => setParams({ tab: v }, { replace: true })} items={TABS} />
+          <Tabs label="Result views" value={tab} onChange={setTab} items={TABS} />
           <div role="tabpanel" aria-label={TABS.find((t) => t.value === tab)?.label}>
-            {tab === "overview" && <Overview b={b} stale={stale} />}
+            {tab === "overview" && <Overview b={b} stale={stale} onSensitivity={() => setTab("sensitivity")} />}
             {tab === "sensitivity" && <Sensitivity b={b} />}
             {tab === "inputs" && <Inputs b={b} />}
             {tab === "assumptions" && <Assumptions b={b} />}

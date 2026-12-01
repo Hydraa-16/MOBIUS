@@ -19,6 +19,7 @@ Week of **30 Nov – 6 Dec 2026**. Charter: [team-charter.md](../team-charter.md
 | 1–2 | 30 Nov – 1 Dec | Design system from the UI/UX pack: tokens, type, components, validated chart colours | Done |
 | 1–2 | 30 Nov – 1 Dec | App shell, routing, data-source layer (LIVE / CACHED / ILLUSTRATIVE) | Done |
 | 2 | Tue 1 Dec | Assess flow: vehicle picker, parameters with sources and validation, coverage gaps, review and run | Done |
+| 2 | Tue 1 Dec | Wizard usability pass (below): explainable locked steps, selection audit, assumption review, parameter filter/reset, keyboard radio groups | Done |
 | 2–3 | 1 – 2 Dec | Results (5 tabs), Compare, charts with table twins, Source Inspector trigger contract for T5 | Done |
 | 3 | Wed 2 Dec | **Phase 1 gate:** render the toy run from Track 3's `/runs` once it exists (swap ILLUSTRATIVE → LIVE) | Waiting on T2/T3 |
 | 4–6 | 3 – 5 Dec | Curate assembly, logistics and maintenance records (drafts in `data/records/assembly-logistics/`); primary reads; hand to Track 3 for review | Drafts created, values pending |
@@ -35,6 +36,19 @@ Week of **30 Nov – 6 Dec 2026**. Charter: [team-charter.md](../team-charter.md
 - **Make targets**: `make web-mock`, `make web-check`, `make e2e`.
 - **Robustness**: per-route error boundary, 404 inside the shell, lazy-loaded routes, page titles, focus to the heading on navigation, a skip link, print styles for reports.
 - **Accessibility fixes**: `--text-3` lifted to 4.5:1 on raised surfaces; in-segment chart labels use dark ink (≥ 5.3:1 on every stage colour); no horizontal page scroll at 390 px (e2e-checked); charts keep a legible size and scroll inside their card on phones.
+
+## Wizard pass (1 Dec)
+
+Phase 1 asks for working *wireframe shells* for Scenario Setup and Comparison. They were already built; this pass makes the five-step setup honest and operable rather than merely present.
+
+- **Locked steps explain themselves.** Results and the later setup steps used `disabled`, so a keyboard user could not reach them and learn why. They now carry `aria-disabled`, stay focusable, and pressing one says what unblocks it. The lock is still enforced (no navigation).
+- **Navigation moves focus to the new step's question** (`h2 tabIndex={-1}`), so a screen-reader user does not restart at the top of the page. `scrollIntoView` is feature-guarded for jsdom/embedded webviews.
+- **Vehicles.** An empty-state panel starts the demonstration pair in one click; a selection strip shows `n of 2 selected`, removable chips, and what one versus two vehicles means. Segment and body-type radio groups follow the ARIA pattern (arrow keys move and select, roving `tabIndex`). Variant captions say how many are selected, and Tier B/C rows explain that they stay visible on purpose.
+- **Scenario.** Shows how many changes are in play (`n changes from base`) or `Round 1 base case`; turning full chain on now warns inline that the upstream electricity factor cannot be assumed and will block the run; occupancy states whether results read per vehicle-km or per passenger-km.
+- **Missing data.** Each gap is tagged with its stage, and an *Assumptions you entered* panel lists code, value and unit with per-row clear and **Clear all** — the audit trail is visible before a run, not only on the result.
+- **Parameters.** `Only adjusted` filter, per-group `adjusted of total` counts, **Reset all**, and an explicit empty state when the filter has nothing to show.
+
+Verification: `tsc` clean, `eslint` clean, `vite build` clean, 43 Vitest tests (5 new in `src/test/wizard.test.tsx`), 14 Playwright flows. E2E updated where the behaviour changed on purpose: locked tabs assert `aria-disabled` and explain themselves, and the parameter field lookup is exact because a row can now also carry a *Clear …* button.
 
 ## Redesign (30 Nov – 1 Dec)
 

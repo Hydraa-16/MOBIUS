@@ -43,6 +43,7 @@ MOBIUS does not claim a new Indian LCA model (the ITF tool and Abdul-Manan et al
 - Brand colours are fixed: Forest #0E1F17, Deep Sage #2E5E45, Moss #8DAF8F, Sand #EDEBE3, Charcoal #1A1A1A, Pale Moss #C6D8B8.
 - User-pinned visual direction (30 Nov 2026): "darkish greenish tinted frosted glass", "really nice good dashboard for simulation with nice design elements".
 - Balance re-pinned by the user (1 Dec 2026): "not fully green … majorly blackish/whitish with some tinted green". Green is a tint, never the ground.
+- Palette and structure re-pinned (1 Dec 2026), with the AutoUltimate and Signalry dashboards as references: a **light** theme by default (whitish panels, near-black type and controls, green as the single accent), dark kept as a toggle; the setup is divided into **separate tabs**, one decision per screen (re-pinned again the same day: "more devided into different tabs").
 
 ## Evidence on Hand
 

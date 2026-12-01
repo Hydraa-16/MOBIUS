@@ -1,5 +1,9 @@
 # 10 · Interaction and motion
 
+## Tabs
+
+One tab per decision. The tab lives in the URL and is pinned on arrival, so state changes (choosing a vehicle, filling a gap) never move the user. Only the tab bar, the summary's Edit links, and Back / Next navigate, and each scrolls the page back to the tab. Locked tabs say why on hover. A successful run opens Results.
+
 ## Signature: the stage lens
 
 Hovering or focusing any stage (a ribbon segment, a legend chip, a stage bar, an input row) sets the lens. That stage stays lit, and every other stage dims to 20% across the ribbon, the stage bars and the inputs table at once. Clicking a legend chip pins the lens; clicking a mark opens the inspector.

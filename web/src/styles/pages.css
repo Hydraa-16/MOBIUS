@@ -15,8 +15,8 @@
 .inset {
   padding: 12px 14px;
   border-radius: var(--r-md);
-  background: rgba(0, 0, 0, 0.16);
-  border: 1px solid var(--glass-edge);
+  background: var(--inset-bg);
+  border: 1px solid var(--edge);
 }
 .wordmark {
   display: inline-flex;
@@ -27,7 +27,7 @@
 }
 .wordmark img {
   border-radius: 9px;
-  box-shadow: 0 0 0 1px var(--glass-edge-strong);
+  box-shadow: 0 0 0 1px var(--edge-strong);
 }
 .wordmark span {
   font-weight: 650;
@@ -71,7 +71,7 @@
 .hero {
   max-width: 1280px;
   margin: 0 auto;
-  min-height: min(calc(100vh - 100px), 780px);
+  min-height: min(calc(100vh - 180px), 700px);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
@@ -111,9 +111,9 @@
   inset: -10% -6% -14% 4%;
   z-index: -1;
   background:
-    radial-gradient(38% 42% at 62% 40%, rgba(141, 175, 143, 0.5), transparent 72%),
-    radial-gradient(26% 30% at 28% 72%, rgba(237, 235, 227, 0.16), transparent 70%),
-    radial-gradient(22% 22% at 88% 70%, rgba(46, 94, 69, 0.55), transparent 70%);
+    radial-gradient(38% 42% at 62% 40%, var(--glow-a), transparent 72%),
+    radial-gradient(26% 30% at 28% 72%, var(--glow-c), transparent 70%),
+    radial-gradient(22% 22% at 88% 70%, var(--glow-a), transparent 70%);
   filter: blur(6px);
   pointer-events: none;
 }
@@ -175,8 +175,8 @@
 .mini-track i {
   display: block;
   min-width: 2px;
-  background: color-mix(in srgb, var(--c) 50%, var(--glass-mix));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 80%, white 10%), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--c) var(--seg-mix), var(--seg-base));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 85%, black 10%), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .band {
@@ -205,7 +205,7 @@
   display: grid;
   gap: 14px;
   padding: var(--s-6);
-  border-bottom: 1px solid var(--glass-edge);
+  border-bottom: 1px solid var(--edge);
 }
 .home-ribbon .ribbon-row {
   grid-template-columns: 120px minmax(0, 1fr) 64px;
@@ -220,7 +220,7 @@
 }
 .home-ribbon .ribbon-seg[aria-pressed="true"] {
   box-shadow:
-    inset 0 0 0 1.5px var(--sand),
+    inset 0 0 0 2px var(--ink),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .stage-detail {
@@ -246,7 +246,7 @@
   padding: var(--s-6);
 }
 .trace > li + li {
-  border-left: 1px solid var(--glass-edge);
+  border-left: 1px solid var(--edge);
 }
 .trace > li + li::before {
   /* the hand-off arrow between recorded states */
@@ -257,14 +257,14 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--field);
+  background: var(--panel-solid);
   border: 1px solid var(--accent-line);
-  box-shadow: inset 0 0 0 4px var(--field), inset 0 0 0 8px var(--accent);
+  box-shadow: inset 0 0 0 4px var(--panel-solid), inset 0 0 0 8px var(--accent);
 }
 .trace-step {
   font-size: var(--t-13);
   font-weight: 650;
-  color: var(--pale-moss);
+  color: var(--accent);
 }
 .trace .kv {
   grid-template-columns: 110px 1fr;
@@ -308,7 +308,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--s-4);
-  border-top: 1px solid var(--glass-edge);
+  border-top: 1px solid var(--edge);
   color: var(--ink-3);
   font-size: var(--t-12);
 }
@@ -331,19 +331,19 @@
   padding: var(--s-6) var(--s-5);
 }
 .phase-flow > div + div {
-  border-left: 1px solid var(--glass-edge);
+  border-left: 1px solid var(--edge);
 }
 .phase-flow svg {
   width: 22px;
   height: 22px;
-  color: var(--moss);
+  color: var(--accent);
 }
 .equations {
   margin: 0;
   padding: var(--s-5);
   border-radius: var(--r-md);
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-edge);
+  background: var(--inset-bg);
+  border: 1px solid var(--edge);
   font-family: var(--mono);
   font-size: var(--t-13);
   line-height: 1.9;
@@ -369,7 +369,7 @@
   .trace > li + li,
   .phase-flow > div + div {
     border-left: 0;
-    border-top: 1px solid var(--glass-edge);
+    border-top: 1px solid var(--edge);
   }
   .trace > li + li::before {
     left: 24px;

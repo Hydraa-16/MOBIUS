@@ -1,6 +1,7 @@
-/* MOBIUS · frosted-glass world. Source of truth for DESIGN.md. */
+/* MOBIUS tokens. Light is the default theme; dark is [data-theme="dark"] (projector / night).
+   Components use these semantic tokens only, never raw colours. Record: DESIGN.md. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* Brand (fixed) */
   --forest: #0e1f17;
@@ -10,69 +11,113 @@
   --sand: #edebe3;
   --charcoal: #1a1a1a;
 
-  /* Field: a near-black ground, warmed by Charcoal and tinted green only by faint glows */
-  --field: #0b0c0c;
-  --field-2: #111312;
-  --field-glow-a: rgba(46, 94, 69, 0.26); /* Sage, behind the scenario column */
-  --field-glow-b: rgba(237, 235, 227, 0.07); /* Sand light, behind the top of the results */
-  --field-glow-c: rgba(141, 175, 143, 0.1); /* Moss, low right */
+  /* Ground: soft grey page, tinted green only by faint light */
+  --bg: #eef0ed;
+  --bg-2: #f6f7f5;
+  --glow-a: rgba(141, 175, 143, 0.22);
+  --glow-b: rgba(255, 255, 255, 0.9);
+  --glow-c: rgba(198, 216, 184, 0.28);
+  --grain: 0.025;
 
-  /* Glass layers: whitish frost (Sand) with the faintest green cast */
-  --glass-1: rgba(232, 236, 230, 0.04); /* panels */
-  --glass-2: rgba(232, 236, 230, 0.065); /* raised: popovers, hover */
-  --glass-3: rgba(232, 236, 230, 0.1); /* pressed / selected */
-  --glass-solid: #151817; /* fallback without backdrop-filter, and chart surface */
-  --glass-overlay: rgba(22, 25, 24, 0.9); /* popovers, drawers, tooltips */
-  --glass-mix: #181b1a; /* what translucent stage fills mix with */
-  --glass-edge: rgba(237, 235, 227, 0.09);
-  --glass-edge-strong: rgba(237, 235, 227, 0.16);
-  --glass-highlight: rgba(237, 235, 227, 0.2);
-  --glass-blur: 24px;
-  --glass-shadow: 0 1px 0 var(--glass-highlight) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.65),
-    0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  /* Panels: whitish frost */
+  --panel: rgba(255, 255, 255, 0.84);
+  --panel-raised: rgba(255, 255, 255, 0.96);
+  --panel-solid: #ffffff;
+  --overlay: rgba(255, 255, 255, 0.97);
+  --blur: 20px;
+  --edge: rgba(17, 22, 19, 0.07);
+  --edge-strong: rgba(17, 22, 19, 0.13);
+  --highlight: rgba(255, 255, 255, 0.9);
+  --shadow: 0 1px 2px rgba(17, 22, 19, 0.04), 0 10px 28px -14px rgba(17, 22, 19, 0.14);
+  --shadow-raised: 0 2px 6px rgba(17, 22, 19, 0.06), 0 24px 48px -18px rgba(17, 22, 19, 0.24);
+  --scrim: rgba(17, 22, 19, 0.18);
 
   /* Ink */
-  --ink: var(--sand);
-  --ink-2: #c6c9c5;
-  --ink-3: #a3a8a3;
-  --ink-on-accent: #0b0f0d;
+  --ink: #111613;
+  --ink-2: #3d4540;
+  --ink-3: #5c655f;
+  --ink-inverse: #ffffff;
 
-  /* Action and selection */
-  --accent: var(--moss);
-  --accent-hover: var(--pale-moss);
-  --accent-wash: rgba(141, 175, 143, 0.14);
-  --accent-line: rgba(141, 175, 143, 0.45);
-  --focus: var(--pale-moss);
+  /* Action: near-black controls, as in the references; green is the tint */
+  --action-bg: #111613;
+  --action-ink: #ffffff;
+  --action-hover: #2b322e;
+  --accent: var(--sage); /* green text, links, selected marks: 7.5:1 on white */
+  --accent-fill: #3f8f60; /* step done, small marks */
+  --accent-wash: rgba(141, 175, 143, 0.2);
+  --accent-line: rgba(46, 94, 69, 0.35);
+  --focus: #2e5e45;
 
-  /* Status (fixed; always with icon + word) */
-  --good: #4fbf63;
-  --warn: #f2b53a;
-  --bad: #ef6b6b;
-  --warn-wash: rgba(242, 181, 58, 0.1);
-  --bad-wash: rgba(239, 107, 107, 0.1);
-  --good-wash: rgba(79, 191, 99, 0.1);
+  /* Controls */
+  --control-bg: #f4f5f3;
+  --control-bg-hover: #eceeeb;
+  --control-edge: rgba(17, 22, 19, 0.14);
+  --selected-bg: #ffffff;
+  --selected-edge: #111613;
+  --track: rgba(17, 22, 19, 0.12);
+  --thead-bg: #f7f8f6;
+  --inset-bg: #f5f6f4;
+  --row-hover: #f3f5f2;
+
+  /* Status: always with icon + word */
+  --good: #1e8a3a;
+  --warn: #b06d00;
+  --bad: #c62828;
+  --good-wash: rgba(30, 138, 58, 0.08);
+  --warn-wash: rgba(214, 140, 0, 0.1);
+  --bad-wash: rgba(198, 40, 40, 0.07);
+  --good-edge: rgba(30, 138, 58, 0.25);
+  --warn-edge: rgba(176, 109, 0, 0.28);
+  --bad-edge: rgba(198, 40, 40, 0.25);
+
+  /* Badges: ink + wash */
+  --b-verified: #1d6b33;
+  --b-verified-bg: rgba(30, 138, 58, 0.09);
+  --b-info: #22508f;
+  --b-info-bg: rgba(37, 125, 224, 0.08);
+  --b-warn: #8a5200;
+  --b-warn-bg: rgba(214, 140, 0, 0.11);
+  --b-est: #7a4a1e;
+  --b-est-bg: rgba(160, 104, 52, 0.1);
+  --b-user: #5b3fb5;
+  --b-user-bg: rgba(106, 76, 226, 0.08);
+  --b-req: #a32020;
+  --b-req-bg: rgba(198, 40, 40, 0.07);
+  --b-neutral: #3d4540;
+  --b-neutral-bg: rgba(17, 22, 19, 0.05);
 
   /* Data modes */
-  --mode-live: #4fbf63;
-  --mode-cached: #f2b53a;
-  --mode-illustrative: #b7a8f2;
+  --mode-live: #1e8a3a;
+  --mode-cached: #b06d00;
+  --mode-illustrative: #6a4ce2;
+  --mode-strip-illustrative: rgba(106, 76, 226, 0.07);
+  --mode-strip-cached: rgba(214, 140, 0, 0.1);
 
-  /* Charts (validated on #14281E, dataviz validator) */
-  --chart-surface: var(--glass-solid);
-  --grid: rgba(237, 235, 227, 0.07);
-  --axis: rgba(237, 235, 227, 0.22);
-  /* Vehicles: a lightness pair in brand tones (Sand vs Moss), never a stage hue. */
-  --series-ice: #e6dfcb;
-  --series-ev: #5e9a72;
-  --stage-materials: #4f95e0;
-  --stage-components: #e07b3c;
-  --stage-assembly: #20ad98;
-  --stage-distribution: #bf9018;
-  --stage-use: #dc5f97;
-  --stage-maintenance: #52ad4a;
-  --stage-end_of_life: #978ae8;
-  --credit: #7d8a80;
-
+  /* Charts (validated on #FFFFFF, light; relief via labels + table views) */
+  --chart-surface: #ffffff;
+  --grid: rgba(17, 22, 19, 0.07);
+  --axis: rgba(17, 22, 19, 0.28);
+  --series-ice: #3b403d;
+  --series-ev: #2f8a57;
+  --stage-materials: #257de0;
+  --stage-components: #f47230;
+  --stage-assembly: #00b894;
+  --stage-distribution: #f2a600;
+  --stage-use: #ee7fac;
+  --stage-maintenance: #008a17;
+  --stage-end_of_life: #6a4ce2;
+  --seg-base: #ffffff;
+  --seg-mix: 88%;
+  --seg-ink: #111613;
+  --credit: #7a817c;
+  --hatch-a: rgba(17, 22, 19, 0.32);
+  --hatch-b: rgba(17, 22, 19, 0.1);
+  --q-solid: #111613;
+  --q-hatch-a: #3d4540;
+  --q-hatch-b: #c9cdc9;
+  --q-dot: #3d4540;
+  --q-dot-bg: #e3e6e2;
+  --q-outline: #3d4540;
 
   /* Type */
   --font: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
@@ -101,7 +146,7 @@
   --r-xs: 6px;
   --r-sm: 10px;
   --r-md: 14px;
-  --r-lg: 20px;
+  --r-lg: 18px;
   --r-pill: 999px;
 
   /* Motion */
@@ -110,9 +155,104 @@
   --med: 200ms;
   --slow: 420ms;
 
-  --rail-w: 76px;
-  --scenario-w: 372px;
+  --nav-w: 216px;
+  --scenario-w: 384px;
   --topbar-h: 64px;
+}
+
+/* ------------------------------------------------------------------ dark theme */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0c0c;
+  --bg-2: #111312;
+  --glow-a: rgba(46, 94, 69, 0.26);
+  --glow-b: rgba(237, 235, 227, 0.07);
+  --glow-c: rgba(141, 175, 143, 0.1);
+  --grain: 0.05;
+  --panel: rgba(232, 236, 230, 0.05);
+  --panel-raised: rgba(30, 34, 32, 0.94);
+  --panel-solid: #151817;
+  --overlay: rgba(22, 25, 24, 0.95);
+  --blur: 24px;
+  --edge: rgba(237, 235, 227, 0.09);
+  --edge-strong: rgba(237, 235, 227, 0.16);
+  --highlight: rgba(237, 235, 227, 0.18);
+  --shadow: 0 1px 0 rgba(237, 235, 227, 0.1) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.65);
+  --shadow-raised: 0 1px 0 rgba(237, 235, 227, 0.12) inset, 0 28px 56px -20px rgba(0, 0, 0, 0.75);
+  --scrim: rgba(0, 0, 0, 0.45);
+  --ink: #edebe3;
+  --ink-2: #c6c9c5;
+  --ink-3: #a3a8a3;
+  --ink-inverse: #0b0f0d;
+  --action-bg: #8daf8f;
+  --action-ink: #0b0f0d;
+  --action-hover: #c6d8b8;
+  --accent: #a9c7ab;
+  --accent-fill: #5e9a72;
+  --accent-wash: rgba(141, 175, 143, 0.14);
+  --accent-line: rgba(141, 175, 143, 0.45);
+  --focus: #c6d8b8;
+  --control-bg: rgba(0, 0, 0, 0.25);
+  --control-bg-hover: rgba(237, 235, 227, 0.06);
+  --control-edge: rgba(237, 235, 227, 0.16);
+  --selected-bg: rgba(237, 235, 227, 0.1);
+  --selected-edge: rgba(237, 235, 227, 0.5);
+  --track: rgba(237, 235, 227, 0.14);
+  --thead-bg: #161917;
+  --inset-bg: rgba(0, 0, 0, 0.18);
+  --row-hover: rgba(237, 235, 227, 0.05);
+  --good: #4fbf63;
+  --warn: #f2b53a;
+  --bad: #ef6b6b;
+  --good-wash: rgba(79, 191, 99, 0.1);
+  --warn-wash: rgba(242, 181, 58, 0.1);
+  --bad-wash: rgba(239, 107, 107, 0.1);
+  --good-edge: rgba(79, 191, 99, 0.25);
+  --warn-edge: rgba(242, 181, 58, 0.28);
+  --bad-edge: rgba(239, 107, 107, 0.3);
+  --b-verified: #9fe0a9;
+  --b-verified-bg: rgba(79, 191, 99, 0.1);
+  --b-info: #b9cdf0;
+  --b-info-bg: rgba(79, 149, 224, 0.1);
+  --b-warn: #f0cd85;
+  --b-warn-bg: rgba(242, 181, 58, 0.1);
+  --b-est: #ebcfaf;
+  --b-est-bg: rgba(217, 180, 140, 0.1);
+  --b-user: #dcc4f0;
+  --b-user-bg: rgba(201, 165, 230, 0.1);
+  --b-req: #f6a3a3;
+  --b-req-bg: rgba(239, 107, 107, 0.1);
+  --b-neutral: #c6c9c5;
+  --b-neutral-bg: rgba(237, 235, 227, 0.06);
+  --mode-live: #4fbf63;
+  --mode-cached: #f2b53a;
+  --mode-illustrative: #b7a8f2;
+  --mode-strip-illustrative: rgba(183, 168, 242, 0.1);
+  --mode-strip-cached: rgba(242, 181, 58, 0.12);
+  --chart-surface: #171a19;
+  --grid: rgba(237, 235, 227, 0.07);
+  --axis: rgba(237, 235, 227, 0.22);
+  --series-ice: #e6dfcb;
+  --series-ev: #5e9a72;
+  --stage-materials: #4f95e0;
+  --stage-components: #e07b3c;
+  --stage-assembly: #20ad98;
+  --stage-distribution: #bf9018;
+  --stage-use: #dc5f97;
+  --stage-maintenance: #52ad4a;
+  --stage-end_of_life: #978ae8;
+  --seg-base: #181b1a;
+  --seg-mix: 50%;
+  --seg-ink: #edebe3;
+  --credit: #7d8a80;
+  --hatch-a: rgba(125, 138, 128, 0.55);
+  --hatch-b: rgba(125, 138, 128, 0.22);
+  --q-solid: #edebe3;
+  --q-hatch-a: #b8bcb7;
+  --q-hatch-b: #6f746f;
+  --q-dot: #c9ccc8;
+  --q-dot-bg: #4b4f4c;
+  --q-outline: #c9ccc8;
 }
 
 @media (prefers-reduced-motion: reduce) {

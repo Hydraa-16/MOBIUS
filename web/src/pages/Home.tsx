@@ -34,7 +34,7 @@ const gaps = Object.values(COVERAGE).flatMap((c) => c.gaps);
 
 function HeroStack() {
   return (
-    <div className="hero-stack" aria-label="A slice of the MOBIUS cockpit, illustrative data">
+    <div className="hero-stack" aria-label="A slice of the MOBIUS simulation, illustrative data">
       <div className="glass glass-raised pane pane-ribbon">
         <div className="row between">
           <strong>Lifecycle ribbon</strong>
@@ -96,7 +96,7 @@ export function Home() {
           <a href="https://github.com/Anasarfeen123/MOBIUS">GitHub</a>
         </nav>
         <Link className="btn btn-primary btn-sm" to="/app">
-          Open the cockpit
+          Open the simulation
         </Link>
       </header>
 
@@ -110,7 +110,7 @@ export function Home() {
             </p>
             <div className="row" style={{ marginTop: 32 }}>
               <Link className="btn btn-primary btn-lg" to="/app">
-                Open the cockpit <Icon name="arrowRight" />
+                Open the simulation <Icon name="arrowRight" />
               </Link>
               <Link className="btn btn-glass btn-lg" to="/app/database">
                 Explore the database
@@ -124,7 +124,7 @@ export function Home() {
         <section className="band" aria-labelledby="loop">
           <div className="band-head">
             <h2 id="loop">Seven stages, one connected loop</h2>
-            <p className="ink-2">Cradle to grave, climate change only (GWP100, IPCC AR6). The ribbon is the cockpit's own chart: pick any stage in it.</p>
+            <p className="ink-2">Cradle to grave, climate change only (GWP100, IPCC AR6). The ribbon is the simulation's own chart: pick any stage in it.</p>
           </div>
           <div className="glass stage-explorer">
             <div className="home-ribbon" data-lens={lens ?? undefined} onMouseLeave={() => setLens(null)}>
@@ -137,6 +137,7 @@ export function Home() {
                         key={st}
                         type="button"
                         className="ribbon-seg"
+                        data-stage={st}
                         aria-pressed={stage === st}
                         data-on={lens === st}
                         aria-label={`${STAGE_LABEL[st]}: ${pct(b.stages[st] / total, 0)} of the lifecycle`}
@@ -220,7 +221,7 @@ export function Home() {
         <section className="band" aria-labelledby="gaps">
           <div className="band-head">
             <h2 id="gaps">Missing data is shown as missing</h2>
-            <p className="ink-2">These inputs for the Nexon comparison are not sourced yet. The cockpit blocks official runs until they are.</p>
+            <p className="ink-2">These inputs for the Nexon comparison are not sourced yet. The simulation blocks official runs until they are.</p>
           </div>
           <div className="gap-list">
             {gaps.map((g) => (
@@ -245,7 +246,7 @@ export function Home() {
               </p>
             </div>
             <Link className="btn btn-primary btn-lg" to="/app">
-              Open the cockpit <Icon name="arrowRight" />
+              Open the simulation <Icon name="arrowRight" />
             </Link>
           </div>
         </section>

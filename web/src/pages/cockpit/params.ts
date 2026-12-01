@@ -84,3 +84,18 @@ export function uniqueGaps(coverage: Coverage[] | undefined): { g: CoverageGap; 
     }
   return out;
 }
+
+/**
+ * Every gap the selected vehicles have before any assumption is applied, in the API's order.
+ * The Missing data tab renders this fixed list, so a row never moves or vanishes when filled.
+ */
+export function useBaselineGaps(variantIds: string[]) {
+  const source = useSource();
+  const { state } = useAssessment();
+  const s = state.scenario;
+  return useAsync<Coverage[]>(() => {
+    const overrides = Object.fromEntries(Object.entries(s.overrides).filter(([k]) => !s.user_assumptions.includes(k)));
+    const base = { ...s, overrides, user_assumptions: [] };
+    return Promise.all(variantIds.map((id) => source.coverage(id, base)));
+  }, [source, variantIds.join(","), s.full_chain]);
+}

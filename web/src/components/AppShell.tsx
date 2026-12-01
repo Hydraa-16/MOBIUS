@@ -1,4 +1,5 @@
-import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { applyTheme, readTheme, type Theme } from "../lib/theme";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -6,45 +7,103 @@ import { Icon, type IconName } from "./Icon";
 import { SourceInspector } from "./SourceInspector";
 import { Loading, ModeBanner, ModePill } from "./ui";
 
-const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: "/app", label: "Simulation cockpit", icon: "assess", end: true },
+const NAV_COLLAPSED_KEY = "mobius.navCollapsed";
+
+function readNavCollapsed(): boolean {
+  try {
+    const saved = window.localStorage.getItem(NAV_COLLAPSED_KEY);
+    if (saved === "true") return true;
+    if (saved === "false") return false;
+  } catch {
+    /* storage unavailable */
+  }
+  return window.innerWidth <= 1360;
+}
+
+const NAV: { to: string; label: string; icon: IconName; end?: boolean; meta?: string }[] = [
+  { to: "/app", label: "Simulation", icon: "assess", end: true },
   { to: "/app/database", label: "Database", icon: "database" },
   { to: "/app/methodology", label: "Methodology", icon: "methodology" },
-  { to: "/app/reports", label: "Reports (planned)", icon: "reports" },
-  { to: "/app/curate", label: "Curator review", icon: "curator" },
+  { to: "/app/reports", label: "Reports", icon: "reports", meta: "Planned" },
+  { to: "/app/curate", label: "Curator review", icon: "curator", meta: "T5" },
 ];
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  const next = theme === "light" ? "dark" : "light";
+  return (
+    <button
+      type="button"
+      className="nav-link"
+      style={{ background: "transparent", cursor: "pointer", width: "100%" }}
+      onClick={() => {
+        applyTheme(next);
+        setTheme(next);
+      }}
+      aria-label={`Switch to ${next} theme`}
+    >
+      <Icon name={theme === "light" ? "moon" : "sun"} />
+      <span>{theme === "light" ? "Dark theme" : "Light theme"}</span>
+    </button>
+  );
+}
 
 export function AppShell() {
   const { mode, reason } = useData();
   const { pathname } = useLocation();
+  const [navCollapsed, setNavCollapsed] = useState(readNavCollapsed);
+
+  const toggleNav = () => {
+    setNavCollapsed((collapsed) => {
+      const next = !collapsed;
+      try {
+        window.localStorage.setItem(NAV_COLLAPSED_KEY, String(next));
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
+  };
+
   return (
-    <div className="shell">
+    <div className={`shell${navCollapsed ? " is-nav-collapsed" : ""}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <aside className="glass rail">
-        <Link className="mark" to="/" aria-label="MOBIUS home">
-          <img src="/brand/mark-192.png" alt="" />
-        </Link>
+      <aside className="glass nav">
+        <div className="nav-head">
+          <Link className="wordmark" to="/" aria-label="MOBIUS home">
+            <img src="/brand/mark-64.png" alt="" width={30} height={30} />
+            <span>MOBIUS</span>
+          </Link>
+          <button
+            type="button"
+            className="nav-collapse"
+            onClick={toggleNav}
+            aria-label={`${navCollapsed ? "Expand" : "Collapse"} sidebar`}
+            aria-expanded={!navCollapsed}
+            title={`${navCollapsed ? "Expand" : "Collapse"} sidebar`}
+          >
+            <Icon name={navCollapsed ? "arrowRight" : "arrowLeft"} />
+          </button>
+        </div>
         <nav aria-label="Application">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className="rail-link" aria-label={n.label}>
+            <NavLink key={n.to} to={n.to} end={n.end} className="nav-link" aria-label={n.label} title={n.label}>
               <Icon name={n.icon} />
-              <span className="tip" aria-hidden="true">
-                {n.label}
-              </span>
+              <span>{n.label}</span>
+              {n.meta && <span className="meta">{n.meta}</span>}
             </NavLink>
           ))}
         </nav>
-        <div className="rail-foot">
+        <div className="nav-foot">
           {import.meta.env.DEV && (
-            <NavLink to="/app/dev" className="rail-link" aria-label="Component gallery (dev)">
+            <NavLink to="/app/dev" className="nav-link" aria-label="Component gallery (dev)" title="Component gallery">
               <Icon name="overview" />
-              <span className="tip" aria-hidden="true">
-                Component gallery
-              </span>
+              <span>Gallery</span>
             </NavLink>
           )}
+          <ThemeToggle />
         </div>
       </aside>
       <div className="main">

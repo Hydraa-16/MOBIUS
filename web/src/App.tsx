@@ -29,8 +29,8 @@ export function AppRoutes() {
           <Route index element={<Cockpit />} />
           {/* Earlier wizard and results URLs land in the cockpit. */}
           <Route path="assess/*" element={<Navigate to="/app" replace />} />
-          <Route path="results" element={<Navigate to="/app" replace />} />
-          <Route path="compare" element={<Navigate to="/app?tab=sensitivity" replace />} />
+          <Route path="results" element={<Navigate to="/app?step=results" replace />} />
+          <Route path="compare" element={<Navigate to="/app?step=results&tab=sensitivity" replace />} />
           <Route path="database" element={<Database />} />
           <Route path="methodology" element={<Methodology />} />
           <Route path="reports" element={<Reports />} />

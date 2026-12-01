@@ -61,11 +61,13 @@ export function LifecycleRibbon({ series, stale = false }: { series: RibbonSerie
                     key={st.stage}
                     type="button"
                     className="ribbon-seg"
+                    data-stage={st.stage}
                     data-on={lens === st.stage}
                     style={{ ["--c" as string]: stageColor(st.stage), flex: `0 1 ${w}%` }}
                     aria-label={`${s.name}, ${STAGE_LABEL[st.stage]}: ${mass(st.kg_co2e)}, ${pct(share)} of total`}
                     title={`${STAGE_LABEL[st.stage]} · ${mass(st.kg_co2e)} · ${pct(share)}`}
                     onMouseEnter={() => setStage(st.stage)}
+                    onMouseMove={() => lens !== st.stage && setStage(st.stage)}
                     onMouseLeave={() => setStage(null)}
                     onFocus={() => setStage(st.stage)}
                     onBlur={() => setStage(null)}

@@ -8,38 +8,61 @@ colors:
   pale-moss: "#C6D8B8"
   sand: "#EDEBE3"
   charcoal: "#1A1A1A"
-  field: "#0B0C0C"
-  field-2: "#111312"
-  glass-1: "rgba(232, 236, 230, 0.04)"
-  glass-2: "rgba(232, 236, 230, 0.065)"
-  glass-3: "rgba(232, 236, 230, 0.1)"
-  glass-solid: "#151817"
-  glass-overlay: "rgba(22, 25, 24, 0.9)"
-  glass-mix: "#181B1A"
-  glass-edge: "rgba(237, 235, 227, 0.09)"
-  glass-edge-strong: "rgba(237, 235, 227, 0.16)"
-  glass-highlight: "rgba(237, 235, 227, 0.2)"
-  ink-2: "#C6C9C5"
-  ink-3: "#A3A8A3"
-  ink-on-accent: "#0B0F0D"
-  accent-wash: "rgba(141, 175, 143, 0.14)"
-  accent-line: "rgba(141, 175, 143, 0.45)"
-  good: "#4FBF63"
-  warn: "#F2B53A"
-  bad: "#EF6B6B"
-  mode-live: "#4FBF63"
-  mode-cached: "#F2B53A"
-  mode-illustrative: "#B7A8F2"
-  series-ice: "#E6DFCB"
-  series-ev: "#5E9A72"
-  stage-materials: "#4F95E0"
-  stage-components: "#E07B3C"
-  stage-assembly: "#20AD98"
-  stage-distribution: "#BF9018"
-  stage-use: "#DC5F97"
-  stage-maintenance: "#52AD4A"
-  stage-end-of-life: "#978AE8"
-  credit: "#7D8A80"
+  bg: "#EEF0ED"
+  bg-2: "#F6F7F5"
+  panel: "rgba(255, 255, 255, 0.84)"
+  panel-raised: "rgba(255, 255, 255, 0.96)"
+  panel-solid: "#FFFFFF"
+  overlay: "rgba(255, 255, 255, 0.97)"
+  edge: "rgba(17, 22, 19, 0.07)"
+  edge-strong: "rgba(17, 22, 19, 0.13)"
+  ink: "#111613"
+  ink-2: "#3D4540"
+  ink-3: "#5C655F"
+  action-bg: "#111613"
+  action-ink: "#FFFFFF"
+  action-hover: "#2B322E"
+  accent-fill: "#3F8F60"
+  accent-wash: "rgba(141, 175, 143, 0.2)"
+  accent-line: "rgba(46, 94, 69, 0.35)"
+  control-bg: "#F4F5F3"
+  control-bg-hover: "#ECEEEB"
+  control-edge: "rgba(17, 22, 19, 0.14)"
+  track: "rgba(17, 22, 19, 0.12)"
+  thead-bg: "#F7F8F6"
+  inset-bg: "#F5F6F4"
+  row-hover: "#F3F5F2"
+  good: "#1E8A3A"
+  warn: "#B06D00"
+  bad: "#C62828"
+  b-verified: "#1D6B33"
+  b-info: "#22508F"
+  b-warn: "#8A5200"
+  b-est: "#7A4A1E"
+  b-user: "#5B3FB5"
+  b-req: "#A32020"
+  b-neutral: "#3D4540"
+  mode-live: "#1E8A3A"
+  mode-cached: "#B06D00"
+  mode-illustrative: "#6A4CE2"
+  chart-surface: "#FFFFFF"
+  grid: "rgba(17, 22, 19, 0.07)"
+  axis: "rgba(17, 22, 19, 0.28)"
+  series-ice: "#3B403D"
+  series-ev: "#2F8A57"
+  stage-materials: "#257DE0"
+  stage-components: "#F47230"
+  stage-assembly: "#00B894"
+  stage-distribution: "#F2A600"
+  stage-use: "#EE7FAC"
+  stage-maintenance: "#008A17"
+  stage-end-of-life: "#6A4CE2"
+  credit: "#7A817C"
+  q-solid: "#111613"
+  q-hatch-a: "#3D4540"
+  q-hatch-b: "#C9CDC9"
+  q-dot: "#3D4540"
+  q-dot-bg: "#E3E6E2"
 typography:
   display:
     fontFamily: "Hanken Grotesk Variable, Hanken Grotesk, system-ui, sans-serif"
@@ -63,13 +86,13 @@ typography:
   title:
     fontFamily: "Hanken Grotesk Variable, Hanken Grotesk, system-ui, sans-serif"
     fontSize: "1.375rem"
-    fontWeight: 620
+    fontWeight: 650
     lineHeight: 1.2
-    letterSpacing: "-0.015em"
+    letterSpacing: "-0.02em"
   panel-title:
     fontFamily: "Hanken Grotesk Variable, Hanken Grotesk, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 640
+    fontWeight: 650
     lineHeight: 1.2
   lede:
     fontFamily: "Hanken Grotesk Variable, Hanken Grotesk, system-ui, sans-serif"
@@ -84,14 +107,14 @@ typography:
     fontFeature: "\"cv11\", \"ss01\""
   label:
     fontFamily: "Hanken Grotesk Variable, Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "0.75rem"
+    fontSize: "0.8125rem"
     fontWeight: 600
     lineHeight: 1.3
   label-caps:
     fontFamily: "Hanken Grotesk Variable, Hanken Grotesk, system-ui, sans-serif"
     fontSize: "0.6875rem"
     fontWeight: 650
-    letterSpacing: "0.06em"
+    letterSpacing: "0.07em"
   mono:
     fontFamily: "JetBrains Mono Variable, JetBrains Mono, ui-monospace, monospace"
     fontSize: "0.6875rem"
@@ -101,7 +124,7 @@ rounded:
   xs: "6px"
   sm: "10px"
   md: "14px"
-  lg: "20px"
+  lg: "18px"
   pill: "999px"
 spacing:
   s-1: "4px"
@@ -115,22 +138,22 @@ spacing:
   s-12: "48px"
 components:
   button-primary:
-    backgroundColor: "{colors.moss}"
-    textColor: "{colors.ink-on-accent}"
+    backgroundColor: "{colors.action-bg}"
+    textColor: "{colors.action-ink}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "36px"
   button-primary-hover:
-    backgroundColor: "{colors.pale-moss}"
+    backgroundColor: "{colors.action-hover}"
   button-glass:
-    backgroundColor: "{colors.glass-2}"
-    textColor: "{colors.sand}"
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
     height: "36px"
   button-glass-hover:
-    backgroundColor: "{colors.glass-3}"
+    backgroundColor: "{colors.control-bg-hover}"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.ink-2}"
@@ -138,38 +161,57 @@ components:
     padding: "0 10px"
     height: "36px"
   button-ghost-hover:
-    backgroundColor: "{colors.glass-2}"
-    textColor: "{colors.sand}"
+    backgroundColor: "{colors.control-bg-hover}"
+    textColor: "{colors.ink}"
   chip:
-    backgroundColor: "{colors.glass-2}"
-    textColor: "{colors.sand}"
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
     padding: "0 12px 0 10px"
     height: "32px"
   badge:
-    textColor: "{colors.ink-2}"
+    textColor: "{colors.b-neutral}"
     rounded: "{rounded.xs}"
     padding: "0 7px"
     height: "20px"
   input:
-    backgroundColor: "rgba(0, 0, 0, 0.24)"
-    textColor: "{colors.sand}"
+    backgroundColor: "{colors.control-bg}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
     padding: "0 10px"
     height: "34px"
   mode-pill:
-    backgroundColor: "{colors.glass-1}"
-    textColor: "{colors.sand}"
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.pill}"
     padding: "0 12px"
     height: "30px"
-  tab-segmented-selected:
-    backgroundColor: "{colors.glass-3}"
-    textColor: "{colors.sand}"
+  pill-option:
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink-2}"
     rounded: "{rounded.pill}"
-    padding: "6px 11px"
+    padding: "6px 12px"
+  pill-option-selected:
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink}"
+  choice-card:
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "12px 14px"
+  step-tab-current:
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "10px 14px"
+  nav-link-active:
+    backgroundColor: "{colors.panel-solid}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    padding: "0 10px"
+    height: "38px"
   panel:
-    backgroundColor: "{colors.glass-1}"
+    backgroundColor: "{colors.panel}"
     rounded: "{rounded.lg}"
     padding: "16px 20px 20px"
 ---
@@ -178,59 +220,63 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Frosted Instrument"**
+**Creative North Star: "The Clear Bench"**
 
-MOBIUS is a precision instrument seen through frosted glass. A near-black, faintly warm field sits behind everything; whitish Sand frost panels float over it, catching two or three slow glows of Sage, Sand and Moss light. Green is a tint, never a flood: it shows up as the single action colour, as selection, as the EV series and as the light the frost bends. The result reads monochrome first (black and whitish) with green carried in the edges.
+MOBIUS is a well-lit lab bench: a soft grey page, whitish frosted panels laid on it, near-black type and controls, and one green that marks what is set, changed or done. The light theme is the default; a dark theme is the same token set re-valued for projectors and night use, toggled from the sidebar foot and remembered per viewer. It is the same system in both, never a second world.
 
-Density is analyst density. The cockpit keeps assumptions and results on one screen in long sessions, so the system favours small, confident type (14px body, 12px labels), tabular figures everywhere a number appears, hairline dividers inside panels rather than nested cards, and pill-shaped controls. The public homepage uses the same material at display scale and reuses the instrument's own parts (ribbon, provenance chips, gap rows) as its proof.
+The simulation is divided, not crammed. Setup runs as five URL-addressed tabs (Vehicles, Scenario, Missing data, Parameters, Results), one question per tab, beside a sticky summary card that states the scenario in four lines and names why a run is blocked. Density stays analyst-grade: 14px body, 12 to 13px labels, tabular figures, hairlines inside panels rather than nested cards, pill controls.
 
-Every number carries its provenance and its data mode. The lifecycle ribbon is the signature: a seven-stage glass band per vehicle, linked to every chart and table by the stage lens. Colour never carries meaning alone; every signal pairs a hue with a word, an icon or a direct label.
+Every number carries its provenance and its data mode. The lifecycle ribbon is the signature chart: a seven-stage band per vehicle, linked to every chart and table by the stage lens. Colour never carries meaning alone; every signal pairs a hue with a word, an icon, a pattern or a direct label.
 
 **Key Characteristics:**
-- Near-black field (field to field-2 gradient) with fixed radial glows and a 5% fractal grain.
-- Whitish Sand frost glass at 4 / 6.5 / 10% with a Sand hairline edge and a lit top edge.
-- Moss as the single action and selection colour; green otherwise only as tint and glow.
-- Hanken Grotesk for all UI and figures; JetBrains Mono only for run IDs, hashes, codes and equations.
-- Three separated encodings: stage hues, a vehicle lightness pair, and quality shown by neutral pattern.
-- LIVE / CACHED / ILLUSTRATIVE always visible.
+- Soft grey ground (bg-2 to bg) with faint Moss and white glows and a 2.5% grain.
+- Whitish frost panels (white 84%, blur 20px) with a 7% ink hairline and a soft two-step shadow.
+- Near-black action: primary buttons, current step, checkboxes, radio dots, slider fill and the outline on selected pills.
+- Green is the single accent: Sage text and links, Moss washes for changed rows, a green done-check, switch and progress fill.
+- Hanken Grotesk for all UI and figures; JetBrains Mono only for IDs, hashes, codes and equations.
+- Three separated encodings: stage hues, a vehicle pair (graphite and green), quality by neutral pattern.
+- LIVE / CACHED / ILLUSTRATIVE always stated in words.
+- One token set, two themes: light by default, dark via `data-theme="dark"`.
 
 ## Colors
 
-A black-and-whitish frosted system with green as tint, plus three strictly separated data encodings.
+Whitish and near-black with one green accent, plus three strictly separated data encodings. Frontmatter values are the light theme; the dark variant of each token lives in the sidecar's colorMeta and is listed here where it changes the role.
 
 ### Primary
-- **Moss** (`moss`): the one action colour. Primary buttons, active tab underline, rail active dot, slider fill, focus border on inputs, checked option ticks. Its washes (`accent-wash`, `accent-line`) mark changed parameters, selected options, lit table rows and the planned-MVP badge.
-- **Pale Moss** (`pale-moss`): Moss's hover state, the focus ring, links, caret colour and trace-step headings.
+- **Bench Black** (`action-bg`, `action-ink`, `action-hover`): the action colour. Primary buttons, the current step number, checked ticks, radio dots, slider fill and thumb ring, and the outline on selected pills and cards (`selected-edge`). In dark it becomes Moss with near-black ink, hovering to Pale Moss.
+- **Deep Sage** (`sage`, used as `accent`): green text, links, the active nav icon, the done-step number and the planned-MVP badge (7.3:1 on panels). In dark the accent lifts to a light Moss.
 
 ### Secondary
-- **Deep Sage** (`sage`): the checked switch track and the main field glow (26% alpha) behind the scenario column. Never a text colour.
+- **Done Green** (`accent-fill`): small filled marks only: the checked switch track and the gap-fill progress bar. Never body text.
+- **Moss Wash / Sage Line** (`accent-wash`, `accent-line`): changed parameter rows, lit table rows under the lens, done-step rings, the input focus halo.
 
 ### Neutral
-- **Instrument Black** (`field`, `field-2`): the ground. A vertical gradient from field-2 at the top to field by 60%.
-- **Sand** (`sand`): primary ink, the frost tint source (glass layers are near-Sand at low alpha), slider thumbs, ribbon segment labels.
-- **Sand Grey / Sage Grey** (`ink-2`, `ink-3`): secondary and tertiary ink. ink-3 is the floor for any readable text.
-- **Frost layers** (`glass-1`, `glass-2`, `glass-3`): panel, raised/hover, pressed/selected.
-- **Frost edges** (`glass-edge`, `glass-edge-strong`, `glass-highlight`): 1px hairlines, control borders and the inset top highlight.
-- **Solid glass** (`glass-solid`, `glass-mix`, `glass-overlay`): the fallback without backdrop-filter and the chart surface; the colour ribbon segments mix into; dense overlay frost for popovers, drawers and tooltips.
-- **Forest, Charcoal** (`forest`, `charcoal`): fixed brand colours held for the mark and brand assets. The built UI does not use Forest as its ground.
+- **Bench Grey** (`bg`, `bg-2`): the page ground, a vertical gradient from bg-2 to bg by 60%.
+- **Frost** (`panel`, `panel-raised`, `panel-solid`, `overlay`): panels at 84% white; overlays at 96 to 97%; solid white for controls, table frames, toggle lists, the current step and the fallback without backdrop-filter.
+- **Ink** (`ink`, `ink-2`, `ink-3`): primary, secondary and tertiary text. ink-3 is the floor for readable text.
+- **Hairlines** (`edge`, `edge-strong`, `control-edge`): panel edges, dividers and control borders.
+- **Control surfaces** (`control-bg`, `control-bg-hover`, `track`, `thead-bg`, `inset-bg`, `row-hover`): input wells, hover fills, slider and switch tracks, table headers, inset boxes and row hover.
+- **Forest, Moss, Pale Moss, Sand, Charcoal**: fixed brand colours. Moss is a wash and glow on light (2.4:1, never text); Sand, Moss and Pale Moss carry the dark theme.
 
-### Status and data modes
-- **Good / Warn / Bad** (`good`, `warn`, `bad`): banners, gap rows and errors, always with an icon and a word, on 10% washes.
-- **LIVE** (`mode-live`), **CACHED** (`mode-cached`), **ILLUSTRATIVE** (`mode-illustrative`, a lilac): the mode pill dot, the strip under the top bar (CACHED, ILLUSTRATIVE) and the ILLUSTRATIVE tag on every chart.
+### Status, badges and data modes
+- **Good / Warn / Bad** (`good`, `warn`, `bad`): banner icons, status dots and their washes and edges, always with a word.
+- **Badge inks** (`b-verified`, `b-info`, `b-warn`, `b-est`, `b-user`, `b-req`, `b-neutral`): the readable text tones for quality and status words, each on its own 5 to 11% wash. Badges have no border on light.
+- **LIVE / CACHED / ILLUSTRATIVE** (`mode-live`, `mode-cached`, `mode-illustrative`): the mode pill dot, the strip under the top bar (CACHED, ILLUSTRATIVE) and the ILLUSTRATIVE tag on every chart.
 
 ### Data encodings
-- **Stage hues** (`stage-*`): seven hues, validated as adjacent pairs (worst CVD delta E 9.3). Used only where colour means stage: the lifecycle ribbon, stage bars and the homepage stage section.
-- **Vehicle pair** (`series-ice` Sand, `series-ev` Moss): a lightness pair in brand tones, never a stage hue, always with a legend and direct labels.
-- **Credits** (`credit`): a hatched grey for end-of-life credits.
-- **Quality marks** carry no hue. Quality bars are neutral fill plus pattern: VERIFIED solid Sand, PROXY and ADAPTED a 135° grey hatch (#B8BCB7 on #6F746F), ESTIMATED a dot grid (#C9CCC8 on #4B4F4C), USER ASSUMPTION a 1.5px light-grey outline with no fill.
-- **Quality badges** keep tinted words on 10% washes: verified green (`good`), derived and sourced pale blue, proxy and adapted amber (`warn`), estimated tan, user assumption lilac, placeholder and source required red (`bad`). The word always carries the meaning.
+- **Stage hues** (`stage-*`): seven hues in the validated order. Used only where colour means stage: the lifecycle ribbon, stage bars and the homepage stage section. On light, ribbon fills are the hue at 88% over white with near-black labels; end of life is a full fill with white labels.
+- **Vehicle pair** (`series-ice` graphite, `series-ev` green): never a stage hue, always with a legend and direct labels. Dark: Sand and Moss.
+- **Credits** (`credit`, hatched): end-of-life credits.
+- **Quality bars** (`q-*`): neutral fill plus pattern, never hue. VERIFIED solid ink, PROXY and ADAPTED a 135° hatch, ESTIMATED a dot grid, USER ASSUMPTION a 1.5px outline. Each bar keeps its labelled badge.
 
 ### Named Rules
-**The Tint Not Flood Rule.** Green is never a surface. No green panel, no green field. Moss appears as action, selection, a series and glows at 26% alpha or less. If a screen reads "green" at a glance, it is wrong.
+**The One Green Rule.** Green is the single accent and it means set, changed or done. It is never a panel, a page or a primary button on light; the action is near-black.
 
-**The One Chart, One Encoding Rule.** Hue in a chart means stage or vehicle, never both, and quality is shown by pattern, not hue, so no quality mark can be mistaken for a lit stage. In the ribbon, colour means stage only, so no vehicle swatch sits beside it.
+**The One Chart, One Encoding Rule.** Hue in a chart means stage or vehicle, never both, and quality is shown by pattern, not hue. In the ribbon, colour means stage only, so no vehicle swatch sits beside it.
 
-**The Mode Is Always Stated Rule.** Every surface shows its data mode in words. ILLUSTRATIVE data carries the tag on every chart, and no result is presented without it before engine validation.
+**The Mode Is Always Stated Rule.** Every surface shows its data mode in words. ILLUSTRATIVE data carries the tag on every chart.
+
+**The Status Is Never Text Rule.** `good`, `warn` and `bad` colour icons, dots and edges; words in a status take the matching badge ink (`b-verified`, `b-warn`, `b-req`), which holds 4.5:1 or more.
 
 ## Typography
 
@@ -242,119 +288,139 @@ A black-and-whitish frosted system with green as tint, plus three strictly separ
 
 ### Hierarchy
 - **Display** (600, clamp 40 to 68px, 1.02, -0.035em): the homepage hero headline only, max 13ch.
-- **Figure** (620, 36px, 1, -0.03em, tabular): ledger values in the cockpit; units sit beside as 13px ink-2. A 28px variant (-0.025em) serves smaller figures.
+- **Figure** (620, 36px, 1, -0.03em, tabular): Results ledger values; units sit beside at 13px ink-2. A 28px variant serves smaller figures.
 - **Headline** (600, 28px, -0.025em): homepage band headings.
-- **Title** (620, 22px, -0.015em): page h1; the top bar title is 16px 650.
-- **Panel title** (640, 14px): panel and card headings; subtitles 12px ink-3.
+- **Title** (650, 22px, -0.02em): the tab question at the head of each simulation tab and page h1s; the top bar title is 18px 650.
+- **Panel title** (650, 14px): panel, summary card and decision headings; subtitles 12px ink-3.
 - **Lede** (400, 18px, 1.55, ink-2): homepage support line, max 48ch.
-- **Body** (400, 14px, 1.5, cv11 + ss01): all UI copy. Long prose caps at 64 to 80ch.
-- **Label** (600, 12 to 13px): field labels, chips, ledger labels, legend.
-- **Label caps** (650, 11px, 0.06em, uppercase, ink-3): table column headers only.
+- **Body** (400, 14px, 1.5, cv11 + ss01): all UI copy; tab descriptions cap at 68ch.
+- **Label** (600, 13px): field labels, chips, nav links (560), tab labels, legend (12px).
+- **Label caps** (650, 11px, 0.06 to 0.07em, uppercase, ink-3): table column headers, summary terms and field-group captions (Segment, Body type) only.
 
 ### Named Rules
-**The Tabular Figure Rule.** Every number in a table, input, ledger, tooltip, range readout or chart tick uses tabular numerals.
+**The Tabular Figure Rule.** Every number in a table, input, ledger, tooltip, range readout, step number or chart tick uses tabular numerals.
 
-**The Tracked Caps Are Signals Rule.** Wide-tracked capitals are reserved for the wordmark (0.3em), the brand tagline (0.34em), mode words in the pill and strip (0.08 to 0.1em), quality badges (0.05em) and table headers. They are never a decorative label above a heading.
+**The Caps Label Data Rule.** Uppercase tracked text labels data: a column, a summary term, a field group, a badge, a mode word, the wordmark (0.3em) and the brand tagline (0.34em). It never sits above a heading as a decorative label.
 
 ## Layout
 
-The app is a shell: a 76px glass icon rail on the left and a sticky 64px glass top bar, all inset 12px from the viewport with 12px gaps between glass panels. The cockpit is two columns: a sticky 372px Scenario panel that scrolls internally, and a fluid Results canvas (ledger row of four, the full-width lifecycle ribbon, then a two-column chart grid).
+The app is a shell: a 216px labelled glass sidebar (wordmark, five section links, theme toggle at the foot) and a sticky 64px glass top bar, all inset 12px from the viewport with 12px gaps between panels. The sidebar collapses to a 76px icon column at 1360px and becomes a fixed bottom bar at 900px.
 
-Spacing runs on a 4px base (4, 8, 12, 16, 20, 24, 32, 40, 48). Panel heads pad 16px 20px; bodies 16px 20px 20px. Gaps between glass panels are 12px everywhere. Inside a panel, sections divide with 1px frost hairlines, not nested cards.
+The simulation stacks a glass tab bar (five numbered step tabs) over a two-column body: the active tab panel (24px padding, a one-question head, its controls, Back / Next at the foot) and a 320px sticky summary card. Inside tabs, a decision is a 220px label column beside its controls, separated by hairlines; choices sit in a 3-column grid; Missing data is one solid-white hairline list of gap rows under a progress bar; Parameters is a 200px sticky group nav beside the parameter list.
 
-The public site centres at 1280px max. The hero is two columns (copy 1.05fr, pane stack 1fr) at up to 780px tall. Behind the pane stack, a blurred local glow (Moss 50%, Sand-white 16%, Sage 55%) gives the frost light to bend. The site clips horizontal overflow so the glow can bleed past the edge without causing a page scroll.
+Spacing runs on a 4px base (4, 8, 12, 16, 20, 24, 32, 40, 48). Panel heads pad 16px 20px; bodies 16px 20px 20px. Panels sit 12px apart; inside a panel, structure is hairlines and solid-white lists, never nested frost.
 
-Responsive: at 1280px the ledger goes 2 by 2; at 1100px the cockpit stacks and charts go single column; at 900px the rail becomes a fixed bottom bar and the top bar wraps; at 640px the ledger is one column, ribbon tracks move to their own row, the mode pill hides because the mode strip states it, the Results canvas moves above the Scenario panel, a glass run bar pinned above the bottom rail takes over run status and the Run action from the top bar, and charts scroll horizontally below their minimum width.
+The public site centres at 1280px. The hero is two columns (copy 1.05fr, pane stack 1fr) up to 780px tall, with a blurred local glow behind the pane stack; the site clips horizontal overflow so the glow never causes a page scroll.
+
+Responsive: at 1280px the ledger goes 2 by 2; at 1180px the summary drops below the tab panel, the choice grid goes single column, decisions stack and vehicle segments go 3 across; at 1100px charts go single column; at 640px tab panels pad 16px, step tabs show only the current label, the parameter group nav becomes a horizontal scroller, ribbon tracks take their own row, the mode pill hides because the strip states it, and a glass run bar pinned above the bottom nav replaces the summary's Run button and the top-bar run status.
 
 ## Elevation & Depth
 
-Depth is frost plus light. Glass layers get lighter as they rise (4, 6.5, 10% Sand), each with a 1px Sand hairline and a 1px inset top highlight, over a soft drop shadow. Overlays (popovers, drawers) use denser, darker frost (90% overlay, blur 32px) so content behind never competes with text. Wells and inputs go the other way: darker, 12 to 32% black.
+Depth is frost plus soft shadow. Panels are 84% white over the grey ground with a 7% ink hairline and a two-step shadow; overlays are near-opaque with a stronger edge and a deeper shadow. Selected things rise to solid white (current step, active nav link, active parameter group); wells and tracks sink to a faint grey. In dark the same tokens become translucent Sand frost over near-black, with an inset top highlight.
 
 ### Shadow Vocabulary
-- **Glass** (`0 1px 0 glass-highlight inset, 0 24px 48px -24px rgba(0,0,0,0.65), 0 2px 6px -2px rgba(0,0,0,0.35)`): every glass panel, the top bar, tooltips.
-- **Primary glow** (`0 1px 0 rgba(255,255,255,0.35) inset, 0 6px 18px -8px rgba(141,175,143,0.7)`): the primary button only.
-- **Selected lift** (`0 1px 0 glass-highlight inset`, plus `0 0 0 1px glass-edge-strong` on the rail): selected segmented tabs and the active rail link.
-- **Mark ring** (`0 0 0 1px glass-edge-strong, 0 8px 22px -10px rgba(0,0,0,0.7)`): the brand mark in the rail.
+- **Panel** (`0 1px 2px rgba(17,22,19,0.04), 0 10px 28px -14px rgba(17,22,19,0.14)`): every glass panel and the current step tab.
+- **Raised** (`0 2px 6px rgba(17,22,19,0.06), 0 24px 48px -18px rgba(17,22,19,0.24)`): drawers, popovers and tooltips.
+- **Selected lift** (`0 1px 2px rgba(17,22,19,0.05)`): the active nav link and the active parameter group.
+- **Selected outline** (`inset 0 0 0 0.5px` in `selected-edge` plus a 1px `selected-edge` border): selected pills, choice cards, segments and variant options.
 
 ### Named Rules
-**The Real Panel Rule.** Glass goes on real panels and overlays only. Inside a panel, structure is hairlines and darker wells, never another frosted card.
+**The Real Panel Rule.** Frost goes on real panels and overlays only. Inside a panel, structure is hairlines and solid-white lists.
 
-**The Frost Fallback Rule.** Without backdrop-filter, or under prefers-reduced-transparency, glass becomes `glass-solid`. Legibility never depends on blur.
+**The Frost Fallback Rule.** Without backdrop-filter, or under prefers-reduced-transparency, panels become `panel-solid`. Legibility never depends on blur.
+
+**The Outline Selects Rule.** Selection is a near-black outline on white, not a fill. Fills are reserved for the primary action, the current step number and checked ticks.
 
 ## Shapes
 
-Softly rounded, never sharp. Panels 20px, inner wells, banners, parameter rows and table frames 14px, inputs and tooltips 10px, badges 6px. Every button, chip, mode pill, segmented control and legend toggle is a full pill. Swatches are 10px squares at 3px radius. The ribbon is a capsule: 12px ends on the first and last segment, 2px gaps between segments, the credit tail a half capsule on its left. The brand mark is an image (the ribbon loop) in a 14px rounded tile.
+Softly rounded, never sharp. Panels 18px; step tabs, choice cards, segments, inner lists and table frames 14px; inputs, nav links, parameter rows and tooltips 10px; badges 6px. Buttons, chips, mode pills, option pills and legend toggles are full pills. Radio dots are circles that fill to a 5px ring when chosen; ticks are 18px squares at 5px. The ribbon is a capsule: 12px ends, 2px gaps, the credit tail a half capsule. The brand mark is an image (the ribbon loop) in a 9px rounded tile beside the 0.3em-tracked wordmark.
 
 ## Components
 
 ### Buttons
-Pill-shaped and quiet; one bright action per view.
-- **Shape:** full pill; 36px default, 28px small, 44px large; 16px SVG icons; square icon-only variant.
-- **Primary:** Moss with near-black ink and the primary glow; hover to Pale Moss.
-- **Glass:** glass-2 fill with a strong frost edge; hover to glass-3.
-- **Ghost:** ink-2 text, no fill; hover to Sand on glass-2.
-- **States:** press drops 1px; disabled at 42% opacity with no shadow; transitions on the fast step.
+Pill-shaped and quiet; one near-black action per view.
+- **Shape:** full pill; 36px default, 28px small, 44px large; 16px SVG line icons; square icon-only variant.
+- **Primary:** `action-bg` with `action-ink`; hover to `action-hover`.
+- **Glass (secondary):** solid white with a control edge; hover to `control-bg-hover`.
+- **Ghost:** ink-2 text, no fill; hover to ink on `control-bg-hover`.
+- **States:** press drops 1px; disabled at 40%; transitions on the fast step.
 
-### Chips and badges
-- **Chip:** 32px pill on glass-2 with a 10px stage or vehicle swatch and a muted meta part. Vehicle switcher and dataset chips.
-- **Badge:** 20px, 6px radius, 10.5px 650 tracked label with a 6px square dot. One tone per quality label on a 10% wash and a 26 to 34% border.
+### Chips, pills and badges
+- **Chip:** 32px white pill with a control edge, a 10px swatch and a muted meta part (vehicle and dataset chips).
+- **Option pills (segmented):** separate 12px pills with a control edge, wrapping; selected takes the near-black outline.
+- **Badge:** 20px, 6px radius, 10.5px 650 tracked word with a 6px square dot, in its badge ink on its wash.
 
 ### Cards / Containers
-- **Corner Style:** 20px.
-- **Background:** frost gradient from glass-2 to glass-1 at 38%, blur 24px, saturate 140%.
-- **Shadow Strategy:** the Glass shadow (see Elevation).
-- **Border:** 1px glass-edge.
-- **Internal Padding:** 16px 20px; footers 12px 20px over a hairline.
+- **Corner Style:** 18px.
+- **Background:** `panel` frost, blur 20px, saturate 140%.
+- **Shadow Strategy:** Panel shadow (see Elevation).
+- **Border:** 1px `edge`.
+- **Internal Padding:** 16px 20px; tab panels 24px.
 
 ### Inputs / Fields
-- **Style:** 34px dark well (24% black), strong frost edge, 10px radius, tabular 13px at 560.
-- **Focus:** Moss border, deeper well, 3px accent-wash ring.
-- **Error:** Bad border, error text in a light red under the field.
-- **Range:** 4px track filled with Moss to the value; Sand thumb ringed in field black with a Moss hairline; Pale Moss ring on focus.
-- **Switch:** 32 by 18 pill, Sage when checked with a Sand knob.
+- **Style:** 34px `control-bg` well, control edge, 10px radius, tabular 13px at 560; units sit inside at 11px ink-3.
+- **Focus:** `focus` (Sage) border, white well, 3px accent-wash halo.
+- **Error:** `bad` border and error text.
+- **Range:** 4px track filled with ink to the value; white thumb ringed in ink; focus adds a wash halo and a Sage ring.
+- **Switch:** 34 by 20 pill on `track`, `accent-fill` when checked, white knob with a soft shadow.
 
 ### Navigation
-- **Rail:** 48px rounded-square icon links in ink-3; hover glass-2; active glass-3 with highlight, strong edge and a 4px Moss dot; tooltips slide in on hover and focus. Becomes a bottom bar under 900px.
-- **Tabs:** ink-3 to Sand, active marked by a 2px Moss underline. **Segmented:** a dark pill track; the selected option lifts to glass-3.
+- **Sidebar:** 38px links with 18px icons and 13px labels in ink-2; hover `control-bg-hover`; active is solid white with a hairline, the selected lift, 650 weight and a Sage icon. Optional counts sit right in ink-3. Theme toggle at the foot.
+- **Tabs:** ink-3 to ink, the active tab marked by a 2px ink underline.
+
+### Step tabs (signature)
+A glass bar of five equal step tabs, each a 26px numbered circle and a label. Current: solid white, hairline and panel shadow, its number filled `action-bg`. Done: the number becomes a Sage check on a Moss wash ring. Locked: a lock icon, disabled at 60% with a reason in the title. Attention: a red count flag (gap count, or "stale" on Results), filled solid `b-req` with white when current. Each tab is URL-addressed.
+
+### Summary card
+Sticky beside the tab panel: four hairline-separated rows (caps term, value, Edit link back to its tab), a warning row in `b-req` when something blocks the run, and a solid-white footer holding the full-width Run button.
+
+### Choice cards, toggle rows, gap rows, parameter rows
+- **Choice card:** white 14px card, control edge, a title row with a right-aligned radio dot and a 12px ink-3 explanation; selected takes the near-black outline and filled radio dot.
+- **Toggle row:** rows in one white hairline list, a 13px bold title and 12px ink-3 note on the left, a switch on the right.
+- **Gap list:** every missing value is a parameter row inside one white 14px hairline list (rows pad 14px 16px, divided by hairlines). An open gap takes the `bad` wash; once filled it turns to the user-assumption wash.
+- **Parameter row:** label, right-aligned 30px input and unit, a meta line (underlined source link, badges) and a range readout; changed rows take accent-wash.
+- **Parameter group nav:** 13px buttons; the current group is solid white with a hairline and the selected lift.
+
+### Run context
+A glass strip above the results stating what they rest on: 12px ink-2 facts separated by ink-3 middots, with Sage underlined link buttons pushed right. Ledger hashes truncate on one line.
 
 ### Mode pill and strip
-A 30px pill with an 8px dot in the mode colour, ringed at 22%, and the mode word in 0.08em caps. CACHED and ILLUSTRATIVE add a full-width strip under the top bar on a horizontal wash of the mode colour.
-
-### Parameter row
-The scenario's unit: label, right-aligned 30px input and unit, then a meta line (source link, badges) and a range readout. Changed rows take accent-wash; required gaps take a Bad wash with an inset red hairline, which turns lilac (user assumption) once filled.
+A 30px white pill with an 8px dot in the mode colour, ringed at 22%, and the mode word in 0.08em caps. CACHED and ILLUSTRATIVE add a strip under the top bar on the mode's wash.
 
 ### Lifecycle ribbon (signature)
-One 40px glass band per vehicle on a shared scale. Each stage segment is the stage hue mixed 50% into `glass-mix`, with an inset hue edge, a lit top line and a top-half sheen; Sand share labels appear on segments at or above 8%. End-of-life credits hang left of a shared zero line as a hatched `credit` half capsule and are never netted. Segments morph their widths on the slow step when a run lands. Every segment is a button that opens its source.
+One 40px band per vehicle on a shared scale. Each segment is the stage hue mixed into `seg-base` at `seg-mix` (88% over white on light, 50% over #181B1A on dark) with a crisp hue edge and a lit top line; share labels appear on segments at or above 8%. End-of-life credits hang left of a shared zero as a hatched half capsule and are never netted. Segments morph widths on the slow step when a run lands; every segment is a button that opens its source.
 
 ### Linked stage lens
-Hovering, focusing or toggling a stage (ribbon segment, legend pill, stage bar, table row) lights that stage everywhere at once: other ribbon segments drop to 22% opacity at 40% saturation, other chart marks to 18%, table rows dim to 45% and the lit row takes accent-wash. On the homepage stage section every segment rests at full strength; only hover or focus applies the lens (unlit at 32% opacity, 50% saturation), and the pressed stage takes a 1.5px inset Sand ring.
+Hovering, focusing or toggling a stage (ribbon segment, legend pill, stage bar, table row) lights it everywhere at once: other ribbon segments drop to 22% at 40% saturation, other chart marks to 18%, table rows dim to 45% and the lit row takes accent-wash. The homepage stage section rests at full strength; on hover or focus unlit segments drop to 32%, and the pressed stage takes a 2px inset ink ring.
 
 ### Source Inspector drawer
-A dense-frost glass drawer inset 12px from the right (max 460px) over a 45% black scrim, entering from 28px right with a 6px blur on the slow step.
+A raised glass drawer inset 12px from the right (max 460px) over a soft scrim, entering from 28px right with a 6px blur on the slow step.
 
 ### Charts
-Drawn on `glass-solid`; grid at 7% Sand, axes at 22%; 11px text in ink-2, ticks in ink-3 and tabular. Every chart has a legend, direct labels, a table twin, focusable hit targets with a Sand focus stroke, and the ILLUSTRATIVE tag when the data is not from the engine: 11px 700 caps at 0.18em in full-strength `mode-illustrative`, 8.4:1 on `glass-solid`.
+Drawn on `chart-surface`; grid at 7% ink, axes at 28%; 11px text in ink-2, ticks in ink-3 and tabular. Every chart has a legend, direct labels, a table view, focusable hit targets with an ink focus stroke, and the ILLUSTRATIVE tag (11px 700 caps at 0.18em in `mode-illustrative`) when data is not from the engine.
 
 ### Motion grammar
-
-One easing curve, an expo-out (`cubic-bezier(0.16, 1, 0.3, 1)`), on three steps: fast 140ms for hover and colour, medium 200ms for popovers, lens dimming and switches, slow 420ms for the drawer and ribbon morphs. A stale result dims (ledger values 50%, ribbon 55%) instead of animating. The homepage panes drift 10px over 14s. Under prefers-reduced-motion every step goes to 0ms, the pane drift stops and loaders slow to 4s.
+One easing curve, an expo-out (`cubic-bezier(0.16, 1, 0.3, 1)`), on three steps: fast 140ms for hover, colour and press; medium 200ms for popovers, the scrim, lens dimming and the switch knob; slow 420ms for the drawer, the gap progress bar and ribbon morphs. A stale result dims (ledger values to 45%) rather than animating. The homepage panes drift 10px over 14s. Under prefers-reduced-motion every step goes to 0ms, the drift stops and loaders slow to 4s.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the ground near-black (`field`) and let green arrive only as Moss action, selection, the EV series and glows at 26% alpha or less.
-- **Do** put glass on real panels and overlays only, with the hairline edge, the top highlight and the `glass-solid` fallback.
-- **Do** keep text at or above these floors on the composited surface (field plus the strongest Sage glow plus the glass layer): ink-3 4.9:1 on glass-3 and 5.4:1 or more on glass-1 and glass-2; ink-2 7.1:1 or more; Sand labels on every ribbon segment 5.8:1 or more; primary button ink 8:1; the ILLUSTRATIVE chart tag 8.4:1 on the chart surface.
-- **Do** pair every colour signal with a word, an icon or a direct label, and give every chart a table twin.
-- **Do** show the data mode (LIVE, CACHED, ILLUSTRATIVE) on every surface and tag every illustrative chart.
+- **Do** keep the page `bg` grey, panels whitish frost and the action near-black; let green mark only what is set, changed or done.
+- **Do** keep text at or above these floors on light: ink 16:1, ink-2 8.5:1, ink-3 5.2:1 on the hover layer, Sage 6.4:1 or more, badge inks 5.5:1 or more, ribbon labels 4.9:1 or more, ILLUSTRATIVE tag 4.9:1 on white; on dark, ink-3 4.9:1 on the strongest composited layer.
+- **Do** give every simulation tab one question, a Back / Next foot and a state on its step tab (done, attention, locked).
+- **Do** pair every colour signal with a word, an icon, a pattern or a direct label, and give every chart a table view.
+- **Do** show the data mode on every surface and tag every illustrative chart.
 - **Do** use tabular numerals for every figure and JetBrains Mono only for IDs, hashes, codes and equations.
+- **Do** define every new colour as a token in both the light root and the dark variant.
 - **Do** wire any new stage-bearing view into the stage lens.
 
 ### Don't:
-- **Don't** use Forest or any green as a panel or page fill; the Tint Not Flood Rule holds.
-- **Don't** use a stage hue for a vehicle, a quality label or decoration, or a hue to encode quality in a chart, or put a vehicle swatch next to the ribbon.
+- **Don't** fill a panel, page or primary button with green, or use Moss as text on light (2.4:1).
+- **Don't** set status words in `good`, `warn` or `bad`; use the badge inks.
+- **Don't** use a stage hue for a vehicle, a quality mark or decoration, or put a vehicle swatch beside the ribbon.
 - **Don't** net end-of-life credits into a total or draw stages as a donut or pie.
-- **Don't** nest frosted cards inside frosted panels; divide with hairlines and wells.
+- **Don't** nest frosted cards inside frosted panels; use hairlines and solid-white lists.
+- **Don't** put several setup decisions on one screen; one question per tab.
 - **Don't** add a second display face or a tracked-caps label above headings.
-- **Don't** quote a saving or percentage hero figure before engine validation; results stay labelled ILLUSTRATIVE.
+- **Don't** use raw colours in components; components use semantic tokens only.
 - **Don't** let a layout depend on blur for legibility.
