@@ -12,7 +12,7 @@ const TIER_NOTE = { A: "Planned MVP", B: "Stretch goal", C: "Data pending" } as 
 
 const VEHICLE_PHOTOS: Record<string, { src: string; fallbackSrc: string; reference: string; credit: string; source: string }> = {
   ICE_PETROL: {
-    src: "https://imgd.aeplcdn.com/642x336/n/cw/ec/141867/nexon-exterior-right-front-three-quarter-163.jpeg?isig=0&q=80",
+    src: "https://imgd.aeplcdn.com/642x336/n/cw/ec/141867/nexon-exterior-right-front-three-quarter-141.jpeg?isig=0&q=80",
     fallbackSrc: "/vehicles/tata-nexon-2023-petrol.jpg",
     reference: "Representative Nexon exterior · CarWale gallery",
     credit: "CarWale",
@@ -69,6 +69,27 @@ export function VehicleStep() {
               assumptions, so you can walk the whole flow in one step.
             </p>
           </div>
+          <div className="start-pair-preview" aria-hidden="true">
+            {(["ICE_PETROL", "BEV"] as const).map((code, index) => {
+              const photo = VEHICLE_PHOTOS[code];
+              return (
+                <span className="start-pair-thumb" key={code}>
+                  <img
+                    src={photo.src}
+                    alt=""
+                    loading="lazy"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      if (image.src !== new URL(photo.fallbackSrc, window.location.href).href) image.src = photo.fallbackSrc;
+                      else image.hidden = true;
+                    }}
+                  />
+                  <span>{index === 0 ? "PETROL" : "ELECTRIC"}</span>
+                </span>
+              );
+            })}
+            <span className="start-pair-vs">vs</span>
+          </div>
           <button className="btn btn-primary btn-sm" onClick={() => loadExample(EXAMPLES[0])}>
             <Icon name="play" /> Load example
           </button>
@@ -112,11 +133,12 @@ export function VehicleStep() {
               onClick={() => setSegment(s.code)}
               onKeyDown={rove}
             >
-              <Icon name={s.code as IconName} />
-              <span>{s.name}</span>
-              <small>
-                {s.regulatory_codes.join(", ")} · {TIER_NOTE[s.tier]}
-              </small>
+              <span className="seg-icon" aria-hidden="true"><Icon name={s.code as IconName} /></span>
+              <span className="seg-name">{s.name}</span>
+              <span className="seg-meta">
+                <span className="seg-code">{s.regulatory_codes.join(" · ")}</span>
+                <span className={`seg-tier seg-tier-${s.tier.toLowerCase()}`}>{TIER_NOTE[s.tier]}</span>
+              </span>
             </button>
           ))}
         </div>

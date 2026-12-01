@@ -63,7 +63,7 @@ export function useSimulation() {
               ? "CACHED mode replays stored runs only"
               : null;
   const canRun = blockReason === null && !running;
-  const runLabel = stale || state.runIds.length ? "Re-run" : "Run scenario";
+  const runLabel = !variants.length ? "Choose vehicles" : stale || state.runIds.length ? "Re-run" : "Run scenario";
 
   const run = async (): Promise<boolean> => {
     setRunning(true);
@@ -83,7 +83,7 @@ export function useSimulation() {
   const status = running
     ? { cls: "", c: "var(--accent-fill)", text: "Calculating…" }
     : stale
-      ? { cls: "stale", c: "var(--warn)", text: "Scenario changed · re-run" }
+      ? { cls: "stale", c: "var(--warn)", text: "Inputs changed · re-run" }
       : state.runIds.length
         ? { cls: "", c: "var(--good)", text: `${state.runIds.length} run${state.runIds.length === 1 ? "" : "s"} up to date` }
         : { cls: "", c: "var(--ink-3)", text: "Not run yet" };

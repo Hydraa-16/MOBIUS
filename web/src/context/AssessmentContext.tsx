@@ -38,6 +38,10 @@ const INITIAL: AssessmentState = {
 
 const KEY = "mobius.assessment.v1";
 
+function runContext(scenario: Scenario, variantIds: string[]) {
+  return canonicalJson({ scenario, variantIds });
+}
+
 function load(): AssessmentState {
   try {
     const raw = window.localStorage.getItem(KEY);
@@ -125,7 +129,7 @@ export function AssessmentProvider({ children, initial }: { children: ReactNode;
     [],
   );
   const setRuns = useCallback(
-    (ids: string[]) => setState((s) => ({ ...s, runIds: ids, ranWith: canonicalJson(s.scenario) })),
+    (ids: string[]) => setState((s) => ({ ...s, runIds: ids, ranWith: runContext(s.scenario, s.variantIds) })),
     [],
   );
   const reset = useCallback(() => setState(INITIAL), []);
@@ -141,7 +145,7 @@ export function AssessmentProvider({ children, initial }: { children: ReactNode;
     [],
   );
 
-  const stale = state.ranWith !== null && state.ranWith !== canonicalJson(state.scenario);
+  const stale = state.ranWith !== null && state.ranWith !== runContext(state.scenario, state.variantIds);
 
   const api = useMemo<Api>(
     () => ({
