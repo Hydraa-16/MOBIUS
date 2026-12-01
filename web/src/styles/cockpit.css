@@ -529,9 +529,13 @@
   transition: color var(--fast) var(--ease), background var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 .seg-icon svg {
-  width: 29px;
-  height: 29px;
+  width: 42px;
+  height: 34px;
   stroke-width: 1.8;
+}
+.segment-accent {
+  stroke: var(--accent);
+  stroke-width: 3;
 }
 .seg-name {
   font-size: var(--t-12);
@@ -569,6 +573,90 @@
   background: var(--action-bg);
   color: var(--action-ink);
   transform: translateY(-1px);
+}
+.seg[aria-checked="true"] .segment-accent {
+  stroke: var(--moss);
+}
+.body-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 184px));
+  gap: 8px;
+}
+.body-type-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 68px auto;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--r-md);
+  background: var(--panel-solid);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.body-type-card:hover {
+  border-color: var(--edge-strong);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.body-type-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.body-type-card[aria-checked="true"] {
+  border-color: var(--selected-edge);
+  background: var(--panel-raised);
+  box-shadow: inset 0 0 0 0.5px var(--selected-edge), var(--shadow);
+  color: var(--ink);
+}
+.body-type-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--inset-bg);
+  color: var(--ink-2);
+}
+.body-type-illustration {
+  width: min(100%, 142px);
+  height: 62px;
+}
+.body-type-shell {
+  fill: var(--accent-wash);
+}
+.body-type-detail {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.body-type-name {
+  justify-self: start;
+  padding: 0 2px 1px;
+  font-size: var(--t-12);
+  font-weight: 650;
+}
+.body-type-check {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--control-edge);
+  border-radius: 50%;
+  background: var(--panel-raised);
+  color: transparent;
+}
+.body-type-check svg {
+  width: 12px;
+  height: 12px;
+}
+.body-type-card[aria-checked="true"] .body-type-check {
+  border-color: var(--action-bg);
+  background: var(--action-bg);
+  color: var(--action-ink);
 }
 .variant-grid {
   display: grid;

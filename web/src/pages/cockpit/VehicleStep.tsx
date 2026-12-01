@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import { Icon, type IconName } from "../../components/Icon";
+import { Icon } from "../../components/Icon";
 import { PairBadge } from "../../components/ui";
 import { useAssessment } from "../../context/AssessmentContext";
 import { useCatalog } from "../../context/CatalogContext";
@@ -26,6 +26,66 @@ const VEHICLE_PHOTOS: Record<string, { src: string; fallbackSrc: string; referen
     source: "https://www.carwale.com/tata-cars/nexon-ev/images/",
   },
 };
+
+function SegmentIllustration({ code }: { code: string }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg className="segment-illustration" viewBox="0 0 72 52" aria-hidden="true" {...common}>
+      {code === "2W" && <>
+        <circle cx="15" cy="38" r="7" /><circle cx="56" cy="38" r="7" />
+        <path d="m15 38 10-17h15l13 17H35l-8-11m-2-6-4-4m15 4 5-9h8m-4 0 3 10M31 21l4 17" />
+        <path className="segment-accent" d="M24 25h8" />
+      </>}
+      {code === "3W" && <>
+        <circle cx="16" cy="39" r="6" /><circle cx="54" cy="39" r="6" />
+        <path d="M11 34v-8l7-4 4-13h19l9 12 8 3 4 8v2H11Zm11-12h22M25 9v13m16-13v13m6 1v11" />
+        <path className="segment-accent" d="M25 12h13" />
+      </>}
+      {code === "CAR" && <>
+        <circle cx="19" cy="39" r="6" /><circle cx="53" cy="39" r="6" />
+        <path d="M8 36v-6c0-3 2-5 5-6l8-2 8-11c2-2 4-3 7-3h12c4 0 7 2 9 6l5 9 5 2c2 1 3 3 3 5v6H8Z" />
+        <path d="m25 22 7-10m3 10 1-10h12l6 10M8 31h7m44 0h6" />
+        <path className="segment-accent" d="M13 27h7m40 0h5" />
+      </>}
+      {code === "BUS" && <>
+        <circle cx="18" cy="40" r="5" /><circle cx="55" cy="40" r="5" />
+        <path d="M8 36V13c0-2 2-4 4-4h47c2 0 4 2 4 4v23H8Z" />
+        <path d="M8 25h55M20 10v14m13-14v14m13-14v14m13-14v14M18 25v11m15-11v11m15-11v11" />
+        <path className="segment-accent" d="M11 29h5" />
+      </>}
+      {code === "LGV" && <>
+        <circle cx="19" cy="39" r="6" /><circle cx="52" cy="39" r="6" />
+        <path d="M8 35V12h34v23H8Zm34-15h12l10 10v5H42V20Z" />
+        <path d="M50 20v10h14m-42-18v23" />
+        <path className="segment-accent" d="M13 17h24" />
+      </>}
+      {code === "MHGV" && <>
+        <circle cx="18" cy="40" r="5" /><circle cx="34" cy="40" r="5" /><circle cx="58" cy="40" r="5" />
+        <path d="M7 35V12h31v23H7Zm31-15h13l11 10v5H38V20Z" />
+        <path d="M42 22v8h16m-43-15v18" />
+        <path className="segment-accent" d="M12 17h21" />
+      </>}
+    </svg>
+  );
+}
+
+function BodyTypeIllustration({ code }: { code: string }) {
+  const profile = code.includes("HATCHBACK")
+    ? { body: "M10 43h7l5-13c2-5 6-8 13-9l10-12c2-2 4-3 8-3h17c5 0 9 2 12 7l6 9 12 4c4 1 6 4 6 8v9H10Z", glass: "m39 20 9-11q1-1 4-1h17l8 12Zm40 0-7-12" }
+    : code.includes("SUV")
+      ? { body: "M10 43h7l5-14c2-5 6-7 12-8l8-13c2-3 5-4 9-4h21c5 0 9 2 12 7l7 10 9 3c4 1 6 4 6 8v11H10Z", glass: "m39 20 8-12q1-1 4-1h19l8 13Zm40 0L71 7" }
+      : { body: "M10 43h7l5-13c2-5 6-8 13-9l12-9c3-2 6-3 10-3h11c6 0 10 2 14 7l8 9 12 3c4 1 6 4 6 8v7H10Z", glass: "m39 20 10-9q3-2 8-2h11q5 0 8 5l5 6Zm42 0L73 9" };
+  return (
+    <svg className="body-type-illustration" viewBox="0 0 124 58" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path className="body-type-shell" d={profile.body} />
+      <path d={profile.glass} />
+      <path d="M9 35h11m83 0h12M88 23v19" />
+      <circle cx="34" cy="43" r="8" /><circle cx="34" cy="43" r="3" />
+      <circle cx="91" cy="43" r="8" /><circle cx="91" cy="43" r="3" />
+      <path className="body-type-detail" d="M11 29h5m97 4h4" />
+    </svg>
+  );
+}
 
 /** Arrow keys move between options in a radio group, as the ARIA pattern requires. */
 function rove(e: KeyboardEvent<HTMLElement>) {
@@ -133,7 +193,7 @@ export function VehicleStep() {
               onClick={() => setSegment(s.code)}
               onKeyDown={rove}
             >
-              <span className="seg-icon" aria-hidden="true"><Icon name={s.code as IconName} /></span>
+              <span className="seg-icon" aria-hidden="true"><SegmentIllustration code={s.code} /></span>
               <span className="seg-name">{s.name}</span>
               <span className="seg-meta">
                 <span className="seg-code">{s.regulatory_codes.join(" · ")}</span>
@@ -146,19 +206,21 @@ export function VehicleStep() {
       {segment && (
         <div className="field">
           <span className="field-caption">Body type</span>
-          <div className="segmented" role="radiogroup" aria-label="Subcategory">
+          <div className="body-type-grid" role="radiogroup" aria-label="Body type">
             {segment.subcategories.map((s, i) => (
               <button
                 key={s.code}
                 type="button"
                 role="radio"
-                className="tab"
+                className="body-type-card"
                 aria-checked={state.subcategory === s.code}
                 tabIndex={state.subcategory ? (state.subcategory === s.code ? 0 : -1) : i === 0 ? 0 : -1}
                 onClick={() => setSubcategory(s.code)}
                 onKeyDown={rove}
               >
-                {s.name}
+                <span className="body-type-art"><BodyTypeIllustration code={s.code} /></span>
+                <span className="body-type-name">{s.name}</span>
+                <span className="body-type-check"><Icon name="check" /></span>
               </button>
             ))}
           </div>
