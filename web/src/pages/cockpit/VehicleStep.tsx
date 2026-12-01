@@ -10,20 +10,20 @@ import { displayName } from "../../lib/names";
 
 const TIER_NOTE = { A: "Planned MVP", B: "Stretch goal", C: "Data pending" } as const;
 
-const VEHICLE_PHOTOS: Record<string, { src: string; reference: string; credit: string; license: string; source: string }> = {
+const VEHICLE_PHOTOS: Record<string, { src: string; fallbackSrc: string; reference: string; credit: string; source: string }> = {
   ICE_PETROL: {
-    src: "/vehicles/tata-nexon-2023-petrol.jpg",
-    reference: "2023 Nexon reference photo",
-    credit: "Dairokkan9",
-    license: "CC BY-SA 4.0",
-    source: "https://commons.wikimedia.org/wiki/File:2023_Tata_Nexon_XZA%2B_front_view.jpg",
+    src: "https://imgd.aeplcdn.com/642x336/n/cw/ec/141867/nexon-exterior-right-front-three-quarter-163.jpeg?isig=0&q=80",
+    fallbackSrc: "/vehicles/tata-nexon-2023-petrol.jpg",
+    reference: "Representative Nexon exterior · CarWale gallery",
+    credit: "CarWale",
+    source: "https://www.carwale.com/tata-cars/nexon/images/",
   },
   BEV: {
-    src: "/vehicles/tata-nexon-ev-2020.png",
-    reference: "Earlier Nexon EV reference photo",
-    credit: "Hindi DriveSpark",
-    license: "CC BY 3.0",
-    source: "https://commons.wikimedia.org/wiki/File:2020_Tata_Nexon_EV_(India)_front_view.png",
+    src: "https://imgd.aeplcdn.com/370x208/n/cw/ec/149123/nexon-ev-exterior-right-front-three-quarter-96.png?isig=0&q=80",
+    fallbackSrc: "/vehicles/tata-nexon-ev-2020.png",
+    reference: "Representative Nexon EV exterior · CarWale gallery",
+    credit: "CarWale",
+    source: "https://www.carwale.com/tata-cars/nexon-ev/images/",
   },
 };
 
@@ -180,7 +180,17 @@ export function VehicleStep() {
                     >
                       <span className="vehicle-photo-wrap">
                         {photo ? (
-                          <img className="vehicle-photo" src={photo.src} alt="" loading="lazy" />
+                          <img
+                            className="vehicle-photo"
+                            src={photo.src}
+                            alt={`${v.make} ${displayName(v)} reference photo`}
+                            loading="lazy"
+                            onError={(event) => {
+                              const image = event.currentTarget;
+                              if (image.src !== new URL(photo.fallbackSrc, window.location.href).href) image.src = photo.fallbackSrc;
+                              else image.hidden = true;
+                            }}
+                          />
                         ) : (
                           <span className="vehicle-photo-fallback" aria-hidden="true"><Icon name="CAR" /></span>
                         )}
@@ -202,7 +212,7 @@ export function VehicleStep() {
                     </button>
                     {photo && (
                       <a className="vehicle-photo-credit" href={photo.source} target="_blank" rel="noreferrer">
-                        Photo: {photo.credit} · {photo.license}
+                        Image via {photo.credit} · view gallery
                       </a>
                     )}
                   </div>
