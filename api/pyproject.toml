@@ -48,6 +48,7 @@ addopts = "-ra"
 markers = [
     "check(id): acceptance check V1–V18 from docs/validation.md",
     "db: needs a PostgreSQL database (MOBIUS_DATABASE_URL)",
+     "integration: requires a running openLCA IPC server",
 ]
 
 [tool.ruff]
