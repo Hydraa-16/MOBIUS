@@ -19,8 +19,9 @@ dependencies = [
 [project.optional-dependencies]
 # openLCA IPC client. Track 2 pins exact versions in engine.lock.toml (ADR 0001).
 engine = [
-    "olca-ipc>=2.4",
-    "olca-schema>=2.4",
+    "olca-ipc==2.7.0",
+    "olca-schema==2.7.0",
+    "requests>=2.33.1",
 ]
 
 [dependency-groups]
