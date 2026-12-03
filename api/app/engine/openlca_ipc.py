@@ -4,7 +4,9 @@ Uses the official olca-ipc client with timeout-aware HTTP transport.
 Python library versions are checked against engine.lock.toml.
 """
 
+import time
 import tomllib
+from contextlib import suppress
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
@@ -82,6 +84,62 @@ class OpenLcaEngine:
         client._s = session
 
         return client
+
+    def calculate(
+        self,
+        client: Any,
+        setup: Any,
+        timeout_s: float | None = None,
+        poll_interval_s: float = 0.5,
+    ) -> Any:
+        """Run an openLCA calculation and wait for completion.
+
+        Returns the ready olca_ipc.Result handle. The caller is responsible
+        for disposing of the result after retrieving its data.
+
+        The timeout bounds the readiness polling period. Individual IPC
+        requests remain subject to the HTTP timeout configured on the client.
+        """
+        wait_timeout = self.timeout_s if timeout_s is None else timeout_s
+
+        if wait_timeout <= 0:
+            raise ValueError("timeout_s must be greater than zero")
+        if poll_interval_s <= 0:
+            raise ValueError("poll_interval_s must be greater than zero")
+
+        result = client.calculate(setup)
+
+        try:
+            if result.error is not None:
+                raise RuntimeError(f"openLCA calculation failed: {result.error}")
+
+            deadline = time.monotonic() + wait_timeout
+
+            while True:
+                state = result.get_state()
+
+                if state is None:
+                    raise RuntimeError("openLCA returned no calculation state")
+
+                if state.error:
+                    raise RuntimeError(f"openLCA calculation failed: {state.error}")
+
+                if state.is_ready:
+                    return result
+
+                remaining = deadline - time.monotonic()
+
+                if remaining <= 0:
+                    raise TimeoutError(
+                        f"openLCA calculation did not finish within {wait_timeout} seconds"
+                    )
+
+                time.sleep(min(poll_interval_s, remaining))
+
+        except Exception:
+            with suppress(Exception):
+                result.dispose()
+            raise
 
     def ping(self) -> bool:
         """Check IPC availability using a read-only JSON-RPC request."""

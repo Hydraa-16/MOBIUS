@@ -1,5 +1,7 @@
 
+import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -113,6 +115,161 @@ def test_client_uses_timeout_and_retry_configuration(
     assert retry.connect == 2
     assert retry.read == 0
     assert retry.status == 0
+
+
+def test_calculate_returns_ready_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    setup = object()
+
+    class FakeResult:
+        error = None
+
+        def __init__(self) -> None:
+            self.disposed = False
+
+        def get_state(self) -> SimpleNamespace:
+            return SimpleNamespace(is_ready=True, error=None)
+
+        def dispose(self) -> None:
+            self.disposed = True
+
+    class FakeClient:
+        def __init__(self) -> None:
+            self.result = FakeResult()
+
+        def calculate(self, received_setup: Any) -> FakeResult:
+            assert received_setup is setup
+            return self.result
+
+    client = FakeClient()
+    engine = openlca_ipc.OpenLcaEngine("http://localhost:8080")
+
+    result = engine.calculate(client, setup)
+
+    assert result is client.result
+    assert result.disposed is False
+
+
+def test_calculate_disposes_result_on_initial_error() -> None:
+    setup = object()
+
+    class FakeResult:
+        error = "Calculation could not start"
+
+        def __init__(self) -> None:
+            self.disposed = False
+
+        def dispose(self) -> None:
+            self.disposed = True
+
+    class FakeClient:
+        def __init__(self) -> None:
+            self.result = FakeResult()
+
+        def calculate(self, received_setup: Any) -> FakeResult:
+            assert received_setup is setup
+            return self.result
+
+    client = FakeClient()
+    engine = openlca_ipc.OpenLcaEngine("http://localhost:8080")
+
+    with pytest.raises(RuntimeError, match="Calculation could not start"):
+        engine.calculate(client, setup)
+
+    assert client.result.disposed is True
+
+
+def test_calculate_disposes_result_on_state_error() -> None:
+    setup = object()
+
+    class FakeResult:
+        error = None
+
+        def __init__(self) -> None:
+            self.disposed = False
+
+        def get_state(self) -> SimpleNamespace:
+            return SimpleNamespace(
+                is_ready=False,
+                error="Calculation failed",
+            )
+
+        def dispose(self) -> None:
+            self.disposed = True
+
+    class FakeClient:
+        def __init__(self) -> None:
+            self.result = FakeResult()
+
+        def calculate(self, received_setup: Any) -> FakeResult:
+            assert received_setup is setup
+            return self.result
+
+    client = FakeClient()
+    engine = openlca_ipc.OpenLcaEngine("http://localhost:8080")
+
+    with pytest.raises(RuntimeError, match="Calculation failed"):
+        engine.calculate(client, setup)
+
+    assert client.result.disposed is True
+
+
+def test_calculate_disposes_result_on_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    setup = object()
+
+    class FakeResult:
+        error = None
+
+        def __init__(self) -> None:
+            self.disposed = False
+
+        def get_state(self) -> SimpleNamespace:
+            return SimpleNamespace(is_ready=False, error=None)
+
+        def dispose(self) -> None:
+            self.disposed = True
+
+    class FakeClient:
+        def __init__(self) -> None:
+            self.result = FakeResult()
+
+        def calculate(self, received_setup: Any) -> FakeResult:
+            assert received_setup is setup
+            return self.result
+
+    clock = iter([0.0, 2.0])
+    monkeypatch.setattr(time, "monotonic", lambda: next(clock))
+
+    client = FakeClient()
+    engine = openlca_ipc.OpenLcaEngine("http://localhost:8080")
+
+    with pytest.raises(TimeoutError, match="did not finish"):
+        engine.calculate(client, setup, timeout_s=1)
+
+    assert client.result.disposed is True
+
+
+def test_calculate_preserves_original_error_if_disposal_fails() -> None:
+    setup = object()
+
+    class FakeResult:
+        error = "Original calculation error"
+
+        def dispose(self) -> None:
+            raise OSError("Disposal failed")
+
+    class FakeClient:
+        def calculate(self, received_setup: Any) -> FakeResult:
+            assert received_setup is setup
+            return FakeResult()
+
+    engine = openlca_ipc.OpenLcaEngine("http://localhost:8080")
+
+    with pytest.raises(RuntimeError, match="Original calculation error"):
+        engine.calculate(FakeClient(), setup)
 
 
 def test_ping_returns_true_for_valid_rpc_response(
