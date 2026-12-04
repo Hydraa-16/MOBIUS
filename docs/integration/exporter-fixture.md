@@ -28,8 +28,9 @@ Units: one family each for `mass` (kg), `energy` (kWh) and `transport` (t*km), a
 the CEA exchange also carries `reported_value = 0.675`, `reported_unit = 'tCO2/MWh'`.
 
 Checks on this fixture (run 4 Dec 2026): `boundary_violations()` returns 0 rows.
-`publish_blockers()` returns `NOT_REVIEWED` (3 processes), `NOT_VERIFIED` (grid) and
-`LICENCE_FORBIDS_STORE` (CEA licence set to false until the team decides), so the fixture
+`publish_blockers()` returns `NOT_VERIFIED` (grid) and `LICENCE_FORBIDS_STORE` (CEA licence
+set to false until the team decides); re-run 4 Dec 2026 after migration 0004 removed
+`NOT_REVIEWED`. So the fixture
 **cannot be published**; the exporter needs to accept a draft version id for these tests.
 
 ## Identifiers

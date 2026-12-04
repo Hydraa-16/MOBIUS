@@ -31,19 +31,18 @@ Migrations: [`db/migrations/`](../db/migrations/). Table names are **frozen on D
 
 Records mapped to openLCA get UUIDv5 IDs from a fixed MOBIUS namespace and a stable natural key (e.g. `process:<dataset_version>:<code>`), so the exporter produces identical JSON-LD for identical inputs. See `mobius_uuid5()` in [`db/migrations/0001_init.sql`](../db/migrations/0001_init.sql) and `app.provenance.ids` in the API.
 
-## Review and publication (migration 0002)
+## Publication (migrations 0002–0004)
 
 A dataset version can be published only when `mobius.publish_blockers(<version id>)` returns no rows. It reports:
 
 | Rule | Meaning |
 |---|---|
 | `NO_PLACEHOLDER` | A PLACEHOLDER row is still present |
-| `NOT_REVIEWED` | A process or parameter is still `draft` |
-| `NOT_VERIFIED` | A source-derived value has not been read from its primary source by two members. Team estimates (`estimation_basis = 'estimated'` or `source_type = 'team'`, or parameters with an assumption note and no source) need review and a stated method instead |
+| `NOT_VERIFIED` | A source-derived value has not been marked `verified` by its curator after reading it from the primary source. Team estimates (`estimation_basis = 'estimated'` or `source_type = 'team'`, or parameters with an assumption note and no source) need a stated method instead |
 | `LICENCE_FORBIDS_STORE` | A cited source's licence does not allow storing its values (V12) |
 | `MASS_BALANCE` | A variant's composition is more than 3% away from its kerb weight (V15) |
 
-`reviewed` and `published` rows must name `curated_by` and a different `reviewed_by`, with `reviewed_at`.
+Team decision of 4 Dec 2026 (migration 0004): there is no second-person review. The curator reads the value from the primary source and marks it `verified`; `draft` rows no longer block publishing. `curated_by`, `reviewed_by` and `reviewed_at` remain optional fields.
 
 Grid factors and other period-specific values carry `reference_period` (`FY2025-26` or `2024`) and, for electricity, `import_basis` (`incl_imports`, `excl_imports`), so they are stored by CEA version (`source.edition`), fiscal year and import basis (corrections register C-001).
 

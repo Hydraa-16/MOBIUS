@@ -13,6 +13,7 @@ here is covered by `api/tests/validation/test_track1_data_core.py`.
 | `db/migrations/0001_init.sql` | Day-1 schema: four table groups, immutability triggers, UUIDv5, views |
 | `db/migrations/0002_track1_review_and_guards.sql` | Two-person review columns, publish gate, source-link lock, fiscal year and import basis, `assert_comparable()` |
 | `db/migrations/0003_track1_team_decisions.sql` | Team decisions of 3 Dec: `required_boundary_tag` (V2), SQLSTATEs MB001–MB004, empty versions blocked, same-segment/subcategory comparisons |
+| `db/migrations/0004_track1_drop_second_review.sql` | Team decision of 4 Dec: second-person review removed (two-person CHECKs and `NOT_REVIEWED` blocker dropped) |
 
 Apply on a fresh database with `make migrate seed`, or rebuild with `make db-reset`.
 
@@ -24,7 +25,7 @@ Apply on a fresh database with `make migrate seed`, or rebuild with `make db-res
 | `MB002` | `PUBLISH_BLOCKED` | `UPDATE dataset_version SET status = 'published'` while `publish_blockers()` returns rows | 409 |
 | `MB003` | `NOT_COMPARABLE` | `assert_comparable()` refuses the pair | 409 |
 | `MB004` | `UNKNOWN_VARIANT` | `assert_comparable()` cannot find a variant id | 404 |
-| `23514` | (constraint name) | A CHECK constraint, e.g. `process_two_person_review`, `exchange_boundary_tag_on_inputs` | 422 |
+| `23514` | (constraint name) | A CHECK constraint, e.g. `exchange_boundary_tag_on_inputs` | 422 |
 | `23502` | (column name) | A NOT NULL column left empty, e.g. `source.licence_id` (V12) | 422 |
 
 `MB001`–`MB003` carry a JSON object in the error's DETAIL field:
@@ -93,7 +94,7 @@ def run_guarded(engine: sa.Engine, sql: str, params: dict) -> tuple[int, dict]:
 | `mobius.is_published(version_id uuid)` | `boolean` | True for published versions |
 | `mobius.mobius_uuid5(natural_key text)` | `uuid` | Deterministic ids, e.g. `'process:<version label>:<code>'`. Python twin: `api/app/provenance/ids.py` |
 
-`publish_blockers()` rules: `EMPTY_VERSION`, `NO_PLACEHOLDER`, `NOT_REVIEWED`, `NOT_VERIFIED`,
+`publish_blockers()` rules: `EMPTY_VERSION`, `NO_PLACEHOLDER`, `NOT_VERIFIED`,
 `LICENCE_FORBIDS_STORE` (V12), `MASS_BALANCE` (V15), `BOUNDARY_MISMATCH` and
 `MISSING_REQUIRED_TAG` (V2).
 
@@ -110,7 +111,7 @@ licence_code, may_store_values)`.
 |---|---|---|---|
 | `process` | `reference_period` | text | `FY2025-26` or `2024` (CHECK) |
 | `process` | `import_basis` | `import_basis` | `incl_imports`, `excl_imports`, `not_applicable` (default) |
-| `process`, `parameter` | `curated_by`, `reviewed_by`, `reviewed_at` | text, text, timestamptz | `reviewed`/`published` rows need all three and a different reviewer |
+| `process`, `parameter` | `curated_by`, `reviewed_by`, `reviewed_at` | text, text, timestamptz | Optional since migration 0004 (no second-person review) |
 | `parameter` | `reference_period` | text | as above |
 | `parameter` | `verification` | `verification` | default `unverified` |
 | `exchange` | `required_boundary_tag` | `boundary_tag` | inputs only; must equal the provider's `process.boundary` |

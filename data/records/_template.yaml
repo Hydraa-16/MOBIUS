@@ -21,7 +21,7 @@ source:
 
 quality:                               # six independent fields (docs/data-quality.md)
   source_type: government              # government | peer_reviewed | industry | manufacturer | team
-  verification: unverified             # verified only after two-person review
+  verification: unverified             # verified once the curator has read the value from the primary source
   origin: india                        # india | foreign_or_generic
   origin_geography: IN
   origin_year: 2025
@@ -35,6 +35,6 @@ range: { low: null, high: null, distribution: null }
 alternatives: []                       # rejected values: {citation_key, value, unit, reason}
 
 curated_by: null                       # track number + name
-reviewed_by: null                      # must be a different person; required before status 'reviewed'
-reviewed_at: null                      # date of the second read, e.g. 2026-12-04
+reviewed_by: null                      # optional (team decision 4 Dec 2026: no second-person review)
+reviewed_at: null                      # optional
 notes: ""

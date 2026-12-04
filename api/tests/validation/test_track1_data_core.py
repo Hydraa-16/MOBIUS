@@ -148,8 +148,8 @@ def make_reviewed_process(
         verif="verified" if verified else "unverified",
         status="reviewed" if reviewed else "draft",
         cur="Track 1",
-        rev="Track 5" if (reviewed or verified) else None,
-        rev_at="2026-12-02" if (reviewed or verified) else None,
+        rev="Track 5" if reviewed else None,
+        rev_at="2026-12-02" if reviewed else None,
     )
     xid = str(uuid.uuid4())
     q(
@@ -269,13 +269,15 @@ def test_v05_source_links_of_published_values_are_immutable(conn, ready_version)
 
 
 @pytest.mark.check("V5")
-def test_v05_unreviewed_rows_block_publication(conn) -> None:
+def test_v05_unverified_rows_block_publication(conn) -> None:
+    # Team decision 4 Dec 2026 (migration 0004): no second-person review;
+    # an unverified source-derived row still blocks publication.
     lic = make_licence(conn, "TEST-OK")
     src = make_source(conn, "test-src", lic)
     ver = make_version(conn, "test-draft")
     unit = make_unit(conn, ver)
     make_reviewed_process(conn, "test-draft", ver, unit, src, verified=False, reviewed=False)
-    assert blockers(conn, ver) == {"NOT_REVIEWED", "NOT_VERIFIED"}
+    assert blockers(conn, ver) == {"NOT_VERIFIED"}
     with expect_error(conn, "PUBLISH_BLOCKED", sqlstate="MB002"):
         publish(conn, ver)
 
@@ -289,14 +291,16 @@ def test_v05_empty_version_cannot_be_published(conn) -> None:
 
 
 @pytest.mark.check("V5")
-def test_v05_review_needs_a_second_person(conn) -> None:
+def test_v05_curator_verified_draft_can_be_published(conn) -> None:
+    # Team decision 4 Dec 2026 (migration 0004): a value checked by its curator
+    # alone, with no reviewer and still in draft status, can be published.
     lic = make_licence(conn, "TEST-OK")
     src = make_source(conn, "test-src", lic)
-    ver = make_version(conn, "test-self-review")
+    ver = make_version(conn, "test-self-check")
     unit = make_unit(conn, ver)
-    pid, _ = make_reviewed_process(conn, "test-self-review", ver, unit, src)
-    with expect_error(conn, "process_two_person_review"):
-        q(conn, "UPDATE process SET reviewed_by = curated_by WHERE id = :p", p=pid)
+    make_reviewed_process(conn, "test-self-check", ver, unit, src, verified=True, reviewed=False)
+    assert blockers(conn, ver) == set()
+    publish(conn, ver)
 
 
 # ---------------------------------------------------------------------------
