@@ -4,7 +4,7 @@ COMPOSE ?= docker compose
 PSQL = $(COMPOSE) exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-mobius} -d $${POSTGRES_DB:-mobius}
 
 .DEFAULT_GOAL := help
-.PHONY: help up down logs migrate seed db-reset api-dev web-dev web-mock web-check e2e test test-api test-web \
+.PHONY: help up down logs migrate seed db-reset fixture-exporter api-dev web-dev web-mock web-check e2e test test-api test-web \
         validate lint fmt openapi demo images-save clean
 
 help: ## Show this help
@@ -28,6 +28,9 @@ seed: ## Load reference seeds (taxonomy)
 db-reset: ## Drop and recreate the mobius schema, then migrate and seed
 	$(PSQL) -c "DROP SCHEMA IF EXISTS mobius CASCADE"
 	$(MAKE) migrate seed
+
+fixture-exporter: ## Load the exporter test fixture (synthetic, not seed data; run after db-reset)
+	@echo "→ db/fixtures/exporter_sample.sql"; $(PSQL) -q -f /db/fixtures/exporter_sample.sql
 
 api-dev: ## Run the API locally with reload
 	cd api && uv run uvicorn app.main:app --reload --port 8000
