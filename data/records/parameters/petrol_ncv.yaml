@@ -1,4 +1,4 @@
-# Track 1 parameter. Value read from the primary source by the curator on 4 Dec 2026.
+# Track 1 parameter. Value read from the primary source by the curator on 4 Dec 2026; verified by the curator.
 code: petrol_ncv
 name: Net calorific value of motor gasoline (petrol, fossil component), IPCC 2006 default
 group: parameters
@@ -14,7 +14,7 @@ source:
   licence: IPCC-GUIDELINES
 quality:
   source_type: government              # intergovernmental (IPCC); closest category available
-  verification: unverified
+  verification: verified               # read from the primary source by the curator (team decision 4 Dec 2026: no second-person review)
   origin: foreign_or_generic           # global default, not an India-specific measurement
   origin_geography: GLO
   origin_year: 2006
@@ -25,7 +25,7 @@ quality:
   publication_status: draft
 range: { low: 42.5, high: 44.8, distribution: null }   # Table 1.2 lower/upper limits of the 95% CI
 curated_by: "Track 1 · Susnata Mandal"
-reviewed_by: null                      # Track 5 (Siddharth)
+reviewed_by: null                      # not used: no second-person review (team decision 4 Dec 2026)
 reviewed_at: null
 notes: >-
   Used with petrol_co2_ef and petrol_density to derive fossil tailpipe CO2 per litre

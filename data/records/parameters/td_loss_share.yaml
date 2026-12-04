@@ -1,4 +1,4 @@
-# Track 1 parameter. Value read from the primary source by the curator on 4 Dec 2026.
+# Track 1 parameter. Value read from the primary source by the curator on 4 Dec 2026; verified by the curator.
 code: td_loss_share
 name: All-India transmission and distribution (T&D) loss share, FY 2023-24 (CEA General Review 2025)
 group: parameters
@@ -16,7 +16,7 @@ source:
   licence: GOI-PUBLICATION
 quality:
   source_type: government
-  verification: unverified
+  verification: verified               # read from the primary source by the curator (team decision 4 Dec 2026: no second-person review)
   origin: india
   origin_geography: IN
   origin_year: 2023
@@ -31,7 +31,7 @@ alternatives:
     reference_period: FY2022-23
     note: "Previous year, same CEA document (PDF page 102 text: 17.68% in FY 2022-23). RBI HSIS Table 148 gives 17.7 for 2022-23 (rbi-hsis-2025-table148), which agrees after rounding."
 curated_by: "Track 1 · Susnata Mandal"
-reviewed_by: null                      # Track 5 (Siddharth)
+reviewed_by: null                      # not used: no second-person review (team decision 4 Dec 2026)
 reviewed_at: null
 notes: >-
   Replaces the earlier RBI fallback (FY 2022-23, 0.177). YEAR GAP: grid factor base case is FY 2025-26,
