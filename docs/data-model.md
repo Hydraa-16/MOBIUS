@@ -47,6 +47,10 @@ A dataset version can be published only when `mobius.publish_blockers(<version i
 
 Grid factors and other period-specific values carry `reference_period` (`FY2025-26` or `2024`) and, for electricity, `import_basis` (`incl_imports`, `excl_imports`), so they are stored by CEA version (`source.edition`), fiscal year and import basis (corrections register C-001).
 
-`mobius.assert_comparable(variant_a, variant_b)` returns the shared functional unit or raises `FUNCTIONAL_UNIT_MISMATCH` (V13).
+`mobius.assert_comparable(variant_a, variant_b)` returns the shared functional unit, or raises `NOT_COMPARABLE` (SQLSTATE MB003) unless both variants share segment, subcategory and functional unit (V13, migration 0003).
+
+`exchange.required_boundary_tag` holds the boundary an input's provider must have; `mobius.boundary_violations(<version id>)` lists mismatches and untagged linked inputs, and both block publication (V2, migration 0003). An empty version cannot be published (`EMPTY_VERSION`).
+
+Error codes, the audit-log pattern and all function signatures for the API: [Track 1 → Track 3 database contract](integration/track1-db-contract.md).
 
 `exchange_source` rows are frozen with their process once the version is published (V5).

@@ -1,7 +1,7 @@
 """V1–V18 acceptance checks (docs/validation.md).
 
 Each check is a test marked @pytest.mark.check("Vnn"). Replace the `pytest.skip` with the
-real check when its owner implements it. Track 1's V5, V12, V13 and V15 live in
+real check when its owner implements it. Track 1's V2, V5, V12, V13 and V15 live in
 test_track1_data_core.py. Keep one test per check id at minimum; add more
 tests with the same marker as needed.
 """
@@ -15,12 +15,6 @@ OPEN = "not implemented"
 def test_v01_unit_conversions() -> None:
     """Owner: Adnan (2). Every unit family round-trips within 1e-9 relative."""
     pytest.skip(OPEN)
-
-
-@pytest.mark.check("V2")
-def test_v02_boundary_tags() -> None:
-    """Owner: Susnata (1). Zero boundary-tag violations in any product system."""
-    pytest.skip("open: awaiting team decision on how input slots declare a required boundary")
 
 
 @pytest.mark.check("V3")

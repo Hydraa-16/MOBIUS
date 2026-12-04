@@ -1,7 +1,8 @@
-"""Track 1 (Data Core & Provenance) acceptance checks: V5, V12, V13, V15.
+"""Track 1 (Data Core & Provenance) acceptance checks: V2, V5, V12, V13, V15.
 
-Owner: Susnata (Track 1). V2 is still open in test_acceptance.py, pending the
-team's decision on how input slots declare their required boundary.
+Owner: Susnata (Track 1). Team decisions of 3 Dec 2026 are in migration 0003:
+required_boundary_tag (V2), SQLSTATEs MB001-MB004, empty versions blocked, and
+comparisons limited to the same segment, subcategory and functional unit.
 
 Every test runs inside one transaction that is rolled back at the end, so the
 database is left exactly as it was. Expected failures run inside a SAVEPOINT
@@ -40,12 +41,14 @@ def conn() -> Iterator["sa.Connection"]:
 
 
 @contextmanager
-def expect_error(conn: "sa.Connection", match: str) -> Iterator[None]:
-    """Run a statement that must fail with `match` in its message."""
+def expect_error(conn: "sa.Connection", match: str, sqlstate: str | None = None) -> Iterator[None]:
+    """Run a statement that must fail with `match` in its message (and `sqlstate`, if given)."""
     sp = conn.begin_nested()
     try:
-        with pytest.raises(sa.exc.DBAPIError, match=match):
+        with pytest.raises(sa.exc.DBAPIError, match=match) as err:
             yield
+        if sqlstate is not None:
+            assert err.value.orig.sqlstate == sqlstate
     finally:
         sp.rollback()
 
@@ -273,7 +276,15 @@ def test_v05_unreviewed_rows_block_publication(conn) -> None:
     unit = make_unit(conn, ver)
     make_reviewed_process(conn, "test-draft", ver, unit, src, verified=False, reviewed=False)
     assert blockers(conn, ver) == {"NOT_REVIEWED", "NOT_VERIFIED"}
-    with expect_error(conn, "PUBLISH_BLOCKED"):
+    with expect_error(conn, "PUBLISH_BLOCKED", sqlstate="MB002"):
+        publish(conn, ver)
+
+
+@pytest.mark.check("V5")
+def test_v05_empty_version_cannot_be_published(conn) -> None:
+    ver = make_version(conn, "test-empty")
+    assert blockers(conn, ver) == {"EMPTY_VERSION"}
+    with expect_error(conn, "EMPTY_VERSION", sqlstate="MB002"):
         publish(conn, ver)
 
 
@@ -337,12 +348,29 @@ def test_v13_same_functional_unit_is_comparable(conn) -> None:
 
 
 @pytest.mark.check("V13")
-def test_v13_cross_functional_unit_comparison_refused(conn) -> None:
+def test_v13_different_segment_refused(conn) -> None:
     ver = make_version(conn, "test-v13")
     car = make_variant(conn, ver, "CAR_COMPACT_SUV", "BEV", None)
     bus = make_variant(conn, ver, "BUS_CITY", "BEV", None)
-    with expect_error(conn, "FUNCTIONAL_UNIT_MISMATCH"):
+    with expect_error(conn, "SEGMENT_MISMATCH", sqlstate="MB003"):
         q(conn, "SELECT assert_comparable(:a, :b)", a=car, b=bus)
+
+
+@pytest.mark.check("V13")
+def test_v13_different_subcategory_refused(conn) -> None:
+    ver = make_version(conn, "test-v13")
+    suv = make_variant(conn, ver, "CAR_COMPACT_SUV", "BEV", None)
+    hatch = make_variant(conn, ver, "CAR_HATCHBACK", "BEV", None)
+    with expect_error(conn, "SUBCATEGORY_MISMATCH", sqlstate="MB003"):
+        q(conn, "SELECT assert_comparable(:a, :b)", a=suv, b=hatch)
+
+
+@pytest.mark.check("V13")
+def test_v13_unknown_variant_reported(conn) -> None:
+    ver = make_version(conn, "test-v13")
+    car = make_variant(conn, ver, "CAR_COMPACT_SUV", "BEV", None)
+    with expect_error(conn, "UNKNOWN_VARIANT", sqlstate="MB004"):
+        q(conn, "SELECT assert_comparable(:a, :b)", a=car, b=str(uuid.uuid4()))
 
 
 @pytest.mark.check("V13")
@@ -397,3 +425,88 @@ def test_v15_unbalanced_composition_blocks_publication(conn, ready_version) -> N
     assert blockers(conn, ready_version["version"]) == {"MASS_BALANCE"}
     with expect_error(conn, "MASS_BALANCE"):
         publish(conn, ready_version["version"])
+
+
+# ---------------------------------------------------------------------------
+# V2 · Boundary tags: a provider must match the boundary its input slot needs
+# ---------------------------------------------------------------------------
+def _add_linked_input(
+    conn, setup: dict[str, str], provider_boundary: str, required: str | None
+) -> str:
+    """A second process (the provider) and an input on the first process that uses it."""
+    provider_code = f"provider-{provider_boundary}"
+    provider_id = str(
+        q(conn, "SELECT mobius_uuid5('process:test-v1:' || :c)", c=provider_code).scalar_one()
+    )
+    q(
+        conn,
+        """INSERT INTO process (id, dataset_version_id, code, name, stage, boundary,
+               gas_basis, geography, source_type, verification, origin, estimation_basis,
+               publication_status, curated_by, reviewed_by, reviewed_at)
+           VALUES (:id, :v, :code, 'TEST provider', 'materials', :b, 'co2', 'IN',
+               'government', 'verified', 'india', 'measured', 'reviewed', 'Track 1',
+               'Track 5', '2026-12-03')""",
+        id=provider_id,
+        v=setup["version"],
+        code=provider_code,
+        b=provider_boundary,
+    )
+    q(
+        conn,
+        """INSERT INTO exchange (id, process_id, direction, flow_code, is_reference,
+               amount, unit_id)
+           VALUES (:x, :p, 'output', 'steel', true, 1, :u)""",
+        x=str(uuid.uuid4()),
+        p=provider_id,
+        u=setup["unit"],
+    )
+    input_id = str(uuid.uuid4())
+    q(
+        conn,
+        """INSERT INTO exchange (id, process_id, direction, flow_code, amount, unit_id,
+               provider_id, required_boundary_tag)
+           VALUES (:x, :p, 'input', 'steel', 1, :u, :prov, :req)""",
+        x=input_id,
+        p=setup["process"],
+        u=setup["unit"],
+        prov=provider_id,
+        req=required,
+    )
+    return input_id
+
+
+def violations(conn, version_id: str) -> list[str]:
+    return [r.problem for r in q(conn, "SELECT * FROM boundary_violations(:v)", v=version_id)]
+
+
+@pytest.mark.check("V2")
+def test_v02_matching_boundary_passes(conn, ready_version) -> None:
+    _add_linked_input(conn, ready_version, "cradle_to_gate", "cradle_to_gate")
+    assert violations(conn, ready_version["version"]) == []
+    publish(conn, ready_version["version"])
+
+
+@pytest.mark.check("V2")
+def test_v02_combustion_only_cannot_fill_cradle_to_gate(conn, ready_version) -> None:
+    _add_linked_input(conn, ready_version, "combustion_only", "cradle_to_gate")
+    assert violations(conn, ready_version["version"]) == ["BOUNDARY_MISMATCH"]
+    with expect_error(conn, "BOUNDARY_MISMATCH", sqlstate="MB002"):
+        publish(conn, ready_version["version"])
+
+
+@pytest.mark.check("V2")
+def test_v02_linked_input_without_tag_blocks_publication(conn, ready_version) -> None:
+    _add_linked_input(conn, ready_version, "cradle_to_gate", None)
+    assert violations(conn, ready_version["version"]) == ["MISSING_REQUIRED_TAG"]
+    with expect_error(conn, "MISSING_REQUIRED_TAG", sqlstate="MB002"):
+        publish(conn, ready_version["version"])
+
+
+@pytest.mark.check("V2")
+def test_v02_tag_only_allowed_on_inputs(conn, ready_version) -> None:
+    with expect_error(conn, "exchange_boundary_tag_on_inputs"):
+        q(
+            conn,
+            "UPDATE exchange SET required_boundary_tag = 'cradle_to_gate' WHERE id = :x",
+            x=ready_version["exchange"],
+        )
