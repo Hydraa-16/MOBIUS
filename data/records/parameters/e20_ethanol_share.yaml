@@ -1,17 +1,19 @@
-# Track 1 parameter draft. Value pending primary read (Gazette text not yet obtained).
+# Track 1 parameter draft. Legal text read from the primary source on 4 Dec 2026; base value is a team decision.
 code: e20_ethanol_share
 name: Ethanol share of E20 reference-scenario petrol blend, by volume
 group: parameters
-value: null                            # PENDING: read the Gazette text; base value is a team decision
+value: null                            # TEAM DECISION: the notification sets a maximum, not a fixed share
 unit: fraction (v/v)
 reference_period: "2026"
 source:
-  citation_key: null
-  locator: null
-  document_sha256: null
-  licence: null
-  candidates:
-    - "Gazette of India, MoPNG notification S.O. 860(E), 17 Feb 2026, in force 1 Apr 2026 (egazette.gov.in) — official text not yet obtained."
+  citation_key: gazette-so-860e-2026
+  locator: >-
+    S.O. 860(E), MoPNG, 17 Feb 2026, English text, page 2: oil companies "shall sell Ethanol Blended
+    Motor Spirit with percentage of Ethanol up to twenty per cent as per the Bureau of Indian Standards
+    specifications and having minimum Research Octane Number (RON) of 95"; para 2: in force from
+    1 Apr 2026. Supersedes S.O. 2133(E) of 2 Jun 2021.
+  document_sha256: 008d98a665b1a2d0c8006134283b69f44b86e5ffad12e394ebe59d99070a5e8d
+  licence: GOI-PUBLICATION
 quality:
   source_type: government
   verification: unverified
@@ -19,13 +21,13 @@ quality:
   transformation: none
   estimation_basis: measured
   publication_status: draft
-range: { low: null, high: null, distribution: null }
+range: { low: null, high: 0.20, distribution: null }   # 0.20 is the legal upper limit from the source
 alternatives: []
 curated_by: "Track 1 · Susnata Mandal"
 reviewed_by: null
 reviewed_at: null
 notes: >-
-  Secondary reports (news, law-firm bulletins) describe the notification as directing oil companies
-  to sell petrol with ethanol "up to 20 per cent" as per BIS specifications, minimum RON 95. These
-  are not used as the source. "Up to 20%" is a limit, so 0.20 as the base case is an assumption to
-  be agreed by the team and labelled. Ethanol density and NCV are further parameters, not yet sourced.
+  The Gazette sets an upper limit ("up to twenty per cent"); it does not say what share is actually
+  sold. Using 0.20 as the base case is therefore an ASSUMPTION to be agreed by the team and labelled
+  as such. The proviso allows other ethanol-blended petrol in special circumstances for specified
+  periods and regions. Ethanol density and NCV are further parameters, not yet sourced.
