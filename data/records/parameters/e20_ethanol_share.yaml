@@ -1,0 +1,31 @@
+# Track 1 parameter draft. Value pending primary read (Gazette text not yet obtained).
+code: e20_ethanol_share
+name: Ethanol share of E20 reference-scenario petrol blend, by volume
+group: parameters
+value: null                            # PENDING: read the Gazette text; base value is a team decision
+unit: fraction (v/v)
+reference_period: "2026"
+source:
+  citation_key: null
+  locator: null
+  document_sha256: null
+  licence: null
+  candidates:
+    - "Gazette of India, MoPNG notification S.O. 860(E), 17 Feb 2026, in force 1 Apr 2026 (egazette.gov.in) — official text not yet obtained."
+quality:
+  source_type: government
+  verification: unverified
+  origin: india
+  transformation: none
+  estimation_basis: measured
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  Secondary reports (news, law-firm bulletins) describe the notification as directing oil companies
+  to sell petrol with ethanol "up to 20 per cent" as per BIS specifications, minimum RON 95. These
+  are not used as the source. "Up to 20%" is a limit, so 0.20 as the base case is an assumption to
+  be agreed by the team and labelled. Ethanol density and NCV are further parameters, not yet sourced.

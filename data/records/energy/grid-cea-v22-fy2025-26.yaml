@@ -1,0 +1,53 @@
+# Track 1 seed record. Value read from the primary source by the curator on 4 Dec 2026.
+code: grid-cea-v22-fy2025-26
+name: Electricity, all-India grid, weighted average incl. RES and captive, incl. cross-border transfers, FY 2025-26 (CEA V22.0)
+group: energy
+stage: use
+value: 0.675
+unit: kg CO2/kWh                       # source unit tCO2/MWh; 1 tCO2/MWh = 1 kg CO2/kWh (relabel only)
+boundary: combustion_only              # CO2 from grid-connected stations / net generation; no upstream fuel supply, no T&D losses
+gas_basis: co2
+gwp_set: null
+geography: IN
+reference_year: null
+reference_period: FY2025-26
+import_basis: incl_imports
+
+source:
+  citation_key: cea-co2-v22            # data/records/sources.yaml
+  locator: >-
+    Appendix C, Table B "Values for FY 2021-22 to 2025-26, including cross-border electricity
+    transfers", row "Weighted Average Emission Rate Incl RES (2)", column 2025-26*;
+    printed page 28 (PDF page 33). Same value in Table S, printed page 1 (PDF page 6).
+  document_sha256: 723331b2add30754b8794d57dc05126218b3489f9f87ce3e570d5659bdc9d3b0
+  licence: GOI-PUBLICATION
+
+quality:
+  source_type: government
+  verification: unverified             # VERIFIED only after Track 5's independent read
+  origin: india
+  origin_geography: IN
+  origin_year: 2025
+  transformation: none
+  transformation_note: "Unit relabel only (tCO2/MWh to kg CO2/kWh, factor 1)."
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }   # CEA publishes no uncertainty range
+alternatives:
+  - citation_key: cea-co2-v22
+    value: 0.678
+    unit: kg CO2/kWh
+    reason: >-
+      Same version and year EXCLUDING cross-border transfers (Appendix C, Table A, printed page 28 /
+      PDF page 33; also Table 4, PDF page 19). Not the base case: the abstract specifies incl. imports.
+
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null                      # Track 5 (Siddharth) per the review ring 5 → 1
+reviewed_at: null
+notes: >-
+  Base case (abstract: latest CEA version held constant). CEA's worked example (printed page 13,
+  PDF page 18): 1189.04 Mt CO2 / 1761.28 BU = 0.675 tCO2/MWh. Table B footnote (2): imports from
+  other countries are assigned an emission factor of zero. CEA rounds to two decimals in the
+  User Guide; more decimals exist only in the Excel database (not used here).

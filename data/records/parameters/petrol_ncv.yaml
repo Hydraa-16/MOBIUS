@@ -1,0 +1,33 @@
+# Track 1 parameter. Value read from the primary source by the curator on 4 Dec 2026.
+code: petrol_ncv
+name: Net calorific value of motor gasoline (petrol, fossil component), IPCC 2006 default
+group: parameters
+value: 44.3
+unit: MJ/kg                            # source unit TJ/Gg; 1 TJ/Gg = 1 MJ/kg (relabel only)
+reference_period: "2006"
+source:
+  citation_key: ipcc-2006-v2-ch1       # data/records/sources.yaml
+  locator: >-
+    Table 1.2 "Default net calorific values (NCVs) and lower and upper limits of the 95% confidence
+    intervals", row "Gasoline – Motor Gasoline"; printed page 1.18 (PDF page 18).
+  document_sha256: e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45
+  licence: IPCC-GUIDELINES
+quality:
+  source_type: government              # intergovernmental (IPCC); closest category available
+  verification: unverified
+  origin: foreign_or_generic           # global default, not an India-specific measurement
+  origin_geography: GLO
+  origin_year: 2006
+  transformation: none
+  transformation_note: "Unit relabel only (TJ/Gg to MJ/kg, factor 1)."
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range: { low: 42.5, high: 44.8, distribution: null }   # Table 1.2 lower/upper limits of the 95% CI
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null                      # Track 5 (Siddharth)
+reviewed_at: null
+notes: >-
+  Used with petrol_co2_ef and petrol_density to derive fossil tailpipe CO2 per litre
+  (abstract equation; tailpipe CO2 is derived, never hard-coded). This is the NCV of the petrol
+  component only; ethanol's NCV is a separate parameter (not yet sourced).

@@ -1,0 +1,45 @@
+# Track 1 parameter. Range read from the primary sources by the curator on 4 Dec 2026.
+# BASE VALUE PENDING TEAM DECISION — see notes.
+code: petrol_density
+name: Density of motor gasoline (petrol, E0) at 15 °C, Indian specification limits
+group: parameters
+value: null                            # PENDING: team to choose the base value (see notes)
+unit: kg/m3
+reference_period: "2017"               # IS 2796:2017
+source:
+  citation_key: bpcl-ms-is2796-2017
+  locator: >-
+    "MS IS 2796: 2017 Requirements", Sl. No. 3 "Density @ 15°C, kg/m3", RON 91 and RON 95 columns
+    "720 - 775"; page 1 (PDF page 1).
+  document_sha256: 3d5711b476e303ba3de2d0a820d22aa1e4c14a3a23546df1dbf80e5fc555ec1f
+  licence: OMC-PRODUCT-SPEC
+quality:
+  source_type: industry
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2017
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range: { low: 720, high: 775, distribution: null }   # specification limits, not a measured spread
+alternatives:
+  - citation_key: hpcl-ms-hsd-bs6-specs
+    value: null
+    unit: kg/m3
+    reason: >-
+      Cross-check only: HPCL "MS-BS-VI Specifications" (page 1, PDF page 1) gives the same limits,
+      Min 720.0 / Max 775.0 kg/m³, Density at 15°C, ISO 12185, and states conformity to IS 2796:2017.
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  720–775 kg/m3 is the legal specification band, not a typical value. Options for the base value
+  (team decision): (a) midpoint 747.5 kg/m3 as an ESTIMATED value with the band as its range;
+  (b) a measured typical value from a further source (e.g. PPAC), not yet found.
+  For information only: with petrol_ncv 44.3 MJ/kg and petrol_co2_ef 69,300 kg CO2/TJ,
+  720 / 747.5 / 775 kg/m3 give 2.2104 / 2.2948 / 2.3792 kg CO2 per litre of E0 (abstract: 2.21–2.38).
+  The HPCL sheet also prints a figure of 739.0 beside the density rows, which appears to be a test
+  result for one sample; it is not labelled clearly enough to use and is not used as a base value.

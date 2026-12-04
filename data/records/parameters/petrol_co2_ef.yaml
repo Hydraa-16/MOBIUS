@@ -1,0 +1,33 @@
+# Track 1 parameter. Value read from the primary source by the curator on 4 Dec 2026.
+code: petrol_co2_ef
+name: Effective CO2 emission factor for combustion of motor gasoline, IPCC 2006 default
+group: parameters
+value: 69300
+unit: kg CO2/TJ                        # = 69.3 kg CO2/GJ
+reference_period: "2006"
+source:
+  citation_key: ipcc-2006-v2-ch1
+  locator: >-
+    Table 1.4 "Default CO2 emission factors for combustion", row "Gasoline – Motor Gasoline",
+    column "Effective CO2 emission factor (kg/TJ), Default value"; printed page 1.23 (PDF page 23).
+  document_sha256: e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45
+  licence: IPCC-GUIDELINES
+quality:
+  source_type: government
+  verification: unverified
+  origin: foreign_or_generic
+  origin_geography: GLO
+  origin_year: 2006
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range: { low: 67500, high: 73000, distribution: null }   # Table 1.4 95% confidence interval
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  Table 1.4 builds it as default carbon content 18.9 kg C/GJ x oxidation factor 1 x 44/12
+  = 69.3 kg CO2/GJ (checked: 18.9 x 44/12 = 69.3). Combustion CO2 only; CH4 and N2O are not
+  included (full-chain scenario only, per the abstract).

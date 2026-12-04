@@ -1,0 +1,32 @@
+# Track 1 parameter draft. Value pending primary read.
+code: charging_efficiency
+name: EV charging efficiency, battery-side energy / wall-side energy, AC charging
+group: parameters
+value: null                            # PENDING
+unit: fraction
+reference_period: null
+source:
+  citation_key: null
+  locator: null
+  document_sha256: null
+  licence: null
+  candidates:
+    - "Idaho National Laboratory (2012), AVTA benchmark testing of the Chevrolet Volt onboard charger, INL/EXT-12-25761 (US; PROXY)."
+    - "Apostolaki-Iosifidou et al. (2017), measurement of power loss during EV charging and discharging, Energy (peer-reviewed; US; PROXY)."
+    - "Preferred if found: an Indian or Nexon.ev-specific measurement of wall-side vs battery-side energy."
+quality:
+  source_type: peer_reviewed
+  verification: unverified
+  origin: foreign_or_generic
+  transformation: none
+  estimation_basis: measured
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  Abstract equation (2): wall-side energy = battery-side energy / charging efficiency. Record the
+  charging level (AC home wallbox vs DC) and voltage of each tested figure; the Nexon.ev case is
+  Indian 230 V single-phase AC. Values from the candidates have not been read yet.

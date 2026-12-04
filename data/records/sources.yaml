@@ -1,0 +1,79 @@
+# Source registry (one entry per preserved document). Loaded into mobius.source.
+# Records refer to a source by citation_key. The document itself stays in
+# data/sources/ (git-ignored); only its SHA-256 is committed here.
+#
+# Track 1 entries, curated 4 Dec 2026 by Track 1 · Susnata Mandal.
+# Each file was downloaded directly from the URL below (not printed to PDF);
+# sha256 is of that downloaded file.
+
+- citation_key: cea-co2-v22
+  title: "CO2 Baseline Database for the Indian Power Sector, User Guide, Version 22.0"
+  publisher: "Central Electricity Authority (CEA), Ministry of Power, Government of India"
+  source_type: government
+  edition: "Version 22.0, August 2026 (data up to FY 2025-26)"
+  url: "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+  accessed_on: 2026-12-04
+  file: A_cea_v22.pdf
+  pages: 35
+  sha256: 723331b2add30754b8794d57dc05126218b3489f9f87ce3e570d5659bdc9d3b0
+  licence: GOI-PUBLICATION
+
+- citation_key: cea-co2-v20
+  title: "CO2 Baseline Database for the Indian Power Sector, User Guide, Version 20.0"
+  publisher: "Central Electricity Authority (CEA), Ministry of Power, Government of India"
+  source_type: government
+  edition: "Version 20.0, December 2024 (data up to FY 2023-24)"
+  url: "https://cea.nic.in/api/cdm-report-version/view-pdf/en/76"
+  accessed_on: 2026-12-04
+  file: B_cea_v20.pdf
+  pages: 33
+  sha256: b881c258f58fd77c8faeb36479ccd1ed8bd111c45e708196df8a66ff7b29afc6
+  licence: GOI-PUBLICATION
+
+- citation_key: ipcc-2006-v2-ch1
+  title: "2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 2: Energy, Chapter 1: Introduction"
+  publisher: "Intergovernmental Panel on Climate Change (IPCC), National Greenhouse Gas Inventories Programme"
+  source_type: government
+  edition: "2006"
+  url: "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf"
+  accessed_on: 2026-12-04
+  file: E_ipcc_v2_ch1.pdf
+  pages: 29
+  sha256: e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45
+  licence: IPCC-GUIDELINES
+
+- citation_key: bpcl-ms-is2796-2017
+  title: "MS IS 2796: 2017 Requirements (Motor Gasoline Requirements - MS IS 2796: 2017)"
+  publisher: "Bharat Petroleum Corporation Limited (BPCL)"
+  source_type: industry
+  edition: "undated product specification sheet; states requirements of IS 2796:2017"
+  url: "https://www.bharatpetroleum.in/images/files/motor%20gasoline.pdf"
+  accessed_on: 2026-12-04
+  file: F_bpcl_motor_gasoline.pdf
+  pages: 2
+  sha256: 3d5711b476e303ba3de2d0a820d22aa1e4c14a3a23546df1dbf80e5fc555ec1f
+  licence: OMC-PRODUCT-SPEC
+
+- citation_key: hpcl-ms-hsd-bs6-specs
+  title: "MS-BS-VI Specifications (MS_HSD_BS-VI_SPECS)"
+  publisher: "Hindustan Petroleum Corporation Limited (HPCL)"
+  source_type: industry
+  edition: "file created August 2020; states conformity to IS 2796:2017"
+  url: "https://www.hindustanpetroleum.com/images/pdf/MS_HSD_BS-VI_SPECS.pdf"
+  accessed_on: 2026-12-04
+  file: G_hpcl_ms_hsd_bs6.pdf
+  pages: 3
+  sha256: 26501c079fa9f521912d271bafadf3f27e9de37b7a4c73c5aa05f21eba4b0471
+  licence: OMC-PRODUCT-SPEC
+
+- citation_key: rbi-hsis-2025-table148
+  title: "Handbook of Statistics on Indian States 2024-25, Table 148: State-wise Electricity Transmission & Distribution Losses"
+  publisher: "Reserve Bank of India (RBI); data source stated in the table: Central Electricity Authority, Ministry of Power"
+  source_type: government
+  edition: "Published 11 Dec 2025 (file created 10 Dec 2025); years 2004-05 to 2022-23"
+  url: "https://www.rbi.org.in/scripts/PublicationsView.aspx?id=23597"   # PDF downloaded from this page's download link
+  accessed_on: 2026-12-04
+  file: R_rbi_table148_td_losses.pdf
+  pages: 2
+  sha256: 84c63d05ed574a61f4506bc381c552dc7ff9a5d35ef9219519b3fa4dbcd19204
+  licence: RBI-PUBLICATION
