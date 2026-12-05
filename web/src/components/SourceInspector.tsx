@@ -91,7 +91,10 @@ function Body({ t }: { t: InspectTarget }) {
         <>
           <div className="stack">
                         <div className="figure">
-              {t.value ?? p.base ?? "—"}
+              {(() => {
+                const v = t.value ?? p.base;
+                return v === null || v === undefined ? "—" : num(v);
+              })()}
               <small>{p.unit}</small>
             </div>
             <QualityBadges quality={p.quality} userAssumption={t.userAssumption} />

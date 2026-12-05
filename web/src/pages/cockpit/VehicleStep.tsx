@@ -61,6 +61,7 @@ export function VehicleStep() {
 
   const unavailable = pairs.filter((p) => p.tier !== "A" || !data.variants.some((v) => v.subcategory_code === p.subcategory_code && v.powertrain_code === p.powertrain_code));
   const available = pairs.filter((p) => !unavailable.includes(p));
+  const cardCount = available.reduce((n, p) => n + data.variants.filter((v) => v.subcategory_code === p.subcategory_code && v.powertrain_code === p.powertrain_code).length, 0);
   // Credit whichever source actually rendered each picture: the bundled photo's own licence, or the provider.
   const shownPhotos = available.filter((p) => (providers[p.powertrain_code] ?? "local") === "local").map((p) => VEHICLE_PHOTOS[p.powertrain_code]).filter(Boolean);
   const shownProviders = [...new Set(Object.values(providers).filter((p): p is Exclude<CarImageProvider, "local"> => !!p && p !== "local"))];
@@ -185,7 +186,7 @@ export function VehicleStep() {
             Vehicles
             <span className="vstep-hint">{full ? "Two selected" : count === 1 ? "One selected, add a second" : "Choose up to two"}</span>
           </h3>
-          <div className="vcard-grid" role="group" aria-labelledby="var-label">
+          <div className="vcard-grid" role="group" aria-labelledby="var-label" data-pair={full && cardCount === 2 ? true : undefined}>
             {available.flatMap((p) =>
               data.variants
                 .filter((v) => v.subcategory_code === p.subcategory_code && v.powertrain_code === p.powertrain_code)
@@ -228,6 +229,12 @@ export function VehicleStep() {
                     </button>
                   );
                 }),
+            )}
+            {/* Two vehicles side by side read as a match-up, as in T&E's "compare cars" view. */}
+            {full && cardCount === 2 && (
+              <span className="vcard-vs" aria-hidden="true">
+                vs
+              </span>
             )}
           </div>
           {(shownPhotos.length > 0 || shownProviders.length > 0) && (

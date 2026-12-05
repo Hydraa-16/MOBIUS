@@ -87,10 +87,23 @@ function ThemeToggle() {
   );
 }
 
+/** True once the page has scrolled, so the floating top bar can cover the band above it. */
+function useScrolled(threshold = 4) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > threshold);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [threshold]);
+  return scrolled;
+}
+
 export function AppShell() {
   const { mode, reason } = useData();
   const { pathname } = useLocation();
   const [navCollapsed, setNavCollapsed] = useState(readNavCollapsed);
+  const scrolled = useScrolled();
 
   const toggleNav = () => {
     setNavCollapsed((collapsed) => {
@@ -105,7 +118,7 @@ export function AppShell() {
   };
 
   return (
-    <div className={`shell${navCollapsed ? " is-nav-collapsed" : ""}`}>
+    <div className={`shell${navCollapsed ? " is-nav-collapsed" : ""}${scrolled ? " is-scrolled" : ""}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>

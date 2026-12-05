@@ -145,18 +145,21 @@ test("story pages hand on from one to the next", async ({ page }) => {
 
 test("database explorer filters by quality label", async ({ page }) => {
   await page.goto("/app/database");
-  await page.getByRole("radio", { name: "PROXY" }).click();
+  const quality = page.getByRole("group", { name: "Quality" });
+  await quality.getByRole("button", { name: /^Proxy/ }).click();
   await expect(page.getByRole("row", { name: /Battery production factor/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Grid emission factor/ })).toHaveCount(0);
-  await page.getByRole("radio", { name: "SOURCE REQUIRED" }).click();
+  await quality.getByRole("button", { name: /^Source required/ }).click();
   await expect(page.getByRole("row", { name: /Real-world-to-test ratio/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Charging efficiency/ })).toHaveCount(0);
+  // The filtered view is a shareable link.
+  await expect(page).toHaveURL(/quality=SOURCE_REQUIRED/);
   await shot(page, "07-database");
   // The curated seed records from data/records sit beside the simulation inputs.
   await page.getByRole("tab", { name: /Seed records/ }).click();
   await page.getByRole("button", { name: /charging_efficiency/ }).click();
   await expect(page.getByText("data/records/parameters/charging_efficiency.yaml")).toBeVisible();
-  await page.getByRole("radio", { name: /Track 5/ }).click();
+  await page.getByRole("group", { name: "Curated by" }).getByRole("button", { name: /Track 5/ }).click();
   await expect(page.getByRole("button", { name: /eol-elv-transport-fy2025-26/ })).toBeVisible();
 });
 

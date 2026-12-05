@@ -1548,3 +1548,412 @@ body:has(.shell) {
   width: 17px;
   height: 17px;
 }
+
+/* ---------------------------------------------------------------- database: facets, sortable table, export
+   Faceted filters as in LCA catalogues (openLCA Nexus, Climatiq): each option shows its count under
+   the other filters and is disabled when it would return nothing. */
+.db-panel .panel-head {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.database-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.facets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--edge);
+}
+.facets-inline {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.facet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.facet-label {
+  color: var(--ink-3);
+  font-size: var(--t-11);
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.facet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.facet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 5px 0 11px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-12);
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+.facet-chip > i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--hue, var(--ink-3));
+}
+.facet-chip > i.facet-dot {
+  background: currentColor !important;
+}
+.facet-chip .n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: var(--t-11);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.facet-chip:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--control-bg-hover);
+}
+.facet-chip[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 0.5px var(--ink);
+}
+.facet-chip[aria-pressed="true"] .n {
+  background: var(--ink);
+  color: var(--surface);
+}
+.facet-chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.facet-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.badge-neutral {
+  color: var(--b-neutral);
+}
+.database-clear {
+  margin-left: auto;
+}
+
+.db-table {
+  table-layout: fixed;
+}
+.db-table td,
+.db-table th {
+  vertical-align: middle;
+}
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.th-sort:hover {
+  color: var(--ink);
+}
+.th-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.th-sort-mark {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition:
+    opacity var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.th-sort:hover .th-sort-mark,
+.th-sort:focus-visible .th-sort-mark {
+  opacity: 0.5;
+}
+.th-sort-mark[data-dir="ascending"] {
+  opacity: 1;
+  transform: rotate(180deg);
+}
+.th-sort-mark[data-dir="descending"] {
+  opacity: 1;
+}
+.nowrap,
+.db-val {
+  white-space: nowrap;
+}
+.db-val strong {
+  font-weight: 600;
+}
+.db-val small {
+  color: var(--ink-3);
+  font-size: var(--t-11);
+  font-weight: 500;
+}
+.db-source {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.db-open {
+  color: var(--ink-3);
+  text-align: right;
+}
+.db-open svg {
+  width: 16px;
+  height: 16px;
+  transition:
+    color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+tr.clickable:hover .db-open svg,
+tr.clickable:focus-visible .db-open svg {
+  color: var(--ink);
+  transform: translateX(2px);
+}
+.pt-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pt-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--hue, var(--ink-3)) 13%, transparent);
+  color: var(--hue, var(--ink-2));
+  font-size: var(--t-11);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.db-foot {
+  margin-top: 12px;
+}
+.db-record-detail .pt-chips {
+  vertical-align: middle;
+}
+
+/* Seed records: a long unit drops under its value instead of running into the quality column. */
+.seed-value {
+  min-width: 0;
+  overflow: hidden;
+}
+.seed-value[data-long-unit] {
+  display: grid;
+  justify-items: end;
+  line-height: 1.25;
+  white-space: normal;
+}
+.seed-value[data-long-unit] small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .db-panel .panel-head > .row {
+    width: 100%;
+  }
+  .database-toolbar {
+    display: flex;
+    width: 100%;
+  }
+  .database-toolbar .database-search {
+    flex: 1;
+    width: auto;
+  }
+  .facets {
+    gap: 12px;
+  }
+  .facet {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+  }
+  .facet-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .database-clear {
+    margin-left: 0;
+  }
+}
+
+/* The floating top bar: once the page scrolls, a box-shadow band in the workspace ground covers the
+   12px gap above it, so content scrolled under the bar never shows through. (The bar clips its
+   children, so a pseudo-element cannot do this; its own shadow is not clipped.) */
+.shell.is-scrolled .topbar,
+.shell.is-scrolled .topbar.glass {
+  box-shadow: 0 -13px 0 0 var(--bg);
+}
+
+/* ---------------------------------------------------------------- results: overview columns, unit toggle */
+.overview-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.overview-col {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .overview-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.unit-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--r-pill);
+}
+.unit-toggle button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--t-12);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+.unit-toggle button:hover {
+  color: var(--ink);
+}
+.unit-toggle button[aria-checked="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--edge-strong);
+}
+.unit-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (min-width: 641px) {
+  .ribbon-row {
+    grid-template-columns: 132px minmax(0, 1fr) 84px;
+  }
+}
+.ribbon-row .total small {
+  color: var(--ink-3);
+  font-size: var(--t-11);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- vehicle cards: loading frame, vs marker */
+.vcard-photo .vehicle-photo-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--ink-3) 60%, transparent);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ink) 5%, transparent) 50%, transparent 70%) 0 0 / 220% 100%;
+  animation: photo-shimmer 1.6s linear infinite;
+}
+.vcard-photo .vehicle-photo-loading svg {
+  width: 44px;
+  height: 44px;
+}
+@keyframes photo-shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+.vcard-photo img {
+  transition:
+    transform 600ms var(--ease),
+    opacity 280ms var(--ease);
+}
+.vcard-photo img:not([data-loaded]) {
+  opacity: 0;
+}
+.vcard-grid[data-pair] {
+  position: relative;
+}
+.vcard-vs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 5px var(--layer-card, var(--surface));
+  color: var(--ink-2);
+  font-size: var(--t-12);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vcard-photo .vehicle-photo-loading {
+    animation-duration: 4s;
+  }
+}
+
+/* Phones hide the mode pill (the strip states the mode), so a capsule holding only that pill would be an
+   empty outline under the title. */
+@media (max-width: 640px) {
+  .status-capsule:has(> .mode-pill:only-child) {
+    display: none;
+  }
+}

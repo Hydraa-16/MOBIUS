@@ -57,6 +57,8 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
   const ev = b.variants.find((v) => v.powertrain_code === "BEV");
   const ice = b.variants.find((v) => v.powertrain_code !== "BEV");
   const occ = s.occupancy;
+  // The scenario's own annual distance (lifetime km over lifetime years), for year equivalents.
+  const kmPerYear = s.years > 0 ? r0.lifetime_km / s.years : 0;
 
   let headline: ReactNode;
   if (b.results.length === 1) {
@@ -175,8 +177,13 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
             )}
             <span className="sub">
               {outcomeText(c.breakeven)}
+              {c.breakeven.d_star_km && c.breakeven.within_lifetime !== false && kmPerYear > 0 && (
+                <> · about year {num(Math.max(1, Math.ceil(c.breakeven.d_star_km / kmPerYear)), 0)} at {num(kmPerYear, 0)} km a year</>
+              )}
               {c.breakeven.d_star_km && c.breakeven.within_lifetime === false
-                ? `; constant per-km emissions would cross at ≈ ${num(Math.round(c.breakeven.d_star_km / 1000) * 1000)} km`
+                ? `; constant per-km emissions would cross at ≈ ${num(Math.round(c.breakeven.d_star_km / 1000) * 1000)} km${
+                    kmPerYear > 0 ? `, about ${num(Math.round(c.breakeven.d_star_km / kmPerYear), 0)} years of driving` : ""
+                  }`
                 : ""}
             </span>
           </div>
@@ -244,6 +251,8 @@ function QualityPanel({ b }: { b: RunBundle }) {
         {b.results.map((r) => {
           const q = r.quality_shares;
           const val = (k: (typeof Q_ROWS)[number]["key"]) => (k === "verified" ? (q.by_field.verification.verified ?? 0) : q[k]);
+          // A user-assumption row shows for every vehicle when any of them has one, so rows align.
+          const anyUser = b.results.some((x) => x.quality_shares.user_assumption > 0);
           return (
             <div key={r.run_id} className="stack" style={{ gap: 8 }}>
               <strong className="small" style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -252,7 +261,7 @@ function QualityPanel({ b }: { b: RunBundle }) {
               </strong>
               {Q_ROWS.map((row) => {
                 const v = val(row.key);
-                if (row.key === "user_assumption" && v === 0) return null;
+                if (row.key === "user_assumption" && !anyUser) return null;
                 return (
                   <div key={row.key} style={{ display: "grid", gridTemplateColumns: "132px 1fr 44px", alignItems: "center", gap: 10 }}>
                     <span className={`badge ${row.cls}`} style={{ justifySelf: "start" }}>
@@ -279,14 +288,28 @@ function QualityPanel({ b }: { b: RunBundle }) {
 function Overview({ b, stale, go }: { b: RunBundle; stale: boolean; go: (t: Tab) => void }) {
   const series = b.results.map((r) => ({ run: r, name: b.names[r.variant_id], color: b.colors[r.variant_id] }));
   const pair = pairOf(b);
-  return (
-    <div className="chart-grid">
-      <div className={pair && b.tornado ? "" : "span-2"}>
-        <LifecycleRibbon series={series} stale={stale} />
+  // Two independent columns: each panel keeps its own height, so a short chart never sits in a
+  // stretched, half-empty card beside a tall one.
+  if (!(pair && b.tornado))
+    return (
+      <div className="chart-grid">
+        <div className="span-2">
+          <LifecycleRibbon series={series} stale={stale} />
+        </div>
+        <KeyFigures b={b} />
+        <TopInputs b={b} onAll={() => go("inputs")} />
       </div>
-      {pair && b.tornado && <Tornado data={b.tornado} />}
-      <KeyFigures b={b} />
-      <TopInputs b={b} onAll={() => go("inputs")} />
+    );
+  return (
+    <div className="overview-cols">
+      <div className="overview-col">
+        <LifecycleRibbon series={series} stale={stale} />
+        <KeyFigures b={b} />
+      </div>
+      <div className="overview-col">
+        <Tornado data={b.tornado} />
+        <TopInputs b={b} onAll={() => go("inputs")} />
+      </div>
     </div>
   );
 }
@@ -319,7 +342,7 @@ function BreakevenTab({ b }: { b: RunBundle }) {
   return (
     <div className="chart-grid">
       <div className="span-2">
-        <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} />
+        <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} years={b.results[0].scenario.years} />
       </div>
       <p className="small ink-3 span-2">
         Fixed emissions are carried from the first kilometre; running emissions grow with distance. The break-even is where the
