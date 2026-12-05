@@ -145,10 +145,10 @@
 .topbar {
   position: sticky;
   top: 12px;
-  z-index: 20;
-  background: var(--panel-raised);
+  z-index: 25;
+  background: var(--panel-solid);
   /* paint the 12px band above the floating bar so scrolled content never shows through it */
-  box-shadow: 0 -12px 0 0 var(--bg), var(--shadow);
+  box-shadow: 0 -14px 0 0 var(--bg), var(--shadow);
   display: flex;
   align-items: center;
   gap: var(--s-4);
@@ -259,5 +259,316 @@
   }
   .topbar .end .mode-pill {
     display: none; /* the mode strip under the top bar states it on phones */
+  }
+}
+
+/* ------------------------------------------------------------------ shell, round 3
+   Three faces with distinct jobs: Bodoni Moda italic names the page, JetBrains Mono carries
+   paths, labels and codes, Hanken Grotesk does everything else. */
+
+/* ---- route and panel transitions */
+.route-in {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  animation: route-in 460ms var(--ease) both;
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.value-flash {
+  border-radius: 6px;
+  animation: value-flash 900ms var(--ease);
+}
+@keyframes value-flash {
+  from {
+    background: var(--accent-wash);
+    box-shadow: 0 0 0 4px var(--accent-wash);
+  }
+}
+
+/* ---- top bar: one card, title row plus an optional workflow row; it tightens on scroll */
+.topbar {
+  display: grid !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  transition: box-shadow 400ms var(--ease);
+}
+.topbar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 72px;
+  padding: 10px 14px 10px 22px;
+  transition: min-height 420ms var(--ease), padding 420ms var(--ease);
+}
+.topbar[data-compact="true"] .topbar-row {
+  min-height: 54px;
+  padding-block: 6px;
+}
+.topbar .title {
+  gap: 2px;
+}
+.topbar .crumbs {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  max-height: 16px;
+  overflow: hidden;
+  transition: max-height 420ms var(--ease), opacity 300ms var(--ease);
+}
+.topbar[data-compact="true"] .crumbs {
+  max-height: 0;
+  opacity: 0;
+}
+.topbar .title h1 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  transition: font-size 420ms var(--ease);
+}
+.topbar[data-compact="true"] .title h1 {
+  font-size: 1.375rem;
+}
+.topbar-below {
+  padding: 4px 18px 6px;
+  border-top: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--inset-bg) 70%, transparent);
+}
+.topbar-below .step-tabs-wrap {
+  gap: 0;
+}
+.topbar-below .step-hint {
+  padding: 0 4px 8px;
+}
+
+/* the status cluster reads as one instrument readout */
+.status-capsule {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 4px 0 2px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-pill);
+  background: var(--panel-solid);
+}
+.status-capsule > * + * {
+  border-left: 1px solid var(--edge) !important;
+  border-radius: 0 !important;
+}
+.status-capsule .chip,
+.status-capsule .run-status,
+.status-capsule .mode-pill {
+  height: 28px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0 12px;
+}
+.status-capsule .dataset-chip {
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+.status-capsule .mode-pill {
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  letter-spacing: 0.08em;
+}
+/* a live dot breathes while something needs attention */
+.run-status .dot {
+  position: relative;
+}
+.run-status.stale .dot::after,
+.run-status .dot[data-pulse]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c);
+  animation: dot-pulse 1.8s var(--ease) infinite;
+}
+@keyframes dot-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* ---- sidebar: grouped links, one sliding indicator, the scenario in progress at the foot */
+.nav nav {
+  position: relative;
+  gap: 14px !important;
+}
+.nav-group {
+  display: grid;
+  gap: 2px;
+}
+.nav-group-label {
+  padding: 0 10px 4px;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.nav-link {
+  position: relative;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms var(--ease);
+}
+.nav-link svg {
+  transition: color 200ms var(--ease);
+}
+.nav-link.active {
+  color: var(--ink);
+  background: var(--panel-solid);
+  border-color: var(--edge);
+  box-shadow: 0 1px 2px rgba(17, 22, 19, 0.05), 0 6px 14px -10px rgba(17, 22, 19, 0.25);
+}
+.nav-link.active svg {
+  color: var(--accent);
+}
+
+.scenario-card {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-md);
+  background: var(--panel-solid);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 200ms var(--ease), transform 300ms var(--ease), box-shadow 300ms var(--ease);
+}
+.scenario-card:hover {
+  border-color: var(--edge-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+.scenario-card-label {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.scenario-card strong {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--t-16);
+  line-height: 1.2;
+}
+.scenario-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--t-12);
+  color: var(--ink-2);
+}
+.scenario-card-status i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.scenario-card[data-tone="good"] {
+  background: color-mix(in srgb, var(--good) 8%, var(--panel-solid));
+}
+.scenario-card[data-tone="good"] .scenario-card-status i {
+  background: var(--good);
+}
+.scenario-card[data-tone="stale"] {
+  background: color-mix(in srgb, var(--warn) 10%, var(--panel-solid));
+}
+.scenario-card[data-tone="stale"] .scenario-card-status i {
+  background: var(--warn);
+}
+.scenario-card[data-tone="stale"] .scenario-card-status i::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--warn);
+  animation: dot-pulse 1.8s var(--ease) infinite;
+}
+.shell.is-nav-collapsed .scenario-card,
+.shell.is-nav-collapsed .nav-group-label {
+  display: none;
+}
+
+/* ---- stepper: connectors fill as steps complete, the current circle pops in */
+.step-tab:not(:last-child)::after {
+  background:
+    linear-gradient(var(--accent-fill), var(--accent-fill)) left / var(--fill, 0%) 100% no-repeat,
+    var(--edge-strong) !important;
+  height: 2px !important;
+  border-radius: 2px;
+  transition: background-size 700ms var(--ease);
+}
+.step-tab[data-state="done"]:not(:last-child)::after {
+  --fill: 100%;
+}
+.step-tab[aria-current="step"] .step-tab-num {
+  animation: step-pop 520ms var(--ease);
+}
+@keyframes step-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+}
+
+@media (max-width: 900px) {
+  .scenario-card,
+  .nav-group-label {
+    display: none;
+  }
+  .nav nav {
+    gap: 0 !important;
+  }
+  .nav-group {
+    display: contents;
+  }
+  .topbar-row {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .topbar .title h1 {
+    font-size: 1.5rem;
+  }
+  .topbar-below {
+    padding: 2px 10px 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-in,
+  .value-flash,
+  .step-tab[aria-current="step"] .step-tab-num,
+  .run-status .dot::after,
+  .scenario-card-status i::after {
+    animation: none !important;
+  }
+  .step-tab::after {
+    transition: none !important;
   }
 }

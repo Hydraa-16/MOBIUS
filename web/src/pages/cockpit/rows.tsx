@@ -8,7 +8,7 @@ import { STAGE_LABEL } from "../../lib/labels";
 import { validate } from "./params";
 
 // ------------------------------------------------------------------ parameter row
-export function ParamRow({ p }: { p: ParameterDef }) {
+export function ParamRow({ p, hint }: { p: ParameterDef; hint?: string }) {
   const { state, setOverride, setAssumption, updateScenario } = useAssessment();
   const { inspect } = useInspector();
   const s = state.scenario;
@@ -89,7 +89,12 @@ export function ParamRow({ p }: { p: ParameterDef }) {
         </span>
       )}
       {outside && <span className="field-help">Outside the sourced range: allowed, flagged on the result.</span>}
-      {required && !filled && <span className="why">{p.why}</span>}
+      {required && (
+        <span className="why">
+          {p.why}
+          {!filled && hint && <> <span className="ink-2">{hint}</span></>}
+        </span>
+      )}
     </div>
   );
 }
@@ -98,9 +103,13 @@ export function GapRow({ g, variant }: { g: CoverageGap; variant: string }) {
   // Same anatomy as ParamRow: label · input · unit on one line, badge and reason below.
   const { state, setAssumption } = useAssessment();
   const v = state.scenario.overrides[g.code];
-  const [draft, setDraft] = useState(v === undefined ? "" : String(v));
-  const filled = v !== undefined;
   const id = `g-${g.code}`;
+  const [draft, setDraft] = useState(v === undefined ? "" : String(v));
+  useEffect(() => {
+    if (document.activeElement?.id === id) return;
+    setDraft(v === undefined ? "" : String(v));
+  }, [v, id]);
+  const filled = v !== undefined;
   const value = draft === "" ? NaN : Number(draft);
   const error = draft === "" ? null : validate(value, g.unit ?? "");
   return (
@@ -144,7 +153,16 @@ export function GapRow({ g, variant }: { g: CoverageGap; variant: string }) {
         )}
       </div>
       {error && <span className="field-error">{error}</span>}
-      <span className="why">{g.assumable ? g.reason : `${g.reason} Turn the full-chain scenario off or source the factor.`}</span>
+      <span className="why">
+        {g.assumable ? (
+          <>
+            {g.reason}
+            {g.hint && <> <span className="ink-2">{g.hint}</span></>}
+          </>
+        ) : (
+          `${g.reason} Turn the full-chain scenario off or source the factor.`
+        )}
+      </span>
     </div>
   );
 }

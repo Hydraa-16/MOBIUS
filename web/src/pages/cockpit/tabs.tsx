@@ -26,7 +26,7 @@ function TabHead({ title, lede, aside }: { title: string; lede: string; aside?: 
 // ------------------------------------------------------------------ 1 · Vehicles
 export function VehiclesTab() {
   return (
-    <section className="glass tab-panel" aria-label="Vehicles">
+    <section className="tab-panel" aria-label="Vehicles">
       <TabHead
         title="Which vehicles are you comparing?"
         lede="Six segments aligned with India's regulatory categories. Only the planned MVP pair can be calculated in this build; other pairs show what data they still need."
@@ -41,6 +41,12 @@ const GRID_TEXT: Record<Exclude<GridScenario, "user_defined">, string> = {
   constant: "Holds the latest CEA factor (V22.0, FY 2025-26) for the whole vehicle life. The base case.",
   switch_to_renewables: "The grid factor declines each year (illustrative until the CEA NEP trajectory is sourced).",
   high_ambition: "A faster decline (illustrative). Uses the ITF tool's scenario names for comparability.",
+};
+
+const GRID_ICON: Record<Exclude<GridScenario, "user_defined">, IconName> = {
+  constant: "grid",
+  switch_to_renewables: "leaf",
+  high_ambition: "use",
 };
 
 function moveRadio(e: KeyboardEvent<HTMLButtonElement>) {
@@ -73,7 +79,7 @@ export function ScenarioTab({ sim }: { sim: Simulation }) {
   const { state, updateScenario, pts } = sim;
   const s = state.scenario;
   return (
-    <section className="glass tab-panel" aria-label="Scenario">
+    <section className="tab-panel" aria-label="Scenario">
       <TabHead
         title="Under which conditions?"
         lede="Choices that apply to both vehicles at once. Defaults are the Round 1 base case; anything you change is counted in the summary."
@@ -99,7 +105,7 @@ export function ScenarioTab({ sim }: { sim: Simulation }) {
         </div>
         <div className="choice-grid" role="radiogroup" aria-label="Grid scenario">
           {(["constant", "switch_to_renewables", "high_ambition"] as const).map((g) => (
-            <ChoiceCard key={g} on={s.grid_scenario === g} title={GRID_LABEL[g]} text={GRID_TEXT[g]} onClick={() => updateScenario({ grid_scenario: g })} />
+            <ChoiceCard key={g} icon={GRID_ICON[g]} on={s.grid_scenario === g} title={GRID_LABEL[g]} text={GRID_TEXT[g]} onClick={() => updateScenario({ grid_scenario: g })} />
           ))}
         </div>
       </div>
@@ -115,7 +121,7 @@ export function ScenarioTab({ sim }: { sim: Simulation }) {
               ["E10", "E10", "The earlier blend, for comparison with older studies."],
               ["E0", "E0", "Pure petrol, as a reference point only."],
             ] as const).map(([v, t, d]) => (
-              <ChoiceCard key={v} on={s.blend === v} title={t} text={d} onClick={() => updateScenario({ blend: v })} />
+              <ChoiceCard key={v} icon="fuel" on={s.blend === v} title={t} text={d} onClick={() => updateScenario({ blend: v })} />
             ))}
           </div>
         </div>
@@ -194,7 +200,7 @@ export function DataTab({ sim }: { sim: Simulation }) {
   });
   const clearAll = () => assumptions.forEach((a) => sim.setAssumption(a.code, null));
   return (
-    <section className="glass tab-panel" aria-label="Missing data">
+    <section className="tab-panel" aria-label="Missing data">
       <TabHead
         title="What is still missing?"
         lede="Inputs with no source on record. Official runs stay blocked until each is sourced. For an exploratory run you may enter an explicit assumption; it is labelled on every result."
@@ -224,7 +230,7 @@ export function DataTab({ sim }: { sim: Simulation }) {
           {total > 0 && <div className="gap-list">
             {all.map(({ g, variant }) => {
               const p = byCode.get(g.code) ?? sim.catalog.data?.parameters.find((x) => x.code === g.code);
-              return p ? <ParamRow key={g.code} p={p} /> : <GapRow key={g.code} g={g} variant={variant} />;
+              return p ? <ParamRow key={g.code} p={p} hint={g.hint} /> : <GapRow key={g.code} g={g} variant={variant} />;
             })}
           </div>}
         </>
@@ -247,7 +253,7 @@ export function DataTab({ sim }: { sim: Simulation }) {
                 <span className="num ink-2">
                   {a.value ?? "—"} <span className="ink-3">{a.unit}</span>
                 </span>
-                <button type="button" className="btn-icon" aria-label={`Clear ${a.label}`} onClick={() => sim.setAssumption(a.code, null)}>
+                <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Clear ${a.label}`} onClick={() => sim.setAssumption(a.code, null)}>
                   <Icon name="x" />
                 </button>
               </li>
@@ -278,7 +284,7 @@ export function ParametersTab({ sim }: { sim: Simulation }) {
     });
   };
   return (
-    <section className="glass tab-panel" aria-label="Parameters">
+    <section className="tab-panel" aria-label="Parameters">
       <TabHead
         title="Sourced values, and how far they may move"
         lede="Every value carries its source and quality labels. Sliders span each parameter's sourced range; the tornado on the Results tab uses the same ranges."

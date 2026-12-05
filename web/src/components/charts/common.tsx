@@ -144,8 +144,8 @@ export function ChartFrame({
         </div>
         <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
           {illustrative && (
-            <span className="badge" style={{ color: "var(--mode-illustrative)", background: "var(--mode-strip-illustrative)" }} title="Not engine results; do not quote">
-              ILLUSTRATIVE
+            <span className="chart-mode" title="Not engine results; do not quote">
+              Illustrative
             </span>
           )}
           {actions}

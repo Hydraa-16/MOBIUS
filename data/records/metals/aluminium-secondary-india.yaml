@@ -1,0 +1,36 @@
+# Materials record. Value read from the primary source by the curator on 5 Dec 2026; verified by the curator.
+code: aluminium-secondary-india
+name: Secondary (recycled) aluminium, India
+group: metals
+stage: materials
+value: 500
+unit: kg CO2e/t
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: as reported by NITI (tCO2)
+geography: IN
+reference_year: 2023
+reference_period: '2023'
+source:
+  citation_key: niti-aluminium-roadmap
+  locator: 'Text: "only 0.4-0.6 tCO2/t"; PDF page 22 area'
+quality:
+  source_type: government
+  verification: verified
+  origin: india
+  origin_geography: IN
+  origin_year: 2023
+  transformation: derived
+  transformation_note: Midpoint of the stated range, converted to kg
+  estimation_basis: estimated
+  estimation_method: Midpoint of range stated by NITI Aayog
+  publication_status: draft
+range:
+  low: 400
+  high: 600
+  distribution: uniform
+alternatives: []
+curated_by: Track 1 · Susnata Mandal (materials entered on team agreement, 5 Dec 2026)
+reviewed_by: null
+reviewed_at: null
+notes: 'ASSUMPTION: midpoint of 0.4-0.6 t as base.'

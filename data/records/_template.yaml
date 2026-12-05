@@ -2,6 +2,7 @@
 code: grid-cea-v22-fy2025-26          # stable code; UUIDv5 = process:<dataset_version>:<code>
 name: Electricity, all-India grid, weighted average incl. RE, incl. imports
 group: energy
+# record_type: parameter             # optional: load a scalar input (no gas_basis) as a parameter, outside parameters/
 stage: use                             # materials | components | assembly | distribution | use | maintenance | end_of_life
 value: 0.675
 unit: kg CO2/kWh
@@ -9,7 +10,9 @@ boundary: combustion_only              # combustion_only | well_to_tank | well_t
 gas_basis: co2                         # co2 | co2e
 gwp_set: null                          # required when gas_basis = co2e, e.g. IPCC-AR6-GWP100
 geography: IN
-reference_year: 2025-26
+reference_year: null                   # calendar year (integer) for calendar-year data, else null
+reference_period: FY2025-26            # 'FY2025-26' for fiscal-year data or '2024' for a calendar year
+import_basis: incl_imports             # incl_imports | excl_imports | not_applicable (grid factors only)
 
 source:
   citation_key: cea-co2-v22
@@ -19,7 +22,7 @@ source:
 
 quality:                               # six independent fields (docs/data-quality.md)
   source_type: government              # government | peer_reviewed | industry | manufacturer | team
-  verification: unverified             # verified only after two-person review
+  verification: unverified             # verified once the curator has read the value from the primary source
   origin: india                        # india | foreign_or_generic
   origin_geography: IN
   origin_year: 2025
@@ -33,5 +36,6 @@ range: { low: null, high: null, distribution: null }
 alternatives: []                       # rejected values: {citation_key, value, unit, reason}
 
 curated_by: null                       # track number + name
-reviewed_by: null
+reviewed_by: null                      # optional (team decision 4 Dec 2026: no second-person review)
+reviewed_at: null                      # optional
 notes: ""

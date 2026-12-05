@@ -1,0 +1,24 @@
+# Track 1 parameter. Value read from the primary source by the curator on 5 Dec 2026.
+code: coal_mining_ch4_per_mwh
+name: Fugitive CH4 from Indian coal mining, per MWh of coal power (upstream sensitivity)
+group: parameters
+value: 38.6
+unit: kg CO2e/MWh
+reference_period: "2018"
+source:
+  citation_key: mallapragada-2018-coal-lca
+  locator: "Results, manuscript line 282 (65% of upstream), PDF page 20"
+  licence: JOURNAL-ARTICLE-COPYRIGHT
+quality:
+  source_type: peer_reviewed
+  verification: verified
+  origin: india
+  transformation: none
+  estimation_basis: estimated
+  estimation_method: "Life cycle model with India-specific coal supply chain data"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: "Coal plants only, not the grid mix. For a 'combustion only vs life cycle' sensitivity. Just Accepted version; cite the final ES&T paper."

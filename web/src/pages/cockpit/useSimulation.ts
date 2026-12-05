@@ -84,7 +84,9 @@ export function useSimulation() {
 
   const status = running
     ? { cls: "", c: "var(--accent-fill)", text: "Calculating…" }
-    : stale
+    : !variants.length
+      ? { cls: "", c: "var(--ink-3)", text: "No vehicles chosen" }
+      : stale
       ? { cls: "stale", c: "var(--warn)", text: "Inputs changed · re-run" }
       : state.runIds.length
         ? { cls: "", c: "var(--good)", text: `${state.runIds.length} run${state.runIds.length === 1 ? "" : "s"} up to date` }
@@ -95,7 +97,8 @@ export function useSimulation() {
     scenario: !variants.length ? "locked" : "done",
     data: !variants.length ? "locked" : gaps.length ? "attention" : "done",
     parameters: !variants.length ? "locked" : "done",
-    results: state.runIds.length ? (stale ? "attention" : "done") : "locked",
+    // A run of vehicles that are no longer chosen would only confuse, so Results waits for a selection.
+    results: !variants.length || !state.runIds.length ? "locked" : stale ? "attention" : "done",
   };
 
   return {

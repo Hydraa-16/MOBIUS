@@ -1,258 +1,268 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { STAGES, type Stage } from "../api/types";
+import { STAGES } from "../api/types";
 import { Icon } from "../components/Icon";
-import { QualityBadges, Wordmark } from "../components/ui";
-import { DEFAULT_SCENARIO } from "../context/AssessmentContext";
-import { EXAMPLES } from "../data/examples";
-import { COVERAGE, PARAMETERS, VARIANTS } from "../data/fixtures";
-import { breakdown } from "../data/model";
+import { QualityBadges } from "../components/ui";
 import { pct, tonnes } from "../lib/format";
+import { useTheme } from "../lib/theme";
 import { STAGE_LABEL } from "../lib/labels";
-import { FIELD_LABEL, VALUE_LABEL } from "../lib/quality";
+import { evGridUse, gaps, grid, PAIR, ribbon, useTitle } from "./site/data";
+import { Audiences, LabelDeck, Methods, RunSteps } from "./site/sections";
+import { GapTile, GridTile, HashTile } from "./site/tiles";
+import { CountingNumber, Reveal } from "../components/animate/primitives";
 
-const STAGE_TEXT: Record<Stage, string> = {
-  materials: "Steel by route, aluminium with captive-coal smelting, polymers, glass and copper, scaled from a composition template to the confirmed kerb weight.",
-  components: "Electronics, tyres and the traction battery. LFP and NMC are modelled separately; foreign per-kWh values are never relabelled as Indian.",
-  assembly: "Plant energy for body, paint and final assembly, on the all-India CEA grid factor.",
-  distribution: "Plant-to-dealer logistics by road and rail, using Indian freight factors.",
-  use: "Year-by-year grid factor, real-world efficiency, charging and T&D losses for the EV; derived fossil tailpipe CO2 for the pinned blend. Published studies diverge most here.",
-  maintenance: "Tyres, fluids and parts that scale with distance, counted in the per-km term so breakeven never leaves them out.",
-  end_of_life: "Formal and informal Indian scrapping under the ELV Rules 2025. Recycling credits are reported separately, below zero, never netted.",
+const DitherImage = lazy(() => import("@/components/ui/dither-image"));
+
+/**
+ * Darkest to lightest, per theme. The photo's sky lands on the end that equals the page ground:
+ * inverted in light (sky → ground #eef0ed), straight in dark (sky → ground #0b0e0c).
+ */
+/**
+ * Darkest to lightest: a duotone print in brand greens, positive in both themes so the picture reads
+ * as a photograph. Light prints on sand; dark prints on forest.
+ */
+const HERO_PALETTE: Record<"light" | "dark", [string, string, string, string]> = {
+  light: ["#122a1e", "#3e6e52", "#a3bf9f", "#f1efe6"],
+  dark: ["#08120d", "#24503a", "#7ea585", "#dfe8d4"],
 };
 
-const scenario = { ...DEFAULT_SCENARIO, ...EXAMPLES[0].scenario };
-const ribbon = VARIANTS.map((v) => {
-  const b = breakdown(v, scenario);
-  const total = STAGES.reduce((s, st) => s + b.stages[st], 0);
-  return { v, b, total };
-});
-const grid = PARAMETERS.find((p) => p.code === "grid_ef")!;
-const maxTotal = Math.max(...ribbon.map((r) => r.total));
-const evUse = ribbon.find((r) => r.v.powertrain_code === "BEV")!.b.inputs.find((i) => i.code === "grid_ef")!.value;
-const gaps = Object.values(COVERAGE).flatMap((c) => c.gaps);
+const CARDS: { id: string; label: string; node: ReactNode }[] = [
+  { id: "grid", label: "A sourced input with its quality labels", node: <GridTile /> },
+  { id: "gap", label: "An open data gap", node: <GapTile /> },
+  { id: "hash", label: "A hashed run snapshot", node: <HashTile /> },
+];
 
-function HeroStack() {
+function Hero() {
+  const palette = HERO_PALETTE[useTheme()];
   return (
-    <div className="hero-stack" aria-label="A slice of the MOBIUS simulation, illustrative data">
-      <div className="glass glass-raised pane pane-ribbon">
-        <div className="row between">
-          <strong>Lifecycle ribbon</strong>
-          <span className="watermark" style={{ position: "static" }}>
-            ILLUSTRATIVE
-          </span>
-        </div>
-        {ribbon.map(({ v, b, total }) => (
-          <div key={v.id} className="mini-ribbon">
-            <span className="who">{v.powertrain_code === "BEV" ? "Nexon.ev" : "Nexon petrol"}</span>
-            <span className="mini-track">
+    <section className="dhero" aria-labelledby="hero-title">
+      <div className="dhero-copy">
+        <Reveal onMount delay={0.05} className="dhero-eyebrow">
+          <img src="/brand/mark-64.png" alt="" width={22} height={22} />
+          Cradle to grave · Indian vehicles
+        </Reveal>
+        <Reveal onMount delay={0.15} as="div">
+          <h1 id="hero-title">
+            Trace the <em className="serif">true</em> environmental impact of mobility in India.
+          </h1>
+        </Reveal>
+        <Reveal onMount delay={0.3} as="p">
+          A life cycle assessment platform for Indian vehicles where every input opens at its source, and every result says how sure it is.
+        </Reveal>
+        <Reveal onMount delay={0.42} className="hero-actions">
+          <Link className="btn btn-primary btn-lg" to="/app">
+            Open the simulation <Icon name="arrowRight" />
+          </Link>
+          <Link className="btn btn-glass btn-lg" to="/stages">
+            How it works
+          </Link>
+        </Reveal>
+        <Reveal onMount delay={0.52} as="ul" className="dhero-stats" aria-label="What a run covers">
+          <li>
+            <strong>
+              <CountingNumber value={STAGES.length} />
+            </strong>
+            lifecycle stages
+          </li>
+          <li>
+            <strong>
+              <CountingNumber value={150000} />
+            </strong>
+            km study distance
+          </li>
+          <li>
+            <strong>
+              <CountingNumber value={gaps.length} />
+            </strong>
+            open data gaps, shown
+          </li>
+        </Reveal>
+      </div>
+      <Reveal onMount delay={0.2} y={0} blur={10} className="dhero-media">
+        <figure className="dhero-print">
+          <Suspense fallback={null}>
+            <DitherImage src="/hero/car-park.jpg" palette={palette} pixel={2} steps={6} contrast={1.12} lift={0.02} />
+          </Suspense>
+          <figcaption>
+            <span>Every car here has a lifecycle footprint</span>
+            <a href="https://unsplash.com/photos/qLxdAoLB_co" target="_blank" rel="noreferrer">
+              Photo: Arjun Myanger, Unsplash
+            </a>
+          </figcaption>
+        </figure>
+        <ul className="dhero-cards" aria-label="A slice of the simulation, illustrative data">
+          {CARDS.map((c, i) => (
+            <Reveal key={c.id} as="li" onMount delay={0.55 + i * 0.12} x={-20} y={0} className="dhero-card" aria-label={c.label}>
+              {c.node}
+            </Reveal>
+          ))}
+        </ul>
+        <span className="hero-mode">
+          <i /> Cards show illustrative data from the simulation
+        </span>
+      </Reveal>
+    </section>
+  );
+}
+
+function BentoCard({
+  to,
+  title,
+  text,
+  cta,
+  className,
+  children,
+}: {
+  to: string;
+  title: string;
+  text: string;
+  cta: string;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link to={to} className={`bento-card dither-dots ${className}`}>
+      <div className="bento-vignette" aria-hidden="true">
+        {children}
+      </div>
+      <div className="bento-copy">
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <span className="bento-cta">
+          {cta} <Icon name="arrowRight" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function Bento() {
+  return (
+    <section className="bento-section" aria-labelledby="bento-title">
+      <div className="section-head">
+        <h2 id="bento-title">
+          Built to be <em className="serif">checked</em>
+        </h2>
+        <p>Three short pages explain what MOBIUS calculates, where each number comes from, and what is still missing.</p>
+      </div>
+      <div className="bento">
+        <BentoCard
+          to="/stages"
+          className="bento-stages"
+          title="Seven stages, one loop"
+          text="Cradle to grave, from steel and battery cells to Indian scrapping, on the simulation's own chart."
+          cta="Explore the stages"
+        >
+          <div className="v-ribbon">
+            {ribbon.map(({ v, b, total, name }) => (
+              <div key={v.id} className="v-ribbon-row">
+                <span>{name}</span>
+                <span className="v-ribbon-track">
+                  {STAGES.map((st) => (
+                    <i key={st} style={{ flex: b.stages[st], ["--c" as string]: `var(--stage-${st})` }}>
+                      {b.stages[st] / total >= 0.14 && pct(b.stages[st] / total, 0)}
+                    </i>
+                  ))}
+                </span>
+                <span className="num">{tonnes(total)} t</span>
+              </div>
+            ))}
+            <div className="v-legend">
               {STAGES.map((st) => (
-                <i key={st} style={{ flex: b.stages[st], ["--c" as string]: `var(--stage-${st})` }} />
+                <span key={st}>
+                  <i style={{ ["--c" as string]: `var(--stage-${st})` }} />
+                  {STAGE_LABEL[st]}
+                </span>
               ))}
-            </span>
-            <span className="num ink-2">{tonnes(total)} t</span>
+            </div>
           </div>
-        ))}
+        </BentoCard>
+        <BentoCard
+          to="/provenance"
+          className="bento-trace"
+          title="Every number traced"
+          text="What a source published, what the team interpreted and what the engine calculated, recorded as three states."
+          cta="Follow one number"
+        >
+          <ol className="v-trace">
+            <li>
+              <span className="v-trace-k">Published</span>
+              <span className="v-trace-v num">
+                {grid.base} <small>{grid.unit}</small>
+              </span>
+              <span className="v-trace-s">{grid.source?.publisher}</span>
+            </li>
+            <li>
+              <span className="v-trace-k">Interpreted</span>
+              <QualityBadges quality={grid.quality} />
+            </li>
+            <li>
+              <span className="v-trace-k">Calculated</span>
+              <span className="v-trace-v num">
+                {tonnes(evGridUse)} <small>t CO2, Nexon.ev use</small>
+              </span>
+            </li>
+          </ol>
+        </BentoCard>
+        <BentoCard
+          to="/study"
+          className="bento-study"
+          title="Nexon petrol vs Nexon.ev"
+          text="The first comparison MOBIUS calculates and validates, over 150,000 km."
+          cta="See the study"
+        >
+          <div className="v-pair">
+            {PAIR.map((c) => (
+              <img key={c.key} src={c.photo.tile} alt="" width={1200} height={675} />
+            ))}
+          </div>
+        </BentoCard>
+        <BentoCard
+          to="/study#gaps"
+          className="bento-gaps"
+          title="Missing data stays missing"
+          text={`${gaps.length} inputs for the Nexon pair have no source yet. The simulation blocks official runs until they do.`}
+          cta="See what is open"
+        >
+          <ul className="v-gaps">
+            {gaps.slice(0, 3).map((g) => (
+              <li key={g.code}>
+                <span className="v-gap-label">{g.label}</span>
+                <span className="v-gap-input">
+                  <span>No source</span>
+                  {g.unit && <small>{g.unit}</small>}
+                </span>
+                <span className="badge badge-source_required">
+                  <i /> SOURCE REQUIRED
+                </span>
+              </li>
+            ))}
+          </ul>
+        </BentoCard>
       </div>
-      <div className="glass glass-raised pane pane-source">
-        <span className="small ink-3">Grid emission factor</span>
-        <span className="figure">
-          {grid.base} <small>{grid.unit}</small>
-        </span>
-        <span className="small ink-2">
-          {grid.source?.publisher}, {grid.source?.edition} · {grid.source?.locator}
-        </span>
-        <QualityBadges quality={grid.quality} />
-      </div>
-      <div className="glass glass-raised pane pane-gap">
-        <span className="badge badge-source_required" style={{ justifySelf: "start" }}>
-          <i /> SOURCE REQUIRED
-        </span>
-        <strong>{gaps.find((g) => g.code === "eta_chg")?.label} · Nexon.ev</strong>
-        <span className="small ink-2">{gaps.find((g) => g.code === "eta_chg")?.reason}</span>
-        <span className="small ink-3">Official runs stay blocked until it is sourced.</span>
-      </div>
-    </div>
+    </section>
   );
 }
 
 export function Home() {
-  const [stage, setStage] = useState<Stage>("use");
-  const [lens, setLens] = useState<Stage | null>(null);
-  useEffect(() => {
-    document.title = "MOBIUS · India-specific vehicle life cycle assessment";
-  }, []);
-
+  useTitle("MOBIUS · India-specific vehicle life cycle assessment");
   return (
-    <div className="site">
-      <header className="glass site-nav">
-        <Wordmark />
-        <nav aria-label="Site">
-          <Link to="/app/methodology">Methodology</Link>
-          <Link to="/app/database">Database</Link>
-          <a href="https://github.com/Anasarfeen123/MOBIUS">GitHub</a>
-        </nav>
-        <Link className="btn btn-primary btn-sm" to="/app">
-          Open the simulation
+    <>
+      <Hero />
+      <Bento />
+      <RunSteps />
+      <LabelDeck />
+      <Audiences />
+      <Methods />
+      <section className="closing">
+        <h2>
+          Ask the simulation when an EV is <em className="serif">cleaner</em>.
+        </h2>
+        <p>Pick the pair, set India-specific assumptions, and see how much of the answer rests on proxies or open gaps.</p>
+        <Link className="btn btn-primary btn-lg" to="/app">
+          Open the simulation <Icon name="arrowRight" />
         </Link>
-      </header>
-
-      <main id="main">
-        <section className="hero">
-          <div className="hero-copy">
-            <h1>Trace the true environmental impact of mobility in India.</h1>
-            <p className="lede">
-              A provenance-first life cycle assessment platform for Indian vehicles. Every input opens at its source page.
-              Every result shows how much of it rests on proxies, estimates or open gaps.
-            </p>
-            <div className="row" style={{ marginTop: 32 }}>
-              <Link className="btn btn-primary btn-lg" to="/app">
-                Open the simulation <Icon name="arrowRight" />
-              </Link>
-              <Link className="btn btn-glass btn-lg" to="/app/database">
-                Explore the database
-              </Link>
-            </div>
-            <p className="tagline">TRACE · ASSESS · COMPARE · DECIDE</p>
-          </div>
-          <HeroStack />
-        </section>
-
-        <section className="band" aria-labelledby="loop">
-          <div className="band-head">
-            <h2 id="loop">Seven stages, one connected loop</h2>
-            <p className="ink-2">Cradle to grave, climate change only (GWP100, IPCC AR6). The ribbon is the simulation's own chart: pick any stage in it.</p>
-          </div>
-          <div className="glass stage-explorer">
-            <div className="home-ribbon" data-lens={lens ?? undefined} onMouseLeave={() => setLens(null)}>
-              {ribbon.map(({ v, b, total }) => (
-                <div key={v.id} className="ribbon-row">
-                  <span className="who">{v.powertrain_code === "BEV" ? "Nexon.ev" : "Nexon petrol"}</span>
-                  <div className="ribbon-track" role="group" aria-label={`${v.powertrain_code === "BEV" ? "Nexon.ev" : "Nexon petrol"} stages`}>
-                    {STAGES.map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        className="ribbon-seg"
-                        data-stage={st}
-                        aria-pressed={stage === st}
-                        data-on={lens === st}
-                        aria-label={`${STAGE_LABEL[st]}: ${pct(b.stages[st] / total, 0)} of the lifecycle`}
-                        style={{ ["--c" as string]: `var(--stage-${st})`, flex: `0 1 ${(b.stages[st] / maxTotal) * 100}%` }}
-                        onClick={() => setStage(st)}
-                        onMouseEnter={() => {
-                          setLens(st);
-                          setStage(st);
-                        }}
-                        onFocus={() => {
-                          setLens(st);
-                          setStage(st);
-                        }}
-                        onBlur={() => setLens(null)}
-                      >
-                        {b.stages[st] / total >= 0.1 && <span>{pct(b.stages[st] / total, 0)}</span>}
-                      </button>
-                    ))}
-                  </div>
-                  <span className="total">{tonnes(total)} t</span>
-                </div>
-              ))}
-            </div>
-            <div className="stage-detail" aria-live="polite">
-              <h3 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "var(--t-18)" }}>
-                <Icon name={stage} style={{ width: 20, height: 20, color: `var(--stage-${stage})` }} />
-                {STAGE_LABEL[stage]}
-              </h3>
-              <p>{STAGE_TEXT[stage]}</p>
-              <span className="small ink-3">Stage shares from the illustrative model; not MOBIUS results.</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="band" aria-labelledby="layers">
-          <div className="band-head">
-            <h2 id="layers">One number, traced end to end</h2>
-            <p className="ink-2">What a source published, what the team interpreted, and what the engine calculated are three recorded states. Here is the grid factor that drives the EV use stage.</p>
-          </div>
-          <ol className="glass trace">
-            <li>
-              <span className="trace-step">Published</span>
-              <span className="figure">
-                {grid.base} <small>{grid.unit}</small>
-              </span>
-              <dl className="kv">
-                <dt>Source</dt>
-                <dd>{grid.source?.publisher}, {grid.source?.edition}</dd>
-                <dt>Locator</dt>
-                <dd>{grid.source?.locator}</dd>
-                <dt>Licence</dt>
-                <dd className="mono">{grid.source?.licence_code}</dd>
-              </dl>
-            </li>
-            <li>
-              <span className="trace-step">Interpreted</span>
-              <QualityBadges quality={grid.quality} />
-              <dl className="kv">
-                {grid.quality &&
-                  (Object.keys(FIELD_LABEL) as (keyof typeof grid.quality)[]).map((k) => (
-                    <div key={k} style={{ display: "contents" }}>
-                      <dt>{FIELD_LABEL[k]}</dt>
-                      <dd>{VALUE_LABEL[grid.quality![k]]}</dd>
-                    </div>
-                  ))}
-              </dl>
-            </li>
-            <li>
-              <span className="trace-step">Calculated</span>
-              <pre className="equations" style={{ padding: 12 }}>{`EF_grid(y) in equation (2)
-× energy at the plant
-= Nexon.ev charging electricity`}</pre>
-              <span className="figure">
-                {tonnes(evUse)} <small>t CO2 over 150,000 km</small>
-              </span>
-              <span className="small ink-3">Illustrative run; every run is a hashed snapshot that reproduces in openLCA Desktop.</span>
-            </li>
-          </ol>
-        </section>
-
-        <section className="band" aria-labelledby="gaps">
-          <div className="band-head">
-            <h2 id="gaps">Missing data is shown as missing</h2>
-            <p className="ink-2">These inputs for the Nexon comparison are not sourced yet. The simulation blocks official runs until they are.</p>
-          </div>
-          <div className="gap-list">
-            {gaps.map((g) => (
-              <div key={g.code} className="glass gap-item">
-                <span className="badge badge-source_required">
-                  <i /> SOURCE REQUIRED
-                </span>
-                <strong>{g.label}</strong>
-                <span className="small ink-2">{g.reason}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="band">
-          <div className="glass cta">
-            <div>
-              <h2>Tata Nexon petrol vs Nexon.ev, over 150,000 km</h2>
-              <p className="ink-2">
-                The first comparison MOBIUS calculates and validates. No lifecycle total is quoted until all seven stages run on
-                pinned inputs and pass checks V1–V18.
-              </p>
-            </div>
-            <Link className="btn btn-primary btn-lg" to="/app">
-              Open the simulation <Icon name="arrowRight" />
-            </Link>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-foot">
-        <span>MOBIUS · Team KillCode · Techfest 2026-27, Challenge 2 (Green Auto India)</span>
-        <span>ISO 14040/14044 structure; no conformity claimed.</span>
-      </footer>
-    </div>
+      </section>
+    </>
   );
 }

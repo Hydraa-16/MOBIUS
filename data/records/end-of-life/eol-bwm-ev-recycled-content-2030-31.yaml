@@ -1,6 +1,7 @@
 code: eol-bwm-ev-recycled-content-2030-31
 name: "BWM Rules 2022: minimum recycled content in new EV batteries, 2030-31 onwards"
 group: end-of-life
+record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
 value: 20
 unit: "% of battery dry weight"

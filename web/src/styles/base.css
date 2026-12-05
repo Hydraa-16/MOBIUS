@@ -1,11 +1,13 @@
 @import "@fontsource-variable/hanken-grotesk/index.css";
 @import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/bodoni-moda/wght-italic.css";
 @import "./tokens.css";
 @import "./glass.css";
 @import "./shell.css";
 @import "./cockpit.css";
 @import "./charts.css";
 @import "./pages.css";
+@import "./site.css";
 
 *,
 *::before,
@@ -36,7 +38,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: -3;
   background:
     radial-gradient(34vw 46vh at 16% 58%, var(--glow-a), transparent 72%),
     radial-gradient(34vw 28vh at 64% 22%, var(--glow-b), transparent 70%),
@@ -53,6 +55,32 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* WebGL backgrounds (components/ui). The ambient field is fixed behind everything on every page;
+   the CSS ground above shows through wherever WebGL is unavailable. */
+.velaris {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.velaris-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.velaris-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+.ambient-field {
+  position: fixed !important;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
 h1,
 h2,
 h3,
@@ -164,4 +192,24 @@ h1[tabindex="-1"]:focus {
 /* The hidden attribute always wins over component display rules (accordions, groups). */
 [hidden] {
   display: none !important;
+}
+
+/* Dither motif: a corner of ordered dots in the accent, fading out, so cards carry the same printed
+   texture as the hero and the page field. Add .dither-dots to any positioned card. */
+.dither-dots {
+  position: relative;
+  isolation: isolate;
+}
+.dither-dots::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 60%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot, color-mix(in srgb, var(--tone, var(--accent)) 30%, transparent)) 1px, transparent 1.3px);
+  background-size: 5px 5px;
+  -webkit-mask-image: radial-gradient(ellipse 100% 90% at 100% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse 100% 90% at 100% 0%, #000 0%, transparent 70%);
 }

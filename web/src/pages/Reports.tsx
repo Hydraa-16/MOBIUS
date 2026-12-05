@@ -11,7 +11,7 @@ const CONTENT = [
 
 export function Reports() {
   return (
-    <Page title="Reports" crumbs={[{ to: "/app", label: "Simulation" }, { label: "Reports" }]}>
+    <Page title="Reports" crumbs={[{ to: "/", label: "MOBIUS" }, { label: "Reports" }]}>
       <section className="report-intro glass">
         <div className="report-intro-copy">
           <span className="eyebrow"><span className="status-dot" /> IN DEVELOPMENT</span>

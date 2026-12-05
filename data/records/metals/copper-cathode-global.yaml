@@ -1,0 +1,36 @@
+# Materials record. Value read from the primary source by the curator on 5 Dec 2026; verified by the curator.
+code: copper-cathode-global
+name: Copper cathode 99.99%, global average
+group: metals
+stage: materials
+value: 3965
+unit: kg CO2e/t
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: EF 3.0 climate change
+geography: GLO
+reference_year: 2023
+reference_period: '2023'
+source:
+  citation_key: ica-copper-2023
+  locator: Table 4, results per tonne of copper cathode, Climate Change; PDF page 9
+quality:
+  source_type: industry
+  verification: verified
+  origin: foreign_or_generic
+  origin_geography: GLO
+  origin_year: 2023
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range:
+  low: null
+  high: null
+  distribution: null
+alternatives: []
+curated_by: Track 1 · Susnata Mandal (materials entered on team agreement, 5 Dec 2026)
+reviewed_by: null
+reviewed_at: null
+notes: GLOBAL proxy (no Indian copper LCA found). EF 3.0.

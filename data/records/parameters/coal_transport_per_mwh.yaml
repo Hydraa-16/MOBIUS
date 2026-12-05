@@ -1,0 +1,24 @@
+# Track 1 parameter. Value read from the primary source by the curator on 5 Dec 2026.
+code: coal_transport_per_mwh
+name: Coal transportation GHG, per MWh of Indian coal power (upstream sensitivity)
+group: parameters
+value: 14.0
+unit: kg CO2e/MWh
+reference_period: "2018"
+source:
+  citation_key: mallapragada-2018-coal-lca
+  locator: "Results, manuscript lines 289-290 (1.3% of life cycle), PDF page 20"
+  licence: JOURNAL-ARTICLE-COPYRIGHT
+quality:
+  source_type: peer_reviewed
+  verification: verified
+  origin: india
+  transformation: none
+  estimation_basis: estimated
+  estimation_method: "Life cycle model with India-specific coal supply chain data"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: "Coal plants only. Life cycle total 951-1231 kg CO2e/MWh (80% CI, abstract, PDF page 3)."

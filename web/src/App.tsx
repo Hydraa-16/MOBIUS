@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { AmbientField } from "./components/AmbientField";
 import { AppShell } from "./components/AppShell";
 import { Loading } from "./components/ui";
 import { AssessmentProvider } from "./context/AssessmentContext";
@@ -12,6 +13,10 @@ const page = <T extends string>(load: () => Promise<Record<T, ComponentType>>, n
   lazy(() => load().then((m) => ({ default: m[name] })));
 
 const Home = page(() => import("./pages/Home"), "Home");
+const SiteLayout = page(() => import("./pages/site/SiteLayout"), "SiteLayout");
+const Stages = page(() => import("./pages/site/Stages"), "Stages");
+const Provenance = page(() => import("./pages/site/Provenance"), "Provenance");
+const Study = page(() => import("./pages/site/Study"), "Study");
 const Cockpit = page(() => import("./pages/cockpit/Cockpit"), "Cockpit");
 const Database = page(() => import("./pages/Database"), "Database");
 const Methodology = page(() => import("./pages/Methodology"), "Methodology");
@@ -24,7 +29,12 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route element={<SiteLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/stages" element={<Stages />} />
+          <Route path="/provenance" element={<Provenance />} />
+          <Route path="/study" element={<Study />} />
+        </Route>
         <Route path="/app" element={<AppShell />}>
           <Route index element={<Cockpit />} />
           {/* Earlier wizard and results URLs land in the cockpit. */}
@@ -50,6 +60,7 @@ export default function App({ source }: { source?: DataSource }) {
       <CatalogProvider>
         <AssessmentProvider>
           <InspectorProvider>
+            <AmbientField />
             <AppRoutes />
           </InspectorProvider>
         </AssessmentProvider>

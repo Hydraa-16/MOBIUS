@@ -1,0 +1,26 @@
+# Track 1 parameter. Value read from the primary source by the curator on 5 Dec 2026.
+code: grid_n2o_per_kwh
+name: N2O emitted per kWh of Indian grid electricity (for CO2 -> CO2e)
+group: parameters
+value: 16.72
+unit: mg N2O/kWh
+reference_period: "2025"
+source:
+  citation_key: teri-2026-lca-rating
+  locator: "Sec 5.2 grid emission factor paragraph, PDF page 59 (adjusted from Shet and Moholkar 2025)"
+  document_sha256: 2b95c18b7a3de3a19b80032235ad12b0ad917251aab855f9e54a65c9fc916f98
+  licence: TERI-PUBLICATION
+quality:
+  source_type: industry
+  verification: verified
+  origin: india
+  transformation: adapted
+  transformation_note: "TERI scaled Shet and Moholkar (2025) factors in proportion to the CEA CO2 factor 0.71"
+  estimation_basis: estimated
+  estimation_method: "Proportional adjustment by TERI; primary source Shet and Moholkar (2025), RSER 207:114951, DOI 10.1016/j.rser.2024.114951, not yet obtained"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: "With GWP 273 adds 0.0046 kg CO2e/kWh. SECONDARY: get Shet and Moholkar (2025). Shet and Moholkar original (as reported by the team, thesis PDF p94, not yet read by the curator): 20.49 mg N2O/kWh at 0.87 kg CO2/kWh; 20.49 x 0.71 / 0.87 = 16.722, matching TERI 16.72."

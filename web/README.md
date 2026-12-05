@@ -25,6 +25,16 @@ npm run lint && npm run typecheck
 
 All three implement one interface, `DataSource` in `src/data/source.ts`. ILLUSTRATIVE uses `src/data/model.ts`. Its use stage follows methodology equations (2)–(3) with the documented Round 1 inputs; every other stage uses unsourced placeholders. **Never quote its numbers, and never ship it in the finale build.**
 
+## Car images
+
+Vehicle pictures come from three sources, tried in order (`src/lib/carImages.ts`, `src/components/CarImage.tsx`):
+
+1. **CarImages API** (carimagesapi.com), primary. Set `VITE_CARIMAGES_API_KEY`. The key is sent in the image URL, so use a domain-locked key; the free tier is watermarked.
+2. **carimage.dev**, backup. Its key must stay on the server. In dev, set `CARIMAGE_DEV_KEY` and Vite forwards `/carimage-dev` to the API with the key attached. In production, add the same forwarding to the web server and set `VITE_CARIMAGE_DEV_PROXY` to its path.
+3. The bundled CC-licensed photographs in `public/vehicles/`, so the app works offline and with no keys.
+
+The public story pages keep the bundled, colour-graded tiles so the Nexon pair always reads as one set with stated credits.
+
 ## Structure
 
 | Path | Purpose |
