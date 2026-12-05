@@ -1136,3 +1136,68 @@ body:has(.shell)::before {
     justify-self: start;
   }
 }
+
+/* ---------------------------------------------------------------- layered surfaces, visible edges
+   Each layer is one step lighter than the one behind it, and every card
+   has an edge you can see: ground < sidebar < top bar < cards < inner cards. */
+body:has(.shell) {
+  --edge: rgba(0, 0, 0, 0.12);
+  --edge-strong: rgba(0, 0, 0, 0.2);
+  --layer-nav: #ecedea;
+  --layer-top: #fbfbfa;
+  --layer-card: #ffffff;
+  --layer-inner: #f7f8f6;
+}
+[data-theme="dark"] body:has(.shell) {
+  --edge: rgba(255, 255, 255, 0.11);
+  --edge-strong: rgba(255, 255, 255, 0.2);
+  --layer-nav: #0b0d0c;
+  --layer-top: #101312;
+  --layer-card: #131615;
+  --layer-inner: #191d1b;
+  --surface: var(--layer-card);
+  --surface-2: var(--layer-inner);
+}
+.shell .nav,
+.shell .nav.glass {
+  background: var(--layer-nav);
+  border: 1px solid var(--edge);
+}
+.shell .topbar,
+.shell .topbar.glass {
+  background: var(--layer-top);
+  border: 1px solid var(--edge);
+}
+.shell .glass:not(.nav):not(.topbar) {
+  background: var(--layer-card);
+  border: 1px solid var(--edge);
+}
+.shell .step-tabs {
+  background: var(--layer-nav);
+}
+.shell .step-tab[aria-current="step"] {
+  background: var(--layer-card);
+}
+.shell .choice-card,
+.shell .prow,
+.shell .toggle-list,
+.shell .hero-metric,
+.shell .vstep-starter,
+.shell .table-wrap {
+  background: var(--layer-inner);
+  border-color: var(--edge);
+}
+.shell .choice-card:hover,
+.shell .vcard:hover {
+  border-color: var(--edge-strong);
+}
+.shell .vcard {
+  border-color: var(--edge);
+}
+.shell .summary dl > div + div,
+.shell .decision {
+  border-color: var(--edge);
+}
+[data-theme="dark"] .shell .nav-link.active {
+  background: rgba(120, 190, 145, 0.1);
+}
