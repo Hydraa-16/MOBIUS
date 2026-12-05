@@ -51,3 +51,15 @@
   attribution: "Reserve Bank of India, Handbook of Statistics on Indian States, Table 148 (source: CEA)"
   reviewed_on: null
   notes: "Compiles CEA data; used only as a fallback until the CEA General Review 2025 file is obtained."
+
+- code: ICCT-PUBLICATION
+  original_licence: >-
+    Publications of the International Council on Clean Transportation (white papers, working papers).
+    No licence statement was found in the text of the two files on 5 Dec 2026; terms not yet read on theicct.org.
+  may_store_values: null              # TEAM DECISION NEEDED
+  may_transform_values: null
+  may_redistribute_values: null
+  may_redistribute_documents: false
+  attribution: "International Council on Clean Transportation (ICCT), <title>, <year>"
+  reviewed_on: null
+  notes: "Used for the charging-loss assumption (15%) and context. Check theicct.org terms before publishing."

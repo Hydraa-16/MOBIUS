@@ -124,7 +124,7 @@
   file: V_icct_global_lca_2021.pdf
   pages: 86
   sha256: c09ab087882f193282f786b08cb9aa919749c1d0ddd1b1a625b114dd3fc7af40
-  licence: null                        # TEAM DECISION: ICCT reuse terms not checked
+  licence: ICCT-PUBLICATION            # permissions not yet set (fail closed)
 
 - citation_key: icct-iitr-2025-india-lca-review
   title: "Review of greenhouse gas life-cycle assessments of passenger cars in India (ID-364)"
@@ -136,4 +136,4 @@
   file: W_icct_iitr_india_lca_review_2025.pdf
   pages: 41
   sha256: 2b41d62a251ab6c851fb48eaf328fd83d7e15fd0cd013e31dd34b93879afb09c
-  licence: null
+  licence: ICCT-PUBLICATION            # permissions not yet set (fail closed)

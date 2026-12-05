@@ -4,7 +4,7 @@ COMPOSE ?= docker compose
 PSQL = $(COMPOSE) exec -T postgres psql -v ON_ERROR_STOP=1 -U $${POSTGRES_USER:-mobius} -d $${POSTGRES_DB:-mobius}
 
 .DEFAULT_GOAL := help
-.PHONY: help up down logs migrate seed db-reset fixture-exporter api-dev web-dev web-mock web-check e2e test test-api test-web \
+.PHONY: help up down logs migrate seed db-reset fixture-exporter api-dev web-dev web-mock web-check e2e test test-api test-web load-records \
         validate lint fmt openapi demo images-save clean
 
 help: ## Show this help
@@ -54,6 +54,10 @@ test-api:
 
 test-web:
 	cd web && npm test
+
+load-records: ## Load data/records/*.yaml into a draft dataset version (VERSION=seed-v0.1)
+	cd api && uv run python -m app.provenance.loader --version $${VERSION:-seed-v0.1} \
+		--database-url $${MOBIUS_DATABASE_URL:-postgresql://mobius:mobius@localhost:5432/mobius}
 
 validate: ## Run the V1–V18 acceptance suite and print status
 	cd api && MOBIUS_TEST_DATABASE_URL=$${MOBIUS_TEST_DATABASE_URL:-postgresql+psycopg://mobius:mobius@localhost:5432/mobius} \
