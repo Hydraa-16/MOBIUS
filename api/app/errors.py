@@ -44,6 +44,8 @@ def install_handlers(app: FastAPI) -> None:
             "MB002": ("PUBLISH_BLOCKED", 409),
             "MB003": ("NOT_COMPARABLE", 409),
             "MB004": ("UNKNOWN_VARIANT", 404),
+            "23514": ("CONSTRAINT_VIOLATION", 422),
+            "23502": ("REQUIRED_FIELD", 422),
         }.get(state)
         if mapped is None:
             return JSONResponse(_envelope("DATABASE_UNAVAILABLE", "Database query failed", {}), 503)

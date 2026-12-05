@@ -103,7 +103,8 @@ def test_complete_synthetic_workflow(monkeypatch: pytest.MonkeyPatch) -> None:
         assert len(ev["stages"]) == 7
         assert all(item["source"]["id"] for item in ev["inputs"])
         assert all(item["quality"]["verification"] == "unverified" for item in ev["inputs"])
-        assert ev["quality_shares"]["proxy"] == pytest.approx(2000 / ev["total_kg_co2e"])
+        assert ev["quality_shares"]["proxy"] == 0
+        assert ev["quality_shares"]["adapted"] == pytest.approx(2000 / ev["total_kg_co2e"])
         assert ev["quality_shares"]["estimated"] == pytest.approx(1)
         assert ev["quality_shares"]["user_assumption"] == 0
         for shares in ev["quality_shares"]["by_field"].values():

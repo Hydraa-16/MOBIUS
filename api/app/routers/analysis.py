@@ -285,7 +285,13 @@ def sensitivity(body: PairOfRuns, execution: Execution) -> dict[str, Any]:
         raise MobiusError("VERSION_MISMATCH", "Pinned engine unavailable", 409)
     ranges = []
     excluded = []
-    for code, definition in sorted(a["parameter_defs"].items()):
+    definitions = {**b.get("parameter_defs", {}), **a.get("parameter_defs", {})}
+    for code, definition in sorted(definitions.items()):
+        other = b.get("parameter_defs", {}).get(code)
+        if other is not None and code in a.get("parameter_defs", {}):
+            low = max(definition["low"], other["low"])
+            high = min(definition["high"], other["high"])
+            definition = {**definition, "low": low, "high": high}
         low, high = definition["low"], definition["high"]
         if low is None or high is None or low == high:
             excluded.append({"code": code, "reason": "No distinct sourced range"})
@@ -293,13 +299,23 @@ def sensitivity(body: PairOfRuns, execution: Execution) -> dict[str, Any]:
         if not a["synthetic"] and definition["source_id"] is None:
             excluded.append({"code": code, "reason": "No source linked"})
             continue
-        if code in a["scenario"]["user_assumptions"]:
+        if code in set(a["scenario"].get("user_assumptions", [])) | set(
+            b["scenario"].get("user_assumptions", [])
+        ):
             excluded.append({"code": code, "reason": "User assumption"})
             continue
         if not (_applies(a, code) or _applies(b, code)):
             excluded.append({"code": code, "reason": "No engine input for either vehicle"})
             continue
-        base = a["scenario"]["lifetime_km"] if code == "lifetime_km" else a["parameters"][code]
+        if code == "lifetime_km":
+            base = a["scenario"]["lifetime_km"]
+        elif code in a.get("parameters", {}):
+            base = a["parameters"][code]
+        elif code in b.get("parameters", {}):
+            base = b["parameters"][code]
+        else:
+            excluded.append({"code": code, "reason": "No effective baseline"})
+            continue
         if not low <= base <= high:
             excluded.append({"code": code, "reason": "Effective base is outside sourced range"})
             continue

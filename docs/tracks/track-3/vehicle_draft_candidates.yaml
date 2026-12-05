@@ -64,7 +64,8 @@ vehicles:
       known_material_classes: [steel_body, LFP_battery]
       material_masses_kg: SOURCE_REQUIRED
       battery_pack_mass_kg: SOURCE_REQUIRED
-      template_status: SOURCE_REQUIRED
+      template_status: donor_identified_but_not_scaled
+      donor_candidate: itf_greet2_2018_suv_conventional_bev
     use_phase:
       battery_side_efficiency: SOURCE_REQUIRED
       wall_side_efficiency: SOURCE_REQUIRED
@@ -81,6 +82,13 @@ vehicles:
     product_system: SOURCE_REQUIRED
     human_verification: pending
 sources:
+  itf_freight_tool:
+    file: EV/life-cycle_assessment_tool_for_india_freight_v2.0beta.xlsx
+    sha256: e8db568f7eb049d93aebc4abea0f86454dc611e8a169d6982d1324f006ad9944
+    edition: ITF India LCA Tool v2.0 BETA, June 2024
+    locator: Vehi_Comp_Sum_SUV sheet, B9:J17 and B20:J25
+    licence: unreviewed
+    applicability: generic GREET2 2018 SUV donor only; not Nexon-specific
   brochure:
     file: EV/nexon-ev-brochure.pdf
     sha256: 5dd25e65c4b66d440be509631c1166ae6197e2b14fcdcafd186e5f205e9fb8d0
