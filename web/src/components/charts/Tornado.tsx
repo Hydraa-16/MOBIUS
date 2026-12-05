@@ -20,7 +20,9 @@ export function Tornado({ data }: { data: TornadoData }) {
   const ext = Math.max(...vals.map(Math.abs)) || 1;
   const ticks = niceTicks(-ext, ext, W < 480 ? 4 : 6);
   const x = linear(ticks[0], ticks.at(-1)!, left, W - right);
-  const color = "var(--accent-fill)";
+  // Left of zero the EV advantage grows (the EV series hue); right of zero it shrinks (the petrol hue).
+  const grows = "var(--series-ev)";
+  const shrinks = "var(--series-ice)";
 
   const table = (
     <div className="table-wrap">
@@ -67,15 +69,17 @@ export function Tornado({ data }: { data: TornadoData }) {
           <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Tornado sensitivity chart">
             {W >= 560 ? (
               <text x={x(0)} y={10} textAnchor="middle" className="tick">
-                <tspan style={{ fill: "var(--ink-3)" }}>← EV advantage grows · EV advantage shrinks →</tspan>
+                <tspan style={{ fill: grows }}>← EV advantage grows</tspan>
+                <tspan style={{ fill: "var(--ink-3)" }}> · </tspan>
+                <tspan style={{ fill: shrinks }}>EV advantage shrinks →</tspan>
               </text>
             ) : (
               <>
                 <text x={x(0) - 6} y={10} textAnchor="end" className="tick">
-                  <tspan style={{ fill: "var(--ink-3)" }}>← EV gains</tspan>
+                  <tspan style={{ fill: grows }}>← EV gains</tspan>
                 </text>
                 <text x={x(0) + 6} y={10} textAnchor="start" className="tick">
-                  <tspan style={{ fill: "var(--ink-3)" }}>EV loses →</tspan>
+                  <tspan style={{ fill: shrinks }}>EV loses →</tspan>
                 </text>
               </>
             )}
@@ -102,8 +106,8 @@ export function Tornado({ data }: { data: TornadoData }) {
                   <text x={0} y={y + barH / 2 + 4} className="label-strong">
                     {b.label}
                   </text>
-                  {lo < 0 && <path className="mark" d={hbar(x(0), x(lo), y, barH)} fill={color} />}
-                  {hi > 0 && <path className="mark" d={hbar(x(0), x(hi), y, barH)} fill={color} opacity={0.55} />}
+                  {lo < 0 && <path className="mark" d={hbar(x(0), x(lo), y, barH)} fill={grows} />}
+                  {hi > 0 && <path className="mark" d={hbar(x(0), x(hi), y, barH)} fill={shrinks} />}
                   <rect
                     className="hit"
                     x={x(lo) - 4}

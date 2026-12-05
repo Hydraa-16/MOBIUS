@@ -14,6 +14,7 @@ import { displayName } from "../../lib/names";
 
 const TIER_NOTE = { A: "Planned MVP", B: "Stretch goal", C: "Data pending" } as const;
 const SEGMENT_ICON: Record<string, IconName> = { "2W": "2W", "3W": "3W", CAR: "CAR", BUS: "BUS", LGV: "LGV", MHGV: "MHGV" };
+const SEGMENT_HUE: Record<string, string> = { "2W": "rose", "3W": "fuel", CAR: "green", BUS: "life", LGV: "battery", MHGV: "elec" };
 
 /** Arrow keys move between options in a radio group, as the ARIA pattern requires. */
 function rove(e: KeyboardEvent<HTMLElement>) {
@@ -119,6 +120,7 @@ export function VehicleStep() {
               type="button"
               role="radio"
               className="seg-row"
+              data-hue={SEGMENT_HUE[s.code]}
               aria-checked={state.segment === s.code}
               tabIndex={state.segment ? (state.segment === s.code ? 0 : -1) : i === 0 ? 0 : -1}
               onClick={() => setSegment(s.code)}

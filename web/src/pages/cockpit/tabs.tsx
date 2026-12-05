@@ -70,9 +70,9 @@ function moveRadio(e: KeyboardEvent<HTMLButtonElement>) {
   next.click();
 }
 
-function ChoiceCard({ on, title, text, onClick, icon, visual, tag }: { on: boolean; title: string; text: string; onClick: () => void; icon?: IconName; visual?: ReactNode; tag?: string }) {
+function ChoiceCard({ on, title, text, onClick, icon, visual, tag, hue }: { on: boolean; title: string; text: string; onClick: () => void; icon?: IconName; visual?: ReactNode; tag?: string; hue?: string }) {
   return (
-    <button type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className="choice-card" onClick={onClick} onKeyDown={moveRadio}>
+    <button type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} className="choice-card" data-hue={hue} onClick={onClick} onKeyDown={moveRadio}>
       <span className="choice-top">
         {icon && <Icon name={icon} />}
         <strong>{title}</strong>
@@ -147,6 +147,7 @@ export function ScenarioTab({ sim }: { sim: Simulation }) {
               on={s.grid_scenario === g}
               title={GRID_LABEL[g]}
               text={GRID_TEXT[g]}
+              hue="elec"
               visual={<GridTrend kind={g} />}
               tag={g === "constant" ? "CEA V22.0 · FY 2025-26" : "Illustrative trajectory"}
               onClick={() => updateScenario({ grid_scenario: g })}
@@ -173,7 +174,7 @@ export function ScenarioTab({ sim }: { sim: Simulation }) {
               ["E10", "E10", "The earlier blend, to compare with older studies.", 10, undefined],
               ["E0", "E0", "Pure petrol, as a reference point.", 0, undefined],
             ] as const).map(([v, t, d, e, tag]) => (
-              <ChoiceCard key={v} icon="fuel" on={s.blend === v} title={t} text={d} visual={<BlendGauge ethanol={e} />} tag={tag} onClick={() => updateScenario({ blend: v })} />
+              <ChoiceCard key={v} icon="fuel" hue="fuel" on={s.blend === v} title={t} text={d} visual={<BlendGauge ethanol={e} />} tag={tag} onClick={() => updateScenario({ blend: v })} />
             ))}
           </div>
         </Decision>
@@ -328,6 +329,7 @@ export function DataTab({ sim }: { sim: Simulation }) {
 
 // ------------------------------------------------------------------ 4 · Parameters
 const GROUP_ICON: Record<string, IconName> = { life: "use", elec: "grid", fuel: "fuel", batt: "battery" };
+const GROUP_HUE: Record<string, string> = { life: "life", elec: "elec", fuel: "fuel", batt: "battery" };
 export function ParametersTab({ sim }: { sim: Simulation }) {
   const { params, state } = sim;
   const s = state.scenario;
@@ -372,7 +374,7 @@ export function ParametersTab({ sim }: { sim: Simulation }) {
           {groups.map((g) => {
             const c = changedIn(g);
             return (
-              <button key={g.id} type="button" aria-current={g.id === active ? "true" : undefined} onClick={() => setActive(g.id)}>
+              <button key={g.id} type="button" data-hue={GROUP_HUE[g.id]} aria-current={g.id === active ? "true" : undefined} onClick={() => setActive(g.id)}>
                 {g.id === active && <motion.span layoutId={`${pill}-pill`} className="param-nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
                 <Icon name={GROUP_ICON[g.id] ?? "layers"} className="param-nav-icon" />
                 <span>{g.title}</span>

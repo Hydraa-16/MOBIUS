@@ -23,21 +23,21 @@ function readNavCollapsed(): boolean {
   return window.innerWidth <= 1360;
 }
 
-type NavItem = { to: string; label: string; icon: IconName; end?: boolean; meta?: string };
+type NavItem = { to: string; label: string; icon: IconName; end?: boolean; meta?: string; hue?: string };
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Workspace",
     items: [
-      { to: "/app", label: "Simulation", icon: "assess", end: true },
-      { to: "/app/database", label: "Database", icon: "database" },
-      { to: "/app/methodology", label: "Methodology", icon: "methodology" },
+      { to: "/app", label: "Simulation", icon: "assess", end: true, hue: "green" },
+      { to: "/app/database", label: "Database", icon: "database", hue: "life" },
+      { to: "/app/methodology", label: "Methodology", icon: "methodology", hue: "battery" },
     ],
   },
   {
     label: "In progress",
     items: [
-      { to: "/app/reports", label: "Reports", icon: "reports", meta: "Planned" },
-      { to: "/app/curate", label: "Data review", icon: "curator", meta: "Draft" },
+      { to: "/app/reports", label: "Reports", icon: "reports", meta: "Planned", hue: "fuel" },
+      { to: "/app/curate", label: "Data review", icon: "curator", meta: "Draft", hue: "elec" },
     ],
   },
 ];
@@ -128,7 +128,7 @@ export function AppShell() {
             <div key={g.label} className="nav-group">
               <span className="nav-group-label">{g.label}</span>
               {g.items.map((n) => (
-                <NavLink key={n.to} to={n.to} end={n.end} className="nav-link" aria-label={n.label} title={n.label}>
+                <NavLink key={n.to} to={n.to} end={n.end} className="nav-link" aria-label={n.label} title={n.label} data-hue={n.hue}>
                   <Icon name={n.icon} />
                   <span>{n.label}</span>
                   {n.meta && <span className="meta">{n.meta}</span>}
@@ -187,19 +187,6 @@ export function TopBar({
   below?: ReactNode;
 }) {
   const { mode } = useData();
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    // Hysteresis: compacting shortens the bar by ~34px and the browser's scroll anchoring moves
-    // scrollY by the same amount. A single threshold would flip back and forth (jitter), so the
-    // bar tightens past 96px and only opens again near the very top.
-    const onScroll = () => {
-      const y = window.scrollY;
-      setCompact((c) => (c ? y > 8 : y > 96));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   const h1 = useRef<HTMLHeadingElement>(null);
   const { pathname } = useLocation();
   useEffect(() => {
@@ -215,7 +202,7 @@ export function TopBar({
     h1.current?.focus({ preventScroll: true });
   }, [pathname]);
   return (
-    <header className="glass topbar" data-compact={compact} data-has-below={below ? true : undefined}>
+    <header className="glass topbar" data-has-below={below ? true : undefined}>
       <div className="topbar-row">
       <div className="title">
         {crumbs && (

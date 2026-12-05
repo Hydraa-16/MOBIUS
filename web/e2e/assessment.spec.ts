@@ -78,7 +78,7 @@ test("full Nexon petrol vs Nexon.ev simulation", async ({ page }) => {
 
   for (const [tab, check] of [
     ["Sensitivity", "What moves the result"],
-    ["Inputs & sources", "Quality shares by field (V11)"],
+    ["Data & sources", "Quality shares by field (V11)"],
     ["Assumptions", "Parameters used"],
     ["Overview", "Lifecycle ribbon"],
   ] as const) {
@@ -222,8 +222,10 @@ test("tabs gate, flag and navigate", async ({ page }) => {
 
 test("theme toggle switches to dark and back", async ({ page }) => {
   await page.goto("/app/database");
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  // Dark is the default; the toggle goes to light and back.
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

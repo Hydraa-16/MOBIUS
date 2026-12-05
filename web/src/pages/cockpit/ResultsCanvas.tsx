@@ -15,14 +15,16 @@ import { km, num, pct, shortHash, tonnes } from "../../lib/format";
 import { GRID_LABEL, STAGE_LABEL } from "../../lib/labels";
 import { FIELD_LABEL, VALUE_LABEL } from "../../lib/quality";
 import { useRunBundle, type RunBundle } from "../results/useRunBundle";
-import { GapPanel, KeyFigures, pairOf, proxyEstimatedShare } from "./ResultsOverview";
+import { GapPanel, KeyFigures, TopInputs, pairOf, proxyEstimatedShare } from "./ResultsOverview";
 import { AutoHeight, CountingNumber, Reveal, SwapPanel } from "../../components/animate/primitives";
 
-type Tab = "overview" | "sensitivity" | "inputs" | "assumptions";
+type Tab = "overview" | "lifecycle" | "breakeven" | "sensitivity" | "inputs" | "assumptions";
 const TABS: { value: Tab; label: string }[] = [
   { value: "overview", label: "Overview" },
+  { value: "lifecycle", label: "Lifecycle" },
+  { value: "breakeven", label: "Break-even" },
   { value: "sensitivity", label: "Sensitivity" },
-  { value: "inputs", label: "Inputs & sources" },
+  { value: "inputs", label: "Data & sources" },
   { value: "assumptions", label: "Assumptions" },
 ];
 
@@ -115,11 +117,11 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
         {b.results.map((r) => {
           const isEv = b.variants.find((v) => v.id === r.variant_id)?.powertrain_code === "BEV";
           return (
-            <div key={r.run_id} className="hero-metric" style={{ ["--c" as string]: b.colors[r.variant_id] }}>
-              <span className="label">
+            <div key={r.run_id} className="hero-metric" data-hue={isEv ? "elec" : "fuel"}>
+              <span className="hero-icon" aria-hidden="true">
                 <Icon name={isEv ? "use" : "fuel"} />
-                {b.names[r.variant_id]}
               </span>
+              <span className="label">{b.names[r.variant_id]}</span>
               <span className="value num">
                 <CountingNumber value={r.total_kg_co2e} format={tonnes} />
                 <small>t CO2e</small>
@@ -138,11 +140,11 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
           );
         })}
         {b.results.length === 2 && c?.comparable && (
-          <div className="hero-metric hero-metric-diff" data-tone={c.difference_kg_co2e > 0 ? "worse" : "better"}>
-            <span className="label">
+          <div className="hero-metric hero-metric-diff" data-hue="green" data-tone={c.difference_kg_co2e > 0 ? "worse" : "better"}>
+            <span className="hero-icon" aria-hidden="true">
               <Icon name="delta" />
-              Difference
             </span>
+            <span className="label">Difference</span>
             <span className="value num">
               {c.difference_kg_co2e > 0 ? "+" : c.difference_kg_co2e < 0 ? "−" : ""}
               <CountingNumber value={Math.abs(c.difference_kg_co2e)} format={tonnes} />
@@ -152,10 +154,12 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
           </div>
         )}
         {b.results.length === 2 && c?.comparable && (
-          <div className="hero-metric">
-            <span className="label">
+          <div className="hero-metric" data-hue="life">
+            <span className="hero-icon" aria-hidden="true">
               <Icon name="flag" />
-              <Term k="breakeven">Breakeven</Term>
+            </span>
+            <span className="label">
+              <Term k="breakeven">Break-even</Term>
             </span>
             {c.breakeven.d_star_km && c.breakeven.within_lifetime !== false ? (
               <span className="value num">
@@ -273,38 +277,50 @@ function Overview({ b, stale, go }: { b: RunBundle; stale: boolean; go: (t: Tab)
   const pair = pairOf(b);
   return (
     <div className="chart-grid">
-      <div className={pair ? "" : "span-2"}>
+      <div className={pair && b.tornado ? "" : "span-2"}>
         <LifecycleRibbon series={series} stale={stale} />
       </div>
-      {pair && <GapPanel b={b} />}
-      {pair && b.comparison && b.tornado && (
-        <>
-          <Tornado data={b.tornado} />
-          <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} />
-        </>
-      )}
-      <details className="span-2 disclosure">
-        <summary>
-          <Icon name="info" className="disclosure-icon" />
-          <span>Data, sources & estimates</span>
-          <span className="disclosure-hint">Key figures, evidence quality, PROXY and ESTIMATED shares, inputs and modelling notes</span>
-        </summary>
-        <div className="disclosure-body">
-          <KeyFigures b={b} />
-          <QualityPanel b={b} />
-          <p className="disclosure-links">
-            Every input with its source:{" "}
-            <button type="button" className="link-btn" onClick={() => go("inputs")}>
-              Inputs & sources
-            </button>
-            . Scenario, boundary and exclusions:{" "}
-            <button type="button" className="link-btn" onClick={() => go("assumptions")}>
-              Assumptions
-            </button>
-            .
-          </p>
+      {pair && b.tornado && <Tornado data={b.tornado} />}
+      <KeyFigures b={b} />
+      <TopInputs b={b} onAll={() => go("inputs")} />
+    </div>
+  );
+}
+
+function Lifecycle({ b, stale }: { b: RunBundle; stale: boolean }) {
+  const series = b.results.map((r) => ({ run: r, name: b.names[r.variant_id], color: b.colors[r.variant_id] }));
+  return (
+    <div className="chart-grid">
+      <div className="span-2">
+        <LifecycleRibbon series={series} stale={stale} />
+      </div>
+      {pairOf(b) && (
+        <div className="span-2">
+          <GapPanel b={b} />
         </div>
-      </details>
+      )}
+    </div>
+  );
+}
+
+function BreakevenTab({ b }: { b: RunBundle }) {
+  if (!b.comparison?.comparable)
+    return (
+      <Panel>
+        <Empty icon="chart" title="Break-even needs two comparable vehicles">
+          Run the Nexon petrol and the Nexon.ev together to see where their running totals cross.
+        </Empty>
+      </Panel>
+    );
+  return (
+    <div className="chart-grid">
+      <div className="span-2">
+        <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} />
+      </div>
+      <p className="small ink-3 span-2">
+        Fixed emissions are carried from the first kilometre; running emissions grow with distance. The break-even is where the
+        EV's lower running emissions have paid back its higher fixed emissions.
+      </p>
     </div>
   );
 }
@@ -322,9 +338,6 @@ function Sensitivity({ b }: { b: RunBundle }) {
     <div className="chart-grid">
       <div className="span-2">
         <Tornado data={b.tornado} />
-      </div>
-      <div className="span-2">
-        <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} />
       </div>
       <p className="small ink-3 span-2">
         One-at-a-time over each parameter's sourced range. Parameters without a sourced range stay at base. Monte Carlo is a
@@ -589,6 +602,8 @@ export function ResultsCanvas({ onRun, canRun, running, hasVehicles, onEdit }: {
           <div role="tabpanel" aria-label={TABS.find((t) => t.value === tab)?.label}>
             <SwapPanel id={tab} dir={TABS.findIndex((t) => t.value === tab) >= prevTab.current ? 1 : -1}>
               {tab === "overview" && <Overview b={b} stale={stale} go={setTab} />}
+              {tab === "lifecycle" && <Lifecycle b={b} stale={stale} />}
+              {tab === "breakeven" && <BreakevenTab b={b} />}
               {tab === "sensitivity" && <Sensitivity b={b} />}
               {tab === "inputs" && <Inputs b={b} />}
               {tab === "assumptions" && <Assumptions b={b} />}
