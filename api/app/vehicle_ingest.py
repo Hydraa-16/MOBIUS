@@ -3,29 +3,31 @@
 import argparse
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Connection, create_engine, text
 
+from app.engine_adapter import SYNTHETIC_MODEL_SHA256
 from app.provenance.ids import mobius_uuid5
 from app.provenance.snapshot import canonical_json
 
 
 class Quality(BaseModel):
-    source_type: str
-    verification: str
-    origin: str
-    transformation: str
-    estimation_basis: str
-    publication_status: str
+    model_config = ConfigDict(extra="forbid")
+    source_type: Literal["government", "peer_reviewed", "industry", "manufacturer", "team"]
+    verification: Literal["verified", "unverified"]
+    origin: Literal["india", "foreign_or_generic"]
+    transformation: Literal["none", "derived", "adapted"]
+    estimation_basis: Literal["measured", "estimated"]
+    publication_status: Literal["draft", "reviewed", "published", "placeholder"]
 
 
 class Specification(BaseModel):
     code: str = Field(min_length=1)
-    value: float
+    value: float = Field(allow_inf_nan=False)
     unit: str = Field(min_length=1)
     source_id: UUID | None = None
     locator: str | None = None
@@ -42,9 +44,9 @@ class Specification(BaseModel):
 class Composition(BaseModel):
     component: str = Field(min_length=1)
     material_process_id: UUID
-    mass_kg: float = Field(ge=0)
-    mass_low_kg: float | None = Field(default=None, ge=0)
-    mass_high_kg: float | None = Field(default=None, ge=0)
+    mass_kg: float = Field(ge=0, allow_inf_nan=False)
+    mass_low_kg: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    mass_high_kg: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     basis: str
     origin: str
     source_id: UUID | None = None
@@ -76,18 +78,21 @@ class VariantDraft(BaseModel):
     model: str
     variant: str
     model_year: int | None = None
-    kerb_weight_kg: float = Field(gt=0)
+    kerb_weight_kg: float = Field(gt=0, allow_inf_nan=False)
     sub_type: str | None = None
     specifications: list[Specification]
     composition: list[Composition]
     engine: str
     engine_version: str
     model_ref: str
+    model_content_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     boundary: str
     characterisation: str
 
     @model_validator(mode="after")
     def mass_balance(self) -> "VariantDraft":
+        if self.synthetic and self.model_ref != "synthetic-seven-stage-v1":
+            raise ValueError("unknown synthetic model reference")
         if abs(sum(item.mass_kg for item in self.composition) - self.kerb_weight_kg) > (
             0.03 * self.kerb_weight_kg
         ):
@@ -134,7 +139,7 @@ def ingest_variant(db: Connection, draft: VariantDraft) -> UUID:
         raise ValueError("composition references a missing or different-version material process")
     variant_id = mobius_uuid5(
         f"variant:{draft.dataset_version}:{draft.make}:{draft.model}:"
-        f"{draft.variant}:{draft.powertrain_code}"
+        f"{draft.variant}:{draft.powertrain_code}:{draft.model_year}"
     )
     db.execute(
         text("""
@@ -238,13 +243,15 @@ def ingest_variant(db: Connection, draft: VariantDraft) -> UUID:
     db.execute(
         text("""
             INSERT INTO mobius.vehicle_product_system
-              (variant_id, engine, engine_version, model_ref, boundary,
-               characterisation, synthetic)
+              (variant_id, engine, engine_version, model_ref, model_content_sha256,
+               boundary, characterisation, synthetic)
             VALUES (:variant, CAST(:engine AS mobius.engine_kind), :version,
-                    :model, :boundary, :characterisation, :synthetic)
+                    :model, :hash, :boundary, :characterisation, :synthetic)
             ON CONFLICT (variant_id) DO UPDATE SET
               engine = EXCLUDED.engine, engine_version = EXCLUDED.engine_version,
-              model_ref = EXCLUDED.model_ref, boundary = EXCLUDED.boundary,
+              model_ref = EXCLUDED.model_ref,
+              model_content_sha256 = EXCLUDED.model_content_sha256,
+              boundary = EXCLUDED.boundary,
               characterisation = EXCLUDED.characterisation,
               synthetic = EXCLUDED.synthetic
         """),
@@ -253,6 +260,7 @@ def ingest_variant(db: Connection, draft: VariantDraft) -> UUID:
             "engine": draft.engine,
             "version": draft.engine_version,
             "model": draft.model_ref,
+            "hash": SYNTHETIC_MODEL_SHA256 if draft.synthetic else draft.model_content_sha256,
             "boundary": draft.boundary,
             "characterisation": draft.characterisation,
             "synthetic": draft.synthetic,

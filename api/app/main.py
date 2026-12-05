@@ -34,8 +34,10 @@ def create_app(execution: ExecutionService | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.execution = execution or ExecutionService.production(
-        settings.database_url, settings.engine_timeout_s
+        settings.database_url, settings.engine_timeout_s, settings.engine
     )
+    if execution is None:
+        app.state.execution.max_attempts = settings.engine_retries + 1
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

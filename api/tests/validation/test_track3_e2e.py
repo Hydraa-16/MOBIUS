@@ -68,6 +68,19 @@ def test_complete_synthetic_workflow(monkeypatch: pytest.MonkeyPatch) -> None:
             coverage = client.get(f"/api/v1/variants/{variant_id}/coverage")
             assert coverage.status_code == 200, coverage.text
             assert coverage.json()["complete"], coverage.json()
+            invalid_scenario = scenario(label, full_chain=True)
+            assessed = client.get(
+                f"/api/v1/variants/{variant_id}/coverage",
+                params={"scenario": json.dumps(invalid_scenario)},
+            )
+            submitted = client.post(
+                "/api/v1/runs",
+                json={"variant_id": str(variant_id), "scenario": invalid_scenario},
+            )
+            assert assessed.json()["complete"] is False
+            assert {gap["code"] for gap in assessed.json()["gaps"]} >= {
+                submitted.json()["error"]["code"]
+            }
         created = []
         for variant_id in (ev_id, ice_id):
             response = client.post(
@@ -121,6 +134,10 @@ def test_complete_synthetic_workflow(monkeypatch: pytest.MonkeyPatch) -> None:
             compared["difference_kg_co2e"]
         )
         assert sensitivity.json()["bars"]
+        lifetime = next(bar for bar in sensitivity.json()["bars"] if bar["code"] == "lifetime_km")
+        slope = ev["per_km_kg_co2e"] - ice["per_km_kg_co2e"]
+        assert lifetime["low_difference"] == pytest.approx(-50_000 * slope)
+        assert lifetime["high_difference"] == pytest.approx(50_000 * slope)
         with engine.begin() as db:
             db.execute(
                 text("""UPDATE mobius.parameter SET base_value = 0.4
@@ -155,6 +172,19 @@ def test_complete_synthetic_workflow(monkeypatch: pytest.MonkeyPatch) -> None:
         )
         assert blocked.status_code == 422
         assert blocked.json()["error"]["code"] == "BOUNDARY_MISMATCH"
+        with engine.begin() as db:
+            db.execute(
+                text("""UPDATE mobius.parameter SET base_value = 0
+                        WHERE dataset_version_id = (SELECT id FROM mobius.dataset_version
+                                                    WHERE label = :label)
+                          AND code = 'eta_chg'"""),
+                {"label": label},
+            )
+        bad_effective = client.post(
+            "/api/v1/runs", json={"variant_id": str(ev_id), "scenario": scenario(label)}
+        )
+        assert bad_effective.status_code == 422
+        assert bad_effective.json()["error"]["code"] == "VALIDATION_ERROR"
         evidence_path = os.getenv("MOBIUS_E2E_EVIDENCE_PATH")
         if evidence_path:
             evidence = {

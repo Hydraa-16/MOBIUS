@@ -74,6 +74,31 @@ def test_claim_token_and_stale_recovery() -> None:
     engine.dispose()
 
 
+def test_claim_respects_engine_and_dataset_mode() -> None:
+    engine = create_engine(os.environ["MOBIUS_TEST_DATABASE_URL"])
+    with engine.begin() as db:
+        version, variant, _ = seed_synthetic(db, f"synthetic-mode-{uuid4()}")
+        run_id, _ = enqueue(db, version, variant, {"synthetic": True}, "numpy-fallback")
+        assert claim_next(db, engine="openlca-ipc", synthetic=False) is None
+        assert claim_next(db, engine="numpy-fallback", synthetic=False) is None
+        claim = claim_next(db, engine="numpy-fallback", synthetic=True)
+        assert claim is not None and claim.id == run_id
+        assert fail(db, claim, "TEST_CLEANUP", "mode claim complete")
+    engine.dispose()
+
+
+def test_global_engine_lock_prevents_parallel_claims() -> None:
+    engine = create_engine(os.environ["MOBIUS_TEST_DATABASE_URL"])
+    with engine.connect() as guard:
+        assert guard.execute(text("SELECT pg_try_advisory_lock(835329071)")).scalar_one()
+        try:
+            worker = ExecutionService(engine, SlowAdapter(), timeout_s=0.1)
+            assert worker.process_once() is False
+        finally:
+            guard.execute(text("SELECT pg_advisory_unlock(835329071)"))
+    engine.dispose()
+
+
 def test_two_connections_cannot_claim_the_same_run() -> None:
     engine = create_engine(os.environ["MOBIUS_TEST_DATABASE_URL"])
     label = f"synthetic-claim-race-{uuid4()}"

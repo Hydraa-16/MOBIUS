@@ -36,6 +36,7 @@ PARAMETERS = {
     "ncv": (40.0, 38.0, 42.0, "MJ/kg"),
     "density": (0.75, 0.72, 0.78, "kg/L"),
     "grid_decline_rate": (0.05, 0.02, 0.08, "fraction/year"),
+    "lifetime_km": (100000.0, 50000.0, 150000.0, "km"),
 }
 
 

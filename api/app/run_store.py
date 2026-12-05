@@ -46,7 +46,12 @@ def enqueue(
     return run_id, digest
 
 
-def claim_next(db: Connection, lease_seconds: float = 130) -> Claim | None:
+def claim_next(
+    db: Connection,
+    lease_seconds: float = 130,
+    engine: str | None = None,
+    synthetic: bool | None = None,
+) -> Claim | None:
     """Atomic FIFO claim; row lock and token prevent duplicate/late publication."""
     if lease_seconds <= 0:
         raise ValueError("lease_seconds must be positive")
@@ -54,8 +59,14 @@ def claim_next(db: Connection, lease_seconds: float = 130) -> Claim | None:
         db.execute(
             text("""
             WITH next_run AS (
-                SELECT id FROM mobius.calc_run WHERE status = 'queued'
-                ORDER BY created_at, id FOR UPDATE SKIP LOCKED LIMIT 1
+                SELECT r.id FROM mobius.calc_run r
+                JOIN mobius.dataset_version d ON d.id = r.dataset_version_id
+                WHERE r.status = 'queued'
+                  AND (CAST(:engine AS text) IS NULL OR r.engine::text = :engine)
+                  AND (CAST(:synthetic AS boolean) IS NULL
+                       OR (d.is_synthetic = :synthetic
+                           AND (r.snapshot->>'synthetic')::boolean = :synthetic))
+                ORDER BY r.created_at, r.id FOR UPDATE OF r SKIP LOCKED LIMIT 1
             )
             UPDATE mobius.calc_run r
             SET status = 'running', worker_token = gen_random_uuid(),
@@ -64,7 +75,7 @@ def claim_next(db: Connection, lease_seconds: float = 130) -> Claim | None:
             FROM next_run WHERE r.id = next_run.id
             RETURNING r.id, r.worker_token, r.attempt_count, r.snapshot
         """),
-            {"lease": lease_seconds},
+            {"lease": lease_seconds, "engine": engine, "synthetic": synthetic},
         )
         .mappings()
         .first()
@@ -187,5 +198,19 @@ def fail(db: Connection, claim: Claim, code: str, message: str) -> bool:
             "token": claim.token,
             "error": canonical_json({"code": code, "message": message}),
         },
+    ).scalar_one_or_none()
+    return updated is not None
+
+
+def retry(db: Connection, claim: Claim) -> bool:
+    """Requeue a transient failure only while the original lease still owns the row."""
+    updated = db.execute(
+        text("""
+            UPDATE mobius.calc_run SET status = 'queued', worker_token = NULL,
+                claimed_at = NULL, lease_until = NULL, error = NULL
+            WHERE id = :id AND status = 'running' AND worker_token = :token
+            RETURNING id
+        """),
+        {"id": claim.id, "token": claim.token},
     ).scalar_one_or_none()
     return updated is not None

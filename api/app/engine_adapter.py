@@ -13,6 +13,15 @@ from app.calc.use_phase import (
 )
 from app.engine.base import STAGES, EngineResult
 from app.engine.numpy_solver import MatrixModel, NumpyEngine
+from app.provenance.snapshot import snapshot_hash
+
+SYNTHETIC_MODEL_SHA256 = snapshot_hash(
+    {
+        "technology": "identity_7",
+        "characterisation": "ones_7",
+        "process_ids": [f"synthetic:{stage}" for stage in STAGES],
+    }
+)
 
 
 class CalculationError(Exception):
@@ -69,6 +78,8 @@ class SyntheticMatrixAdapter:
     def calculate(self, snapshot: dict[str, Any]) -> Calculated:
         if snapshot.get("model_ref") != "synthetic-seven-stage-v1":
             raise CalculationError("VERSION_MISMATCH", "Synthetic model reference changed")
+        if snapshot.get("model_content_sha256") != SYNTHETIC_MODEL_SHA256:
+            raise CalculationError("VERSION_MISMATCH", "Synthetic model content hash changed")
         scenario = snapshot["scenario"]
         params: dict[str, float] = snapshot["parameters"]
         specs: dict[str, float] = snapshot["specifications"]
@@ -78,10 +89,9 @@ class SyntheticMatrixAdapter:
         annual_km = even_distance(distance, years)
         if powertrain == "BEV":
             grid = params["grid_ef"]
-            decline = params.get("grid_decline_rate", 0.0)
-            if scenario["grid_scenario"] == "constant":
-                decline = 0.0
-            grid_series = [grid * (1 - decline) ** year for year in range(years)]
+            if scenario["grid_scenario"] not in {"constant", "user_defined"}:
+                raise CalculationError("SOURCE_REQUIRED", "Annual grid trajectory is unavailable")
+            grid_series = [grid] * years
             annual_use = [
                 use_phase_ev(
                     [km], [factor], params["eta_batt"], params["eta_chg"], params["lambda_td"]
