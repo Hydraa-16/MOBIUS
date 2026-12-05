@@ -1,0 +1,43 @@
+# Track 1 parameter. Value read from the primary source by the curator on 4 Dec 2026; verified by the curator.
+code: td_loss_share
+name: All-India transmission and distribution (T&D) loss share, FY 2023-24 (CEA General Review 2025)
+group: parameters
+value: 0.1763
+unit: fraction                         # source gives 17.63 per cent; 17.63 / 100 = 0.1763
+reference_period: FY2023-24
+source:
+  citation_key: cea-general-review-2025
+  locator: >-
+    Table 6.1 "All India Electrical Energy Generated, Purchased, Sold and Losses, Utilities, 2023-24",
+    Sl. No. 12 "Energy loss in transformation, transmission and distribution and unaccounted for (10-11)",
+    288884.97 GWh = 17.63 % of Sl. No. 10 (net energy available for supply, 1638976.96 GWh); PDF page 103.
+    Same figure in the chapter summary text, PDF page 102.
+  document_sha256: 843e17ef0fead03dadea76bdc445e6d987e51c2e755565b80d23e8eeccd6eb3b
+  licence: GOI-PUBLICATION
+quality:
+  source_type: government
+  verification: verified               # read from the primary source by the curator (team decision 4 Dec 2026: no second-person review)
+  origin: india
+  origin_geography: IN
+  origin_year: 2023
+  transformation: none
+  transformation_note: "Per cent converted to a fraction (17.63 / 100 = 0.1763). Recomputed: 288884.97 / 1638976.96 = 17.626 %."
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives:
+  - value: 0.1768
+    reference_period: FY2022-23
+    note: "Previous year, same CEA document (PDF page 102 text: 17.68% in FY 2022-23). RBI HSIS Table 148 gives 17.7 for 2022-23 (rbi-hsis-2025-table148), which agrees after rounding."
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null                      # not used: no second-person review (team decision 4 Dec 2026)
+reviewed_at: null
+notes: >-
+  Replaces the earlier RBI fallback (FY 2022-23, 0.177). YEAR GAP: grid factor base case is FY 2025-26,
+  this T&D share is FY 2023-24 (2 years); the abstract requires the gap to be shown on results.
+  Denominator check: the printed 17.63 % equals loss / Sl. 10 (energy available after exports), not
+  loss / Sl. 7 (which gives 17.51 %), although the summary text says "of the total available
+  electricity". Includes "unaccounted for" energy, as CEA defines T&D loss. This is not AT&C loss.
+  Cross-check: CEA "Growth of Electricity Sector in India from 1947-2025", Chart 29 data, PDF page 58,
+  also shows 17.63 for 2023-24.

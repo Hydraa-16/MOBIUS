@@ -1,0 +1,35 @@
+# Track 1 parameter draft. Value pending primary read.
+code: charging_efficiency
+name: EV charging efficiency, battery-side energy / wall-side energy, AC charging
+group: parameters
+value: null                            # PENDING
+unit: fraction
+reference_period: null
+source:
+  citation_key: null
+  locator: null
+  document_sha256: null
+  licence: null
+  candidates:
+    - "Idaho National Laboratory (2012), AVTA benchmark testing of the Chevrolet Volt onboard charger, INL/EXT-12-25761 (US; PROXY)."
+    - "Apostolaki-Iosifidou et al. (2017), measurement of power loss during EV charging and discharging, Energy (peer-reviewed; US; PROXY)."
+    - "Preferred if found: an Indian or Nexon.ev-specific measurement of wall-side vs battery-side energy."
+    - "ICCT (Bieker 2021) white paper, India appendix, PDF page 76: 'additional charging losses of 15%' applied to Indian BEVs. This is a MODEL ASSUMPTION by ICCT, not a measurement. Recomputed: wall = battery x 1.15 reproduces the reported 16.6 / 19.2 / 15.9 kWh/100 km, so implied efficiency = 1 / 1.15 = 0.870 (not 0.85). sha256 c09ab087..."
+    - "ICCT and IIT Roorkee (2025) review of Indian car LCAs, PDF page 11: only Bieker (2021) among six Indian studies included charging losses. Its stated factor of 1.34 does not match the recomputation above; cite the 2021 original, not the review. sha256 2b41d62a..."
+    - "NOT RECOMMENDED: IJMET 11(9) 2020 (Joseph and Joseph), Table 6 (85-91.4 %) is copied from another paper (its reference [14]); its weighted 85.56 % rests on an assumed 90/10 home/public split. Cite the original measurement instead if needed."
+quality:
+  source_type: peer_reviewed
+  verification: unverified
+  origin: foreign_or_generic
+  transformation: none
+  estimation_basis: measured
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  Abstract equation (2): wall-side energy = battery-side energy / charging efficiency. Record the
+  charging level (AC home wallbox vs DC) and voltage of each tested figure; the Nexon.ev case is
+  Indian 230 V single-phase AC. Values from the candidates have not been read yet.
