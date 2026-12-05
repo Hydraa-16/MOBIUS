@@ -1,8 +1,8 @@
-# Track 1 parameter draft. Legal text read from the primary source on 4 Dec 2026; base value is a team decision.
+# Track 1 parameter. Legal text read from the primary source on 4 Dec 2026; base value set by team decision 5 Dec 2026.
 code: e20_ethanol_share
 name: Ethanol share of E20 reference-scenario petrol blend, by volume
 group: parameters
-value: null                            # TEAM DECISION: the notification sets a maximum, not a fixed share
+value: 0.20                            # ASSUMPTION (team decision 5 Dec 2026): legal maximum used as the base case
 unit: fraction (v/v)
 reference_period: "2026"
 source:
@@ -16,12 +16,13 @@ source:
   licence: GOI-PUBLICATION
 quality:
   source_type: government
-  verification: unverified
+  verification: verified
   origin: india
   transformation: none
-  estimation_basis: measured
+  estimation_basis: estimated
+  estimation_method: "Team assumption: the legal upper limit (up to 20%) is taken as the share actually sold"
   publication_status: draft
-range: { low: null, high: 0.20, distribution: null }   # 0.20 is the legal upper limit from the source
+range: { low: null, high: 0.20, distribution: null }   # 0.20 is the legal upper limit; no source yet for a lower bound
 alternatives: []
 curated_by: "Track 1 · Susnata Mandal"
 reviewed_by: null
@@ -29,5 +30,5 @@ reviewed_at: null
 notes: >-
   The Gazette sets an upper limit ("up to twenty per cent"); it does not say what share is actually
   sold. Using 0.20 as the base case is therefore an ASSUMPTION to be agreed by the team and labelled
-  as such. The proviso allows other ethanol-blended petrol in special circumstances for specified
+  as such (done 5 Dec 2026). The proviso allows other ethanol-blended petrol in special circumstances for specified
   periods and regions. Ethanol density and NCV are further parameters, not yet sourced.

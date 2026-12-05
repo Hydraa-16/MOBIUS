@@ -1,9 +1,9 @@
 # Track 1 parameter. Range read from the primary sources by the curator on 4 Dec 2026.
-# BASE VALUE PENDING TEAM DECISION — see notes.
+# Base value: midpoint of the specification band, team decision 5 Dec 2026.
 code: petrol_density
 name: Density of motor gasoline (petrol, E0) at 15 °C, Indian specification limits
 group: parameters
-value: null                            # PENDING: team to choose the base value (see notes)
+value: 747.5                           # ESTIMATED: midpoint of 720-775 (team decision 5 Dec 2026)
 unit: kg/m3
 reference_period: "2017"               # IS 2796:2017
 source:
@@ -15,14 +15,14 @@ source:
   licence: OMC-PRODUCT-SPEC
 quality:
   source_type: industry
-  verification: unverified
+  verification: verified
   origin: india
   origin_geography: IN
   origin_year: 2017
-  transformation: none
-  transformation_note: null
-  estimation_basis: measured
-  estimation_method: null
+  transformation: derived
+  transformation_note: "Midpoint (720 + 775) / 2 = 747.5"
+  estimation_basis: estimated
+  estimation_method: "Midpoint of the IS 2796:2017 specification band; not a measured typical value"
   publication_status: draft
 range: { low: 720, high: 775, distribution: null }   # specification limits, not a measured spread
 alternatives:
@@ -37,7 +37,7 @@ reviewed_by: null
 reviewed_at: null
 notes: >-
   720–775 kg/m3 is the legal specification band, not a typical value. Options for the base value
-  (team decision): (a) midpoint 747.5 kg/m3 as an ESTIMATED value with the band as its range;
+  (team chose (a) on 5 Dec 2026): (a) midpoint 747.5 kg/m3 as an ESTIMATED value with the band as its range;
   (b) a measured typical value from a further source (e.g. PPAC), not yet found.
   For information only: with petrol_ncv 44.3 MJ/kg and petrol_co2_ef 69,300 kg CO2/TJ,
   720 / 747.5 / 775 kg/m3 give 2.2104 / 2.2948 / 2.3792 kg CO2 per litre of E0 (abstract: 2.21–2.38).

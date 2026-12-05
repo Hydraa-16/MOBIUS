@@ -1,0 +1,31 @@
+# Track 1 parameter. Value read from the primary source by the curator on 5 Dec 2026.
+code: lifetime_km
+name: Vehicle lifetime distance for the use phase (functional unit)
+group: parameters
+value: 150000
+unit: km
+reference_period: "2026"
+source:
+  citation_key: teri-2026-lca-rating
+  locator: "Maintenance assumptions paragraph: 'lifetime of 150,000 km or 15 years' (used for tyre replacements); PDF page 59"
+  document_sha256: 2b95c18b7a3de3a19b80032235ad12b0ad917251aab855f9e54a65c9fc916f98
+  licence: TERI-PUBLICATION
+quality:
+  source_type: industry
+  verification: verified
+  origin: india
+  origin_geography: IN
+  origin_year: 2026
+  transformation: none
+  estimation_basis: estimated
+  estimation_method: "Rating-framework assumption by TERI"
+  publication_status: draft
+range: { low: 150000, high: 200000, distribution: null }   # sensitivity cases 188,000 and 200,000 km set by the team; sources for these still to be recorded
+alternatives: []
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  Round 1 commitment: 150,000 km over 15 years. TERI states both figures on the same page;
+  10,000 km a year is INFERENCE (150,000 / 15). Context: Guttikunda reports national high-survival service lives of 16 years
+  for regular cars and 15 for SUVs; not recorded as a separate parameter yet.
