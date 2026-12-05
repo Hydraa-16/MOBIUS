@@ -32,8 +32,41 @@ function runCache(): Plugin {
   };
 }
 
+/**
+ * Backup car images (carimage.dev) need a Bearer key that must never reach the browser. In dev, set
+ * CARIMAGE_DEV_KEY and this forwards /carimage-dev?make=…&model=… to the API with the key attached.
+ * Production needs the same forwarding in its web server; see web/README.md.
+ */
+function carImageDevProxy(): Plugin {
+  return {
+    name: "mobius-carimage-dev-proxy",
+    config() {
+      return process.env.CARIMAGE_DEV_KEY ? { define: { "import.meta.env.VITE_CARIMAGE_DEV_PROXY": JSON.stringify("/carimage-dev") } } : {};
+    },
+    configureServer(server) {
+      const key = process.env.CARIMAGE_DEV_KEY;
+      if (!key) return;
+      server.middlewares.use("/carimage-dev", async (req, res) => {
+        const q = new URLSearchParams((req.url ?? "").split("?")[1] ?? "");
+        const allowed = new URLSearchParams();
+        for (const k of ["make", "model", "year", "view", "color", "width"]) if (q.get(k)) allowed.set(k, q.get(k)!);
+        try {
+          const r = await fetch(`https://carimage.dev/api/v1/images/car?${allowed}`, { headers: { Authorization: `Bearer ${key}` } });
+          res.statusCode = r.status;
+          res.setHeader("content-type", r.headers.get("content-type") ?? "application/octet-stream");
+          res.setHeader("cache-control", "public, max-age=86400");
+          res.end(Buffer.from(await r.arrayBuffer()));
+        } catch {
+          res.statusCode = 502;
+          res.end();
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), runCache()],
+  plugins: [react(), runCache(), carImageDevProxy()],
   resolve: { alias: { "@": resolve(__dirname, "src") } },
   server: {
     host: true,

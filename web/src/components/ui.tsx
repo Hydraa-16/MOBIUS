@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import type { DataMode, PairStatus, ParameterStatus, QualityFields } from "../api/types";
 import { PAIR_STATUS_LABEL } from "../lib/labels";
@@ -240,6 +241,7 @@ export function Tabs<T extends string>({
   label: string;
   segmented?: boolean;
 }) {
+  const id = useId();
   return (
     <div className={segmented ? "segmented" : "tabs"} role={segmented ? "radiogroup" : "tablist"} aria-label={label}>
       {items.map((it) => (
@@ -266,6 +268,9 @@ export function Tabs<T extends string>({
           }}
         >
           {it.label}
+          {value === it.value && (
+            <motion.span layoutId={`tab-ink-${id}`} className={segmented ? "seg-pill" : "tab-ink"} transition={{ type: "spring", stiffness: 420, damping: 36 }} aria-hidden="true" />
+          )}
         </button>
       ))}
     </div>

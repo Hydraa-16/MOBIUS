@@ -81,17 +81,6 @@ body::after {
   z-index: -2;
   pointer-events: none;
 }
-.pixel-liquid {
-  position: relative;
-  overflow: hidden;
-}
-.pixel-liquid-content {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-}
-
 h1,
 h2,
 h3,
@@ -203,4 +192,24 @@ h1[tabindex="-1"]:focus {
 /* The hidden attribute always wins over component display rules (accordions, groups). */
 [hidden] {
   display: none !important;
+}
+
+/* Dither motif: a corner of ordered dots in the accent, fading out, so cards carry the same printed
+   texture as the hero and the page field. Add .dither-dots to any positioned card. */
+.dither-dots {
+  position: relative;
+  isolation: isolate;
+}
+.dither-dots::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 60%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot, color-mix(in srgb, var(--tone, var(--accent)) 30%, transparent)) 1px, transparent 1.3px);
+  background-size: 5px 5px;
+  -webkit-mask-image: radial-gradient(ellipse 100% 90% at 100% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse 100% 90% at 100% 0%, #000 0%, transparent 70%);
 }

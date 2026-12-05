@@ -9,6 +9,44 @@ import { displayName } from "../../lib/names";
 import { ResultsCanvas } from "./ResultsCanvas";
 import { DataTab, ParametersTab, ScenarioTab, VehiclesTab } from "./tabs";
 import { TABS, useSimulation, type Simulation, type TabId } from "./useSimulation";
+import { SwapPanel } from "../../components/animate/primitives";
+
+/** What each step decides, in plain words, and what it hands on to. */
+const GUIDE: Record<Exclude<TabId, "results">, { does: string; next: string }> = {
+  vehicles: { does: "Pick what to compare: a segment, a body type and up to two variants.", next: "Then set the conditions both vehicles share." },
+  scenario: { does: "Set the world both vehicles live in: grid, fuel blend and battery choices apply to both equally.", next: "Then check which inputs still have no source." },
+  data: { does: "Inputs with no source are listed here. Fill each with an explicit assumption, or leave the run blocked.", next: "Then fine-tune any sourced value you know better." },
+  parameters: { does: "Every value starts at its sourced base. Move one and it is counted as adjusted in the summary.", next: "Then run the scenario to see the answer." },
+};
+
+/**
+ * The loop at the top of each step: the MOBIUS mark fills as steps are done, so a first-time
+ * visitor always sees where they are, what this screen decides and what comes next.
+ */
+function StepGuide({ sim, active }: { sim: Simulation; active: Exclude<TabId, "results"> }) {
+  const t = TABS.find((x) => x.id === active)!;
+  const done = TABS.filter((x) => sim.tabState[x.id] === "done").length;
+  const g = GUIDE[active];
+  const C = 2 * Math.PI * 21;
+  return (
+    <div className="step-guide dither-dots">
+      <span className="step-guide-loop" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="21" className="track" />
+          <circle cx="24" cy="24" r="21" className="fill" strokeDasharray={C} strokeDashoffset={C * (1 - done / TABS.length)} />
+        </svg>
+        <img src="/brand/mark-64.png" alt="" width={28} height={28} />
+      </span>
+      <span className="step-guide-text">
+        <span className="step-guide-kicker">
+          Step {t.n} of {TABS.length} · {done} of {TABS.length} ready
+        </span>
+        <span className="step-guide-does">{g.does}</span>
+        <span className="step-guide-next">{g.next}</span>
+      </span>
+    </div>
+  );
+}
 
 /** Marks the shell while the phone run bar exists, so the top bar can drop its duplicate status. */
 function HasRunbar() {
@@ -204,7 +242,7 @@ export function Cockpit() {
     // jsdom and some embedded webviews have no scrollIntoView; navigation still works without it.
     if (typeof main.current?.scrollIntoView === "function") main.current.scrollIntoView({ block: "start", behavior: "smooth" });
     // Land keyboard and screen-reader users on the new step's question, not back at the top of the page.
-    window.setTimeout(() => main.current?.querySelector<HTMLElement>(".tab-panel h2")?.focus(), 0);
+    window.setTimeout(() => main.current?.querySelector<HTMLElement>(`[data-panel="${t}"] .tab-panel h2`)?.focus({ preventScroll: true }), 0);
   };
   const onRun = async () => {
     if (await sim.run()) nav("/app?step=results");
@@ -249,18 +287,19 @@ export function Cockpit() {
               </Banner>
             )}
             {active === "results" ? (
-              <div key="results" className="panel-in" data-dir="fwd">
-              <ResultsCanvas onRun={onRun} canRun={sim.canRun} running={sim.running} hasVehicles={sim.variants.length > 0} onEdit={go} />
-              </div>
+              <SwapPanel id="results" dir={1}>
+                <ResultsCanvas onRun={onRun} canRun={sim.canRun} running={sim.running} hasVehicles={sim.variants.length > 0} onEdit={go} />
+              </SwapPanel>
             ) : (
               <div className="sim-layout">
                 <div className="glass sim-main" role="tabpanel" aria-label={TABS[idx].label}>
-                  <div key={active} className="panel-in" data-dir={dir}>
+                  <StepGuide sim={sim} active={active} />
+                  <SwapPanel id={active} dir={dir === "fwd" ? 1 : -1}>
                     {active === "vehicles" && <VehiclesTab />}
                     {active === "scenario" && <ScenarioTab sim={sim} />}
                     {active === "data" && <DataTab sim={sim} />}
                     {active === "parameters" && <ParametersTab sim={sim} />}
-                  </div>
+                  </SwapPanel>
                   <div className="step-nav">
                     {prev ? (
                       <button className="btn btn-glass" onClick={() => go(prev.id)}>

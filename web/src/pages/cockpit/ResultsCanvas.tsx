@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { QualityFields, RunResult } from "../../api/types";
 import { Breakeven, outcomeText } from "../../components/charts/Breakeven";
@@ -15,6 +15,7 @@ import { km, mass, num, pct, shortHash, tonnes } from "../../lib/format";
 import { GRID_LABEL, STAGE_LABEL } from "../../lib/labels";
 import { FIELD_LABEL, VALUE_LABEL } from "../../lib/quality";
 import { useRunBundle, type RunBundle } from "../results/useRunBundle";
+import { CountingNumber, Reveal, SwapPanel } from "../../components/animate/primitives";
 
 type Tab = "overview" | "sensitivity" | "inputs" | "assumptions";
 const TABS: { value: Tab; label: string }[] = [
@@ -66,25 +67,61 @@ function RunContext({ b, onEdit }: { b: RunBundle; onEdit?: (tab: "scenario" | "
   );
 }
 
-// ------------------------------------------------------------------ ledger
-/** Figures count up from zero when a run lands, so a new result is noticed. Off under reduced motion. */
-function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
-  const [shown, setShown] = useState(value);
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return setShown(value);
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / 700);
-      setShown(value * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-  return <>{format(shown)}</>;
+// ------------------------------------------------------------------ verdict
+/**
+ * The answer in one sentence, before any chart: which vehicle emits less over the lifetime, by how much,
+ * and how much of that answer rests on the user's own assumptions. Every figure comes from the run.
+ */
+function Verdict({ b }: { b: RunBundle }) {
+  const c = b.comparison;
+  const r0 = b.results[0];
+  const km0 = km(r0.lifetime_km);
+  const assumed = r0.scenario.user_assumptions.length;
+  const illustrative = b.results.some((r) => r.illustrative);
+  const ev = b.variants.find((v) => v.powertrain_code === "BEV");
+  const ice = b.variants.find((v) => v.powertrain_code !== "BEV");
+  let headline: ReactNode;
+  if (b.results.length === 1) {
+    headline = (
+      <>
+        Over {km0}, the {b.names[r0.variant_id]} emits <strong className="num">{tonnes(r0.total_kg_co2e)} t CO2e</strong> across seven lifecycle stages.
+      </>
+    );
+  } else if (!c || !c.comparable || !ev || !ice) {
+    headline = <>These two vehicles cannot be compared directly{c?.reasons.length ? `: ${c.reasons.join(" ")}` : "."}</>;
+  } else {
+    const d = c.difference_kg_co2e;
+    const lower = d < 0 ? ev : ice;
+    const higher = d < 0 ? ice : ev;
+    headline =
+      Math.abs(d) < 1
+        ? <>Over {km0}, the {b.names[ev.id]} and the {b.names[ice.id]} emit about the same.</>
+        : (
+          <>
+            Over {km0}, the <strong>{b.names[lower.id]}</strong> emits{" "}
+            <strong className="num">{tonnes(Math.abs(d))} t CO2e less</strong> than the {b.names[higher.id]}.
+          </>
+        );
+  }
+  return (
+    <Reveal onMount className="glass verdict dither-dots" aria-live="polite">
+      <img className="verdict-mark" src="/brand/mark-64.png" alt="" width={40} height={40} />
+      <div className="verdict-body">
+        <span className="verdict-kicker">What this run says</span>
+        <p className="verdict-line">{headline}</p>
+        <p className="verdict-sub">
+          {c?.comparable && <>{outcomeText(c.breakeven)}. </>}
+          {assumed > 0
+            ? `${assumed} input${assumed === 1 ? " is" : "s are"} your own assumption${assumed === 1 ? "" : "s"}, so this is an exploratory answer.`
+            : "Every input has a source on record."}
+          {illustrative && " Illustrative data: not MOBIUS results, do not quote."}
+        </p>
+      </div>
+    </Reveal>
+  );
 }
 
+// ------------------------------------------------------------------ ledger
 function Provenance({ r, name }: { r: RunResult; name: string }) {
   const { inspect } = useInspector();
   return (
@@ -114,7 +151,7 @@ function Ledger({ b, stale }: { b: RunBundle; stale: boolean }) {
             {b.names[r.variant_id]} · lifecycle
           </span>
           <span className="value num">
-            <CountUp value={r.total_kg_co2e} format={tonnes} />
+            <CountingNumber value={r.total_kg_co2e} format={tonnes} />
             <small>t CO2e</small>
           </span>
           <span className="sub">
@@ -138,7 +175,7 @@ function Ledger({ b, stale }: { b: RunBundle; stale: boolean }) {
               <>
                 <span className="value num">
                   {c.difference_kg_co2e > 0 ? "+" : c.difference_kg_co2e < 0 ? "−" : ""}
-                  <CountUp value={Math.abs(c.difference_kg_co2e)} format={tonnes} />
+                  <CountingNumber value={Math.abs(c.difference_kg_co2e)} format={tonnes} />
                   <small>t CO2e</small>
                 </span>
                 <span className="sub">Conditional on grid, efficiency, battery factor and lifetime.</span>
@@ -451,6 +488,11 @@ export function ResultsCanvas({ onRun, canRun, running, hasVehicles, onEdit }: {
       return n;
     }, { replace: true });
   const bundle = useRunBundle(state.runIds);
+  const tabIdx = TABS.findIndex((t) => t.value === tab);
+  const prevTab = useRef(tabIdx);
+  useEffect(() => {
+    prevTab.current = tabIdx;
+  }, [tabIdx]);
 
   if (!hasVehicles)
     return (
@@ -514,14 +556,17 @@ export function ResultsCanvas({ onRun, canRun, running, hasVehicles, onEdit }: {
         </Panel>
       ) : (
         <>
+          <Verdict b={b} />
           <RunContext b={b} onEdit={onEdit} />
           <Ledger b={b} stale={stale} />
           <Tabs label="Result views" value={tab} onChange={setTab} items={TABS} />
           <div role="tabpanel" aria-label={TABS.find((t) => t.value === tab)?.label}>
-            {tab === "overview" && <Overview b={b} stale={stale} onSensitivity={() => setTab("sensitivity")} />}
-            {tab === "sensitivity" && <Sensitivity b={b} />}
-            {tab === "inputs" && <Inputs b={b} />}
-            {tab === "assumptions" && <Assumptions b={b} />}
+            <SwapPanel id={tab} dir={TABS.findIndex((t) => t.value === tab) >= prevTab.current ? 1 : -1}>
+              {tab === "overview" && <Overview b={b} stale={stale} onSensitivity={() => setTab("sensitivity")} />}
+              {tab === "sensitivity" && <Sensitivity b={b} />}
+              {tab === "inputs" && <Inputs b={b} />}
+              {tab === "assumptions" && <Assumptions b={b} />}
+            </SwapPanel>
           </div>
         </>
       )}

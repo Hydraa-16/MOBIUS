@@ -1,10 +1,12 @@
-import { useState, type KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
+import type { Variant } from "../../api/types";
 import { Icon } from "../../components/Icon";
 import { useAssessment } from "../../context/AssessmentContext";
 import { useCatalog } from "../../context/CatalogContext";
 import { useData } from "../../context/DataContext";
 import { EXAMPLES } from "../../data/examples";
 import { VEHICLE_PHOTOS } from "../../data/vehiclePhotos";
+import { CarImage } from "../../components/CarImage";
 import { FU_LABEL, POWERTRAIN_SHORT } from "../../lib/labels";
 import { displayName } from "../../lib/names";
 
@@ -25,17 +27,8 @@ function rove(e: KeyboardEvent<HTMLElement>) {
   next.click();
 }
 
-function VehicleThumb({ powertrain, alt }: { powertrain: string; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  const photo = VEHICLE_PHOTOS[powertrain];
-  if (!photo || failed) {
-    return (
-      <span className="vehicle-photo-fallback" aria-hidden="true">
-        <Icon name="CAR" />
-      </span>
-    );
-  }
-  return <img className="vehicle-photo" src={photo.tile} alt={alt} width={1200} height={675} onError={() => setFailed(true)} />;
+function VehicleThumb({ v, alt }: { v: Variant; alt: string }) {
+  return <CarImage className="vehicle-photo" query={{ make: v.make, model: v.model, year: v.model_year, powertrain: v.powertrain_code, tile: true }} alt={alt} width={1200} height={675} />;
 }
 
 /** Step 1: segment → subcategory → variant, inline. Only Tier A pairs with variants can be chosen. */
@@ -175,7 +168,7 @@ export function VehicleStep() {
                       onClick={() => toggleVariant(v.id)}
                     >
                       <span className="vcard-photo">
-                        <VehicleThumb powertrain={v.powertrain_code} alt={`${v.make} ${displayName(v)} reference photo`} />
+                        <VehicleThumb v={v} alt={`${v.make} ${displayName(v)} reference photo`} />
                       </span>
                       <span className="vcard-body">
                         <span className="vcard-top">

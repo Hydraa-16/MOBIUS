@@ -415,8 +415,7 @@
 .tabs .tab[aria-selected="true"] {
   color: var(--ink);
 }
-.tabs .tab[aria-selected="true"]::after {
-  content: "";
+.tab-ink {
   position: absolute;
   left: 10px;
   right: 10px;
@@ -444,11 +443,22 @@
   border-color: var(--edge-strong);
   color: var(--ink);
 }
+.segmented .tab {
+  isolation: isolate;
+}
 .segmented .tab[aria-checked="true"] {
-  border-color: var(--selected-edge);
-  box-shadow: inset 0 0 0 0.5px var(--selected-edge);
-  background: var(--selected-bg);
+  border-color: transparent;
   color: var(--ink);
+}
+/* The selected pill glides between options (motion layoutId). */
+.seg-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--selected-edge);
+  border-radius: inherit;
+  background: var(--selected-bg);
+  box-shadow: inset 0 0 0 0.5px var(--selected-edge);
 }
 .segmented .tab:disabled {
   opacity: 0.4;

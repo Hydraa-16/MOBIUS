@@ -1,8 +1,8 @@
 // Fixtures for the ILLUSTRATIVE data source.
 //
 // Parameter values below are the Round 1 methodology's documented inputs (docs/methodology.md
-// §2.2, §7.1–7.2), each with its cited source. None is VERIFIED yet: two-person review happens in
-// Phase 2. Values marked source_required are real open gaps from the methodology.
+// §2.2, §7.1–7.2), each with its cited source. None is VERIFIED in this fixture; verification is a curator's
+// primary-source read (team decision, 4 Dec). Values marked source_required are real open gaps from the methodology.
 import type {
   Coverage,
   Pair,

@@ -280,24 +280,6 @@
     transform: translateY(8px);
   }
 }
-.panel-in {
-  animation: panel-fwd 420ms var(--ease) both;
-}
-.panel-in[data-dir="back"] {
-  animation-name: panel-back;
-}
-@keyframes panel-fwd {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
-  }
-}
-@keyframes panel-back {
-  from {
-    opacity: 0;
-    transform: translateX(-18px);
-  }
-}
 .value-flash {
   border-radius: 6px;
   animation: value-flash 900ms var(--ease);
@@ -580,7 +562,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .route-in,
-  .panel-in,
   .value-flash,
   .step-tab[aria-current="step"] .step-tab-num,
   .run-status .dot::after,

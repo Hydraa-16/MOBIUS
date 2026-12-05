@@ -174,7 +174,7 @@ export function RunSteps() {
 /* ---------------------------------------------------------------- who it is for */
 const AUDIENCES: { icon: IconName; who: string; job: string }[] = [
   { icon: "methodology", who: "Policy and research analysts", job: "Test how India-specific assumptions change an EV and petrol comparison, and see how much of each answer rests on proxy data." },
-  { icon: "curator", who: "Data curators", job: "Read each value from its source page, record six quality fields, and hold back anything without a licence or a second reviewer." },
+  { icon: "curator", who: "Data curators", job: "Read each value from its source page, record six quality fields, and hold back anything without a licence or a primary-source read." },
   { icon: "layers", who: "OEM and supplier ESG teams", job: "Find the stage and material hotspots for a vehicle, with every factor open at its source." },
 ];
 
