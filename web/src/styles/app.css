@@ -1953,7 +1953,945 @@ tr.clickable:focus-visible .db-open svg {
 /* Phones hide the mode pill (the strip states the mode), so a capsule holding only that pill would be an
    empty outline under the title. */
 @media (max-width: 640px) {
-  .status-capsule:has(> .mode-pill:only-child) {
+  .topbar .end .mode-seg {
     display: none;
   }
+  .status-capsule:has(> .mode-seg:only-child) {
+    display: none;
+  }
+}
+
+/* ================================================================ sidebar (6 Dec)
+   The scenario card names each vehicle in its powertrain hue and says where the run stands;
+   collapsed, every icon shows its label on hover or focus and the Simulation icon carries the run
+   state as a dot; light and dark sit side by side so the current theme is visible, not implied. */
+.shell .scenario-card {
+  gap: 8px;
+  margin-bottom: 4px;
+  padding: 12px 12px 10px;
+  background: var(--layer-card);
+}
+.shell .scenario-card[data-tone="good"] {
+  background: color-mix(in srgb, var(--good) 6%, var(--layer-card));
+}
+.shell .scenario-card[data-tone="stale"] {
+  background: color-mix(in srgb, var(--warn) 8%, var(--layer-card));
+}
+.shell .scenario-card strong {
+  font-family: var(--font);
+  font-style: normal;
+  font-weight: 620;
+  font-size: var(--t-14);
+}
+.scenario-card-cars {
+  display: grid;
+  gap: 5px;
+}
+.scenario-card-car {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--t-14);
+  font-weight: 620;
+  color: var(--ink);
+}
+.scenario-card-car > i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--hue, var(--ink-3));
+}
+.scenario-card-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shell .scenario-card-status {
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+}
+.shell .scenario-card-status svg {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--ink-3);
+  transition: transform var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.shell .scenario-card:hover .scenario-card-status svg {
+  color: var(--ink);
+  transform: translateX(2px);
+}
+
+.nav-badge {
+  display: none;
+}
+.shell.is-nav-collapsed .nav-badge {
+  display: block;
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 0 2px var(--layer-nav);
+}
+.shell.is-nav-collapsed .nav-badge[data-tone="stale"] {
+  background: var(--warn);
+}
+
+.theme-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.theme-switch button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--t-12);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.theme-switch button svg {
+  width: 15px;
+  height: 15px;
+}
+.theme-switch button:hover {
+  color: var(--ink);
+}
+.theme-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--layer-card);
+  border-color: var(--edge);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  cursor: default;
+}
+.theme-switch button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.shell.is-nav-collapsed .theme-switch {
+  grid-template-columns: 1fr;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.shell.is-nav-collapsed .theme-switch button[aria-pressed="true"] {
+  display: none;
+}
+.shell.is-nav-collapsed .theme-switch button {
+  width: 48px;
+  height: 44px;
+  border-radius: var(--r-sm);
+}
+.shell.is-nav-collapsed .theme-switch button:hover {
+  background: var(--control-bg-hover);
+}
+.shell.is-nav-collapsed .theme-switch button span {
+  display: none;
+}
+.shell.is-nav-collapsed .theme-switch button svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (min-width: 901px) {
+  .shell.is-nav-collapsed .nav {
+    z-index: 40;
+  }
+  .shell.is-nav-collapsed .nav-link[data-tip]::after,
+  .shell.is-nav-collapsed .theme-switch button::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% + 14px);
+    top: 50%;
+    z-index: 50;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: var(--t-12);
+    font-weight: 560;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-4px, -50%);
+    transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+  }
+  .shell.is-nav-collapsed .nav-link[data-tip]:is(:hover, :focus-visible)::after,
+  .shell.is-nav-collapsed .theme-switch button:is(:hover, :focus-visible)::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell .scenario-card-status svg,
+  .shell.is-nav-collapsed .nav-link[data-tip]::after,
+  .shell.is-nav-collapsed .theme-switch button::after {
+    transition: none;
+  }
+}
+
+/* ================================================================ top bar (6 Dec)
+   The mode and what it means share one segment of the status capsule instead of a loose line beside
+   it. Scrolled past the head of the page, the bar tightens: the breadcrumb folds away and the title
+   and step pills shrink, so more of the work stays on screen. */
+.mode-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding-right: 12px;
+}
+.status-capsule .mode-seg .mode-pill {
+  padding-right: 8px;
+}
+.mode-seg .mode-note {
+  font-family: var(--font);
+  font-size: var(--t-12);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+.status-capsule .btn {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.status-capsule .btn:hover {
+  background: var(--control-bg-hover);
+}
+@media (max-width: 1100px) {
+  .mode-seg {
+    padding-right: 0;
+  }
+}
+
+@media (min-width: 901px) {
+  .shell .topbar-row,
+  .shell .topbar .crumbs,
+  .shell .topbar .title h1,
+  .shell .topbar-below,
+  .shell .topbar-below .step-tab {
+    transition:
+      min-height 320ms var(--ease),
+      padding 320ms var(--ease),
+      max-height 320ms var(--ease),
+      opacity 220ms var(--ease),
+      font-size 320ms var(--ease);
+  }
+  .shell.is-compact .topbar-row {
+    min-height: 58px;
+    padding-block: 8px;
+  }
+  .shell.is-compact .topbar .crumbs {
+    max-height: 0;
+    opacity: 0;
+  }
+  .shell.is-compact .topbar .title h1 {
+    font-size: 1.25rem;
+  }
+  .shell.is-compact .topbar-below {
+    padding-block: 2px 6px;
+  }
+  .shell.is-compact .topbar-below .step-tab {
+    padding-block: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell .topbar-row,
+  .shell .topbar .crumbs,
+  .shell .topbar .title h1,
+  .shell .topbar-below,
+  .shell .topbar-below .step-tab {
+    transition: none;
+  }
+}
+/* Sticky panels follow the bar's measured height (set by TopBar) rather than a fixed token. */
+@media (min-width: 901px) {
+  .shell .summary {
+    top: calc(var(--topbar-live, 76px) + 24px);
+  }
+  .shell .param-nav {
+    top: calc(var(--topbar-live, 76px) + 40px);
+  }
+}
+
+/* ================================================================ cards (6 Dec)
+   One card anatomy across the workspace: a rounded-square icon tile in the card's hue beside its
+   label, the figure under it, one line of context, and any footer pinned to the bottom so a row of
+   cards lines up. Choice cards share rows across the group (subgrid), so drawings, sentences and
+   source tags sit on the same lines even when one title wraps. */
+.shell .hero-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 14px;
+}
+.shell .hero-metric > * {
+  grid-column: auto;
+}
+.hero-metric-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 4px;
+}
+.shell .hero-icon {
+  flex: none;
+  grid-row: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.shell .hero-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.shell .hero-metric .value {
+  font-size: 2rem;
+}
+.shell .hero-metric .value.value-text {
+  font-size: var(--t-18);
+  line-height: 1.3;
+}
+.shell .hero-metric .sub {
+  line-height: 1.45;
+}
+.shell .hero-metric .hero-hash {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.shell .hero-metric[data-hue] {
+  border-top-width: 1px;
+  border-top-color: var(--edge);
+}
+
+.shell .choice-grid {
+  row-gap: 10px;
+}
+.shell .choice-grid > .choice-card {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  row-gap: 12px;
+  align-content: start;
+}
+.shell .choice-grid > .choice-card > .choice-tag {
+  align-self: end;
+  justify-self: start;
+}
+
+.shell .summary dd {
+  font-size: var(--t-14);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* ================================================================ top bar, round 2 (6 Dec)
+   The Simulation title carries the pair being compared instead of a breadcrumb that repeated it.
+   The step row becomes a full-width progress line: each step owns an equal share of the width with a
+   bar along its top edge (sage when done or current, amber when it needs input, grey ahead), so the
+   row reads as progress through the setup instead of a pill track floating in an empty strip. */
+.topbar-sub {
+  margin: 3px 0 0;
+  font-size: var(--t-13);
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 22px;
+}
+.topbar-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-car {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.topbar-car > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--hue, var(--ink-3));
+}
+.topbar-vs {
+  font-size: var(--t-12);
+  color: var(--ink-3);
+}
+
+@media (min-width: 901px) {
+  .shell .topbar-sub {
+    transition: max-height 320ms var(--ease), opacity 220ms var(--ease), margin 320ms var(--ease);
+  }
+  .shell.is-compact .topbar-sub {
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+  }
+
+  .shell .topbar-below {
+    padding: 0 24px;
+    border-top: 1px solid var(--edge);
+    background: transparent;
+  }
+  .shell .topbar-below .step-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  .shell .topbar-below .step-tab,
+  .shell .topbar-below .step-tab:last-child {
+    position: relative;
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px 4px 14px 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .shell .topbar-below .step-tab::before,
+  .shell .topbar-below .step-tab + .step-tab::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 3px;
+    margin: 0;
+    border-radius: 0 0 3px 3px;
+    background: var(--edge-strong);
+    order: 0;
+    transition: background 300ms var(--ease);
+  }
+  .shell .topbar-below .step-tab[data-state="done"]::before {
+    background: color-mix(in srgb, var(--sage) 55%, transparent);
+  }
+  .shell .topbar-below .step-tab[aria-current="step"]::before {
+    background: var(--sage);
+  }
+  .shell .topbar-below .step-tab[data-state="attention"]::before {
+    background: var(--warn);
+  }
+  .shell .topbar-below .step-tab:hover:not([aria-disabled="true"]) {
+    background: none;
+    color: var(--ink);
+  }
+  .shell .topbar-below .step-tab:hover:not([aria-disabled="true"]):not([aria-current="step"])::before {
+    background: var(--ink-3);
+  }
+  .shell .topbar-below .step-tab[aria-current="step"] {
+    background: none;
+    box-shadow: none;
+  }
+  .shell .topbar-below .step-tab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shell.is-compact .topbar-below {
+    padding-block: 0;
+  }
+  .shell.is-compact .topbar-below .step-tab {
+    padding-block: 9px;
+  }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .shell .topbar-sub,
+  .shell .topbar-below .step-tab::before {
+    transition: none;
+  }
+}
+
+/* ================================================================ results (6 Dec)
+   Controls live in the header of the panel they change; chart notes hang under their chart; side by
+   side panels keep their own height instead of stretching to the tallest. */
+.panel-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.chart-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 0;
+  padding: 0 20px;
+  font-size: var(--t-12);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.chart-caption svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+.shell .assumptions-grid {
+  align-items: start;
+}
+.shell .hero-metric .hero-hash {
+  align-self: flex-start;
+}
+
+/* ================================================================ methodology (6 Dec)
+   A side list tracks the section being read; the boundary diagram shows which stages are fixed and
+   which grow with distance (the split the breakeven uses); equations are typeset, not monospace
+   strings, and pointing at a symbol lights it in every equation and in the symbol table. */
+.method-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 212px;
+  gap: 12px;
+  align-items: start;
+}
+.method-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.method-main > *,
+.method-layout > * {
+  min-width: 0;
+}
+.method-anchor {
+  scroll-margin-top: calc(var(--topbar-live, 76px) + 24px);
+}
+.method-toc {
+  position: sticky;
+  top: calc(var(--topbar-live, 76px) + 24px);
+  display: grid;
+  gap: 8px;
+  padding: 16px 12px 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-lg);
+  background: var(--layer-card);
+}
+.method-toc-label {
+  padding: 0 8px 2px;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.method-toc ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.method-toc a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  color: var(--ink-3);
+  font-size: var(--t-13);
+  font-weight: 560;
+  text-decoration: none;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.method-toc a:hover {
+  color: var(--ink);
+  background: var(--control-bg-hover);
+}
+.method-toc a[aria-current="location"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--hue-battery) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--hue-battery);
+}
+.method-toc a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.method-toc-n {
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  color: var(--ink-3);
+}
+.method-toc a.method-toc-doc {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  font-size: var(--t-12);
+}
+.method-toc-doc svg {
+  width: 13px;
+  height: 13px;
+}
+
+.method-frame-item dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.method-frame-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.method-frame-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.method-boundary-grid {
+  display: grid;
+  gap: 14px;
+  min-width: 830px;
+}
+.method-boundary-grid .method-boundary {
+  min-width: 0;
+}
+.method-groups {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(110px, 1fr));
+}
+.method-group {
+  --g: var(--ink-3);
+  position: relative;
+  margin: 0 8px;
+  padding: 7px 4px 0;
+  border-top: 2px solid var(--g);
+  font-size: var(--t-11);
+  text-align: center;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.method-group::before,
+.method-group::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 7px;
+  background: var(--g);
+}
+.method-group::before {
+  left: 0;
+}
+.method-group::after {
+  right: 0;
+}
+.method-group b {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--g);
+}
+.method-group[data-kind="km"] {
+  --g: var(--hue-life);
+}
+.shell .method-stage-node {
+  border-color: color-mix(in srgb, var(--c, var(--accent)) 55%, transparent);
+  background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--layer-card));
+  color: var(--c, var(--accent));
+}
+
+.m-eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-md);
+  background: var(--layer-card);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  overflow-x: auto;
+}
+.m-eq var,
+.m-sym {
+  font-style: italic;
+}
+.m-eq sub,
+.m-sym sub,
+.method-outcomes sub {
+  font-style: normal;
+  font-size: 0.68em;
+  line-height: 0;
+  margin-left: 1px;
+}
+.m-op {
+  margin: 0 0.38em;
+  font-style: normal;
+  color: var(--ink-2);
+}
+.m-paren {
+  margin: 0 0.12em;
+  font-size: 1.7em;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ink-3);
+}
+.m-sum {
+  display: inline-flex;
+  align-items: flex-end;
+  margin-right: 0.2em;
+  font-size: 1.45em;
+  line-height: 1;
+}
+.m-sum sub {
+  font-size: 0.45em;
+}
+.m-frac {
+  display: inline-grid;
+  justify-items: center;
+  margin: 0 0.15em;
+  vertical-align: middle;
+}
+.m-num,
+.m-den {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.m-num {
+  padding: 0 0.35em 0.2em;
+  border-bottom: 1.5px solid currentColor;
+}
+.m-den {
+  padding: 0.2em 0.35em 0;
+}
+.m-sym {
+  padding: 0 2px;
+  border-radius: 4px;
+  cursor: default;
+  transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.m-sym[data-lit] {
+  background: color-mix(in srgb, var(--hue-battery) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hue-battery) 22%, transparent);
+}
+.m-stage {
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--c);
+  font-style: italic;
+}
+.method-equation-breakeven {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 28px;
+}
+.method-equation-breakeven > :not(.method-outcomes) {
+  grid-column: 1;
+}
+.method-equation-breakeven {
+  grid-template-rows: auto auto auto 1fr;
+}
+.method-equation-breakeven > .method-outcomes {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+}
+.method-outcomes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-12);
+}
+.method-outcomes caption {
+  padding-bottom: 6px;
+  font-size: var(--t-12);
+  font-weight: 650;
+  text-align: left;
+  color: var(--ink-2);
+}
+.method-outcomes th,
+.method-outcomes td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--edge);
+  text-align: left;
+}
+.method-outcomes thead th {
+  border-top: 0;
+  font-size: var(--t-11);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.method-outcomes td {
+  font-style: italic;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.method-outcomes tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.method-symbols-table th[scope="row"] {
+  width: 130px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.method-symbols-table tr > * {
+  transition: background var(--fast) var(--ease);
+}
+.method-symbols-table tr[data-lit] > * {
+  background: color-mix(in srgb, var(--hue-battery) 9%, transparent);
+}
+.method-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: var(--t-12);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.method-code:hover {
+  color: var(--ink);
+  border-color: var(--edge-strong);
+}
+.method-code svg {
+  width: 12px;
+  height: 12px;
+}
+
+.shell .method-interpretation {
+  gap: 4px;
+}
+.method-reading {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--fast) var(--ease);
+}
+.method-reading:hover {
+  background: var(--control-bg-hover);
+}
+.method-reading:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.method-reading > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+.method-reading p {
+  display: grid;
+  gap: 5px;
+}
+.method-reading em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: var(--t-12);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+}
+.method-reading em svg {
+  width: 12px;
+  height: 12px;
+  transition: transform var(--fast) var(--ease);
+}
+.method-reading:hover em svg {
+  transform: translateX(2px);
+}
+
+@media (max-width: 1200px) {
+  .method-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .method-toc {
+    order: -1;
+    position: static;
+    display: flex;
+    align-items: center;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .method-toc-label,
+  .method-toc a.method-toc-doc {
+    display: none;
+  }
+  .method-toc ol {
+    display: flex;
+    gap: 2px;
+  }
+  .method-toc a {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1000px) {
+  .method-equation-breakeven {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .method-equation-breakeven > .method-outcomes {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .method-toc a,
+  .m-sym,
+  .method-symbols-table tr > *,
+  .method-reading,
+  .method-reading em svg {
+    transition: none;
+  }
+}
+/* Equations read on one line: each card takes the full width (the breakeven card splits inside). */
+.shell .method-equations {
+  grid-template-columns: minmax(0, 1fr);
 }

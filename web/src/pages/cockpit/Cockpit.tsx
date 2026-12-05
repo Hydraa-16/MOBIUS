@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { TopBar } from "../../components/AppShell";
 import { Icon, type IconName } from "../../components/Icon";
@@ -6,7 +6,7 @@ import { InfoTip } from "../../components/Tip";
 import { Banner, ErrorState, Loading, Panel } from "../../components/ui";
 import { StageLensProvider } from "../../context/StageLens";
 import { GRID_LABEL } from "../../lib/labels";
-import { displayName } from "../../lib/names";
+import { POWERTRAIN_HUE, displayName } from "../../lib/names";
 import { ResultsCanvas } from "./ResultsCanvas";
 import { DataTab, ParametersTab, ScenarioTab, VehiclesTab } from "./tabs";
 import { TABS, useSimulation, type Simulation, type TabId } from "./useSimulation";
@@ -274,7 +274,23 @@ export function Cockpit() {
       <TopBar
         below={sim.catalog.data ? <StepTabs sim={sim} active={active} go={go} /> : undefined}
         title="Simulation"
-        crumbs={[{ to: "/", label: "MOBIUS" }, { label: "Simulation" }]}
+        sub={
+          sim.variants.length ? (
+            <span className="topbar-pair">
+              {sim.variants.map((v, i) => (
+                <Fragment key={v.id}>
+                  {i > 0 && <span className="topbar-vs">vs</span>}
+                  <span className="topbar-car" data-hue={POWERTRAIN_HUE[v.powertrain_code]}>
+                    <i aria-hidden="true" />
+                    {displayName(v)}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          ) : (
+            "Choose two vehicles to compare"
+          )
+        }
         actions={
           <>
             <span className="chip dataset-chip" title="Dataset version these runs use">

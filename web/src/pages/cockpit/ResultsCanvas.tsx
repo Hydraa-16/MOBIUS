@@ -13,7 +13,8 @@ import { useInspector } from "../../context/InspectorContext";
 import { useStageLens } from "../../context/StageLens";
 import { km, num, pct, shortHash, tonnes } from "../../lib/format";
 import { GRID_LABEL, STAGE_LABEL } from "../../lib/labels";
-import { FIELD_LABEL, VALUE_LABEL } from "../../lib/quality";
+import { FIELD_LABEL, VALUE_LABEL, labelsFor } from "../../lib/quality";
+import { downloadText, toCsv } from "../../lib/csv";
 import { useRunBundle, type RunBundle } from "../results/useRunBundle";
 import { GapPanel, KeyFigures, TopInputs, pairOf, proxyEstimatedShare } from "./ResultsOverview";
 import { AutoHeight, CountingNumber, Reveal, SwapPanel } from "../../components/animate/primitives";
@@ -59,6 +60,7 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
   const occ = s.occupancy;
   // The scenario's own annual distance (lifetime km over lifetime years), for year equivalents.
   const kmPerYear = s.years > 0 ? r0.lifetime_km / s.years : 0;
+  const iceTotal = (ice && b.results.find((r) => r.variant_id === ice.id)?.total_kg_co2e) ?? 0;
 
   let headline: ReactNode;
   if (b.results.length === 1) {
@@ -124,10 +126,12 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
           const isEv = b.variants.find((v) => v.id === r.variant_id)?.powertrain_code === "BEV";
           return (
             <div key={r.run_id} className="hero-metric" data-hue={isEv ? "elec" : "fuel"}>
-              <span className="hero-icon" aria-hidden="true">
-                <Icon name={isEv ? "use" : "fuel"} />
+              <span className="hero-metric-head">
+                <span className="hero-icon" aria-hidden="true">
+                  <Icon name={isEv ? "use" : "fuel"} />
+                </span>
+                <span className="label">{b.names[r.variant_id]}</span>
               </span>
-              <span className="label">{b.names[r.variant_id]}</span>
               <span className="value num">
                 <CountingNumber value={r.total_kg_co2e} format={tonnes} />
                 <small>t CO2e</small>
@@ -147,25 +151,39 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
         })}
         {b.results.length === 2 && c?.comparable && (
           <div className="hero-metric hero-metric-diff" data-hue="green" data-tone={c.difference_kg_co2e > 0 ? "worse" : "better"}>
-            <span className="hero-icon" aria-hidden="true">
-              <Icon name="delta" />
+            <span className="hero-metric-head">
+              <span className="hero-icon" aria-hidden="true">
+                <Icon name="delta" />
+              </span>
+              <span className="label">Difference</span>
             </span>
-            <span className="label">Difference</span>
             <span className="value num">
               {c.difference_kg_co2e > 0 ? "+" : c.difference_kg_co2e < 0 ? "−" : ""}
               <CountingNumber value={Math.abs(c.difference_kg_co2e)} format={tonnes} />
               <small>t CO2e</small>
             </span>
-            <span className="sub">EV − petrol · {c.difference_kg_co2e > 0 ? "the EV is higher" : c.difference_kg_co2e < 0 ? "the EV is lower" : "level"}</span>
+            <span className="sub">
+              EV − petrol ·{" "}
+              {c.difference_kg_co2e === 0 ? (
+                "level"
+              ) : (
+                <>
+                  the EV is {iceTotal > 0 && <span className="num">{pct(Math.abs(c.difference_kg_co2e) / iceTotal, 0)} </span>}
+                  {c.difference_kg_co2e > 0 ? "higher" : "lower"}
+                </>
+              )}
+            </span>
           </div>
         )}
         {b.results.length === 2 && c?.comparable && (
           <div className="hero-metric" data-hue="life">
-            <span className="hero-icon" aria-hidden="true">
-              <Icon name="flag" />
-            </span>
-            <span className="label">
-              <Term k="breakeven">Break-even</Term>
+            <span className="hero-metric-head">
+              <span className="hero-icon" aria-hidden="true">
+                <Icon name="flag" />
+              </span>
+              <span className="label">
+                <Term k="breakeven">Break-even</Term>
+              </span>
             </span>
             {c.breakeven.d_star_km && c.breakeven.within_lifetime !== false ? (
               <span className="value num">
@@ -173,24 +191,34 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
                 <small>km</small>
               </span>
             ) : (
-              <span className="value value-text">None within lifetime</span>
+              <span className="value value-text">None within {km0}</span>
             )}
-            <span className="sub">
-              {outcomeText(c.breakeven)}
-              {c.breakeven.d_star_km && c.breakeven.within_lifetime !== false && kmPerYear > 0 && (
-                <> · about year {num(Math.max(1, Math.ceil(c.breakeven.d_star_km / kmPerYear)), 0)} at {num(kmPerYear, 0)} km a year</>
-              )}
-              {c.breakeven.d_star_km && c.breakeven.within_lifetime === false
-                ? `; constant per-km emissions would cross at ≈ ${num(Math.round(c.breakeven.d_star_km / 1000) * 1000)} km${
-                    kmPerYear > 0 ? `, about ${num(Math.round(c.breakeven.d_star_km / kmPerYear), 0)} years of driving` : ""
-                  }`
-                : ""}
-            </span>
+            {c.breakeven.within_lifetime === false ? (
+              <span className="sub">
+                {c.breakeven.d_star_km
+                  ? `If per-km emissions held, the lines would meet at ≈ ${num(Math.round(c.breakeven.d_star_km / 1000) * 1000)} km${
+                      kmPerYear > 0 ? `, about ${num(Math.round(c.breakeven.d_star_km / kmPerYear), 0)} years of driving` : ""
+                    }`
+                  : outcomeText(c.breakeven)}
+              </span>
+            ) : (
+              <span className="sub">
+                {outcomeText(c.breakeven)}
+                {c.breakeven.d_star_km && kmPerYear > 0 && (
+                  <> · about year {num(Math.max(1, Math.ceil(c.breakeven.d_star_km / kmPerYear)), 0)} at {num(kmPerYear, 0)} km a year</>
+                )}
+              </span>
+            )}
           </div>
         )}
         {b.results.length === 1 && (
           <div className="hero-metric">
-            <span className="label">Comparison</span>
+            <span className="hero-metric-head">
+              <span className="hero-icon" aria-hidden="true">
+                <Icon name="compare" />
+              </span>
+              <span className="label">Comparison</span>
+            </span>
             <span className="sub">Add a second variant in the same functional unit to see the difference, breakeven and sensitivity.</span>
           </div>
         )}
@@ -344,7 +372,8 @@ function BreakevenTab({ b }: { b: RunBundle }) {
       <div className="span-2">
         <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} years={b.results[0].scenario.years} />
       </div>
-      <p className="small ink-3 span-2">
+      <p className="chart-caption span-2">
+        <Icon name="info" />
         Fixed emissions are carried from the first kilometre; running emissions grow with distance. The break-even is where the
         EV's lower running emissions have paid back its higher fixed emissions.
       </p>
@@ -366,7 +395,8 @@ function Sensitivity({ b }: { b: RunBundle }) {
       <div className="span-2">
         <Tornado data={b.tornado} />
       </div>
-      <p className="small ink-3 span-2">
+      <p className="chart-caption span-2">
+        <Icon name="info" />
         One-at-a-time over each parameter's sourced range. Parameters without a sourced range stay at base. Monte Carlo is a
         Phase 4 should-have and is not shown.
       </p>
@@ -384,17 +414,27 @@ function Inputs({ b }: { b: RunBundle }) {
   return (
     <div className="stack-lg">
       <QualityPanel b={b} />
-      {b.results.length > 1 && (
-        <Tabs segmented label="Vehicle" value={which} onChange={setWhich} items={b.results.map((x) => ({ value: x.run_id, label: b.names[x.variant_id] }))} />
-      )}
-      <Panel title="Inputs behind this result" sub={`${pct(unsourced, 0)} of the total rests on inputs with no source on record yet. Click a row to open it.`}>
+      <Panel
+        title="Inputs behind this result"
+        sub={`${pct(unsourced, 0)} of the total rests on inputs with no source on record yet. Click a row to open it.`}
+        actions={
+          <span className="panel-actions">
+            {b.results.length > 1 && (
+              <Tabs segmented label="Vehicle" value={which} onChange={setWhich} items={b.results.map((x) => ({ value: x.run_id, label: b.names[x.variant_id] }))} />
+            )}
+            <button type="button" className="btn btn-glass btn-sm" onClick={() => downloadInputs(b)} title="Download every input of both runs, with stage, share, quality fields, source, run and snapshot hash">
+              <Icon name="download" /> CSV
+            </button>
+          </span>
+        }
+      >
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
                 <th scope="col">Stage</th>
                 <th scope="col">Input</th>
-                <th scope="col" className="r">kg CO2e</th>
+                <th scope="col" className="r nowrap">kg CO2e</th>
                 <th scope="col" className="r">Share</th>
                 <th scope="col">Quality</th>
                 <th scope="col">Source</th>
@@ -450,14 +490,76 @@ function Inputs({ b }: { b: RunBundle }) {
   );
 }
 
+/** Gap-fill values that are not catalogue parameters, named the way the Missing data step names them. */
+const EXTRA_ASSUMPTIONS: Record<string, { label: string; unit: string }> = {
+  kerb_weight_kg: { label: "Petrol kerb weight", unit: "kg" },
+  refrigerant_charge: { label: "Petrol AC refrigerant charge", unit: "g" },
+};
+
+/** Every input of every run in the bundle as one CSV: what each figure rests on, with run and snapshot hash. */
+function downloadInputs(b: RunBundle) {
+  const header = ["vehicle", "stage", "code", "input", "kg_co2e", "share_of_total", "quality_labels", "verification", "source_publisher", "source_title", "source_locator", "source_url", "run_id", "snapshot_hash", "dataset_version"];
+  const body = b.results.flatMap((r) =>
+    r.inputs.map((i) => [
+      b.names[r.variant_id],
+      STAGE_LABEL[i.stage],
+      i.code,
+      i.label,
+      Math.round(i.value),
+      i.share_of_total.toFixed(4),
+      labelsFor(i.quality).join(" "),
+      i.quality.verification,
+      i.source?.publisher,
+      i.source?.title,
+      i.source?.locator,
+      i.source?.url,
+      r.run_id,
+      r.snapshot_hash,
+      r.dataset_version,
+    ]),
+  );
+  downloadText(`mobius-run-inputs-${shortHash(b.results[0].snapshot_hash).replace(/\W+/g, "")}.csv`, toCsv(header, body));
+}
+
 function Assumptions({ b }: { b: RunBundle }) {
   const { data } = useCatalog();
   const { inspect } = useInspector();
   const s = b.results[0].scenario;
   const pts = new Set(b.variants.map((v) => v.powertrain_code));
   const params = (data?.parameters ?? []).filter((p) => p.applies_to.length === 0 || p.applies_to.some((c) => pts.has(c)));
+  const rows = [
+    ...params.map((p) => {
+      const v = p.code === "lifetime_km" ? s.lifetime_km : (s.overrides[p.code] ?? p.base);
+      return { code: p.code, label: p.label, value: v, unit: p.unit, ua: s.user_assumptions.includes(p.code), p };
+    }),
+    ...s.user_assumptions
+      .filter((c) => !params.some((p) => p.code === c))
+      .map((c) => ({ code: c, label: EXTRA_ASSUMPTIONS[c]?.label ?? c.replace(/_/g, " "), value: s.overrides[c], unit: EXTRA_ASSUMPTIONS[c]?.unit ?? "", ua: true, p: null })),
+  ];
+  const download = () =>
+    downloadText(
+      `mobius-run-parameters-${shortHash(b.results[0].snapshot_hash).replace(/\W+/g, "")}.csv`,
+      toCsv(
+        ["code", "parameter", "value", "unit", "user_assumption", "quality_labels", "verification", "source_publisher", "source_title", "source_edition", "source_locator", "source_url", "dataset_version"],
+        rows.map((r) => [
+          r.code,
+          r.label,
+          r.value ?? null,
+          r.unit,
+          r.ua ? "yes" : "no",
+          r.p?.quality ? labelsFor(r.p.quality).join(" ") : "",
+          r.p?.quality?.verification,
+          r.p?.source?.publisher,
+          r.p?.source?.title,
+          r.p?.source?.edition,
+          r.p?.source?.locator,
+          r.p?.source?.url,
+          b.results[0].dataset_version,
+        ]),
+      ),
+    );
   return (
-    <div className="chart-grid">
+    <div className="chart-grid assumptions-grid">
       <Panel title="Scenario of this run">
         <dl className="kv">
           <dt>Lifetime</dt>
@@ -484,7 +586,14 @@ function Assumptions({ b }: { b: RunBundle }) {
         </Banner>
       </Panel>
       <div className="span-2">
-        <Panel title="Parameters used">
+        <Panel
+          title="Parameters used"
+          actions={
+            <button type="button" className="btn btn-glass btn-sm" onClick={download} title="Download the parameters this run used, with values, quality and sources">
+              <Icon name="download" /> CSV
+            </button>
+          }
+        >
           <div className="table-wrap">
             <table className="table">
               <thead>
@@ -513,11 +622,7 @@ function Assumptions({ b }: { b: RunBundle }) {
                 {s.user_assumptions
                   .filter((c) => !params.some((p) => p.code === c))
                   .map((c) => {
-                    const extra: Record<string, { label: string; unit: string }> = {
-                      kerb_weight_kg: { label: "Petrol kerb weight", unit: "kg" },
-                      refrigerant_charge: { label: "Petrol AC refrigerant charge", unit: "g" },
-                    };
-                    const meta = extra[c];
+                    const meta = EXTRA_ASSUMPTIONS[c];
                     return (
                       <tr key={c}>
                         <th scope="row">{meta?.label ?? c.replace(/_/g, " ")}</th>

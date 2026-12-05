@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { ParameterDef } from "../api/types";
+import { POWERTRAIN_HUE } from "../lib/names";
 import { Page } from "../components/AppShell";
 import { Icon } from "../components/Icon";
 import { InfoTip } from "../components/Tip";
@@ -78,7 +79,7 @@ const sourceText = (p: ParameterDef) => (p.source ? `${p.source.publisher ?? p.s
 const rangeText = (p: ParameterDef, sep = "–") => (p.low !== null && p.high !== null && p.low !== p.high ? `${num(p.low)}${sep}${num(p.high)}` : null);
 /** Most solid first: verified, then unverified, then no source. */
 const qualityRank = (p: ParameterDef) => (p.status === "source_required" ? 2 : p.quality?.verification === "verified" ? 0 : 1);
-const PT_HUE: Record<string, string> = { BEV: "elec", PHEV: "elec", ICE_PETROL: "fuel", ICE_DIESEL: "fuel", CNG: "fuel", HEV: "fuel" };
+const PT_HUE = POWERTRAIN_HUE;
 
 type SortKey = "label" | "used" | "quality" | "source";
 const SORTERS: Record<SortKey, (a: ParameterDef, b: ParameterDef) => number> = {
