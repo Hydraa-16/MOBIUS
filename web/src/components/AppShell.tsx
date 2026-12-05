@@ -189,7 +189,13 @@ export function TopBar({
   const { mode } = useData();
   const [compact, setCompact] = useState(false);
   useEffect(() => {
-    const onScroll = () => setCompact(window.scrollY > 24);
+    // Hysteresis: compacting shortens the bar by ~34px and the browser's scroll anchoring moves
+    // scrollY by the same amount. A single threshold would flip back and forth (jitter), so the
+    // bar tightens past 96px and only opens again near the very top.
+    const onScroll = () => {
+      const y = window.scrollY;
+      setCompact((c) => (c ? y > 8 : y > 96));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

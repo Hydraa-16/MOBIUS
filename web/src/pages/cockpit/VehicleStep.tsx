@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import type { Variant } from "../../api/types";
-import { Icon } from "../../components/Icon";
+import { Icon, type IconName } from "../../components/Icon";
+import { InfoTip, Term } from "../../components/Tip";
 import { useAssessment } from "../../context/AssessmentContext";
 import { useCatalog } from "../../context/CatalogContext";
 import { useData } from "../../context/DataContext";
@@ -12,6 +13,7 @@ import { FU_LABEL, POWERTRAIN_SHORT } from "../../lib/labels";
 import { displayName } from "../../lib/names";
 
 const TIER_NOTE = { A: "Planned MVP", B: "Stretch goal", C: "Data pending" } as const;
+const SEGMENT_ICON: Record<string, IconName> = { "2W": "2W", "3W": "3W", CAR: "CAR", BUS: "BUS", LGV: "LGV", MHGV: "MHGV" };
 
 /** Arrow keys move between options in a radio group, as the ARIA pattern requires. */
 function rove(e: KeyboardEvent<HTMLElement>) {
@@ -66,9 +68,10 @@ export function VehicleStep() {
     <div className="vstep">
       {mode === "illustrative" && count === 0 && (
         <div className="vstep-starter">
+          <img className="vstep-starter-img" src="/vehicles/nexon-ev-tile.webp" alt="" width={96} height={54} />
           <p>
-            <strong>New here?</strong> Load the Nexon petrol vs Nexon.ev example. It fills the pair and its three open inputs with labelled
-            assumptions, so you can walk the whole flow at once.
+            <strong>New here?</strong> Load the Nexon petrol vs Nexon.ev example to walk the whole flow. Its open inputs come pre-filled as
+            labelled assumptions.
           </p>
           <button className="btn btn-primary btn-sm" onClick={() => loadExample(EXAMPLES[0])}>
             Load example
@@ -104,6 +107,10 @@ export function VehicleStep() {
       <section className="vstep-block" aria-labelledby="seg-label">
         <h3 id="seg-label" className="vstep-label">
           <span className="vstep-n">a</span> Segment
+          <InfoTip label="About segments and tiers" title="Segments and tiers">
+            Six segments follow India's L, M and N vehicle categories (codes on the right). Planned MVP is the pair MOBIUS calculates first;
+            stretch goal comes next if time allows; data pending is mapped without emission data yet.
+          </InfoTip>
         </h3>
         <div className="seg-list" role="radiogroup" aria-labelledby="seg-label">
           {data.segments.map((s, i) => (
@@ -118,6 +125,7 @@ export function VehicleStep() {
               onKeyDown={rove}
             >
               <span className="radio-dot" aria-hidden="true" />
+              <Icon name={SEGMENT_ICON[s.code] ?? "CAR"} className="seg-row-icon" />
               <span className="seg-row-name">{s.name}</span>
               <span className="seg-row-code">{s.regulatory_codes.join(" · ")}</span>
               <span className="seg-row-tier" data-tier={s.tier}>
@@ -152,7 +160,8 @@ export function VehicleStep() {
           </div>
           {state.subcategory && (
             <span className="field-help">
-              Results read per {FU_LABEL[segment.subcategories.find((x) => x.code === state.subcategory)!.functional_unit]}.
+              Results read per {FU_LABEL[segment.subcategories.find((x) => x.code === state.subcategory)!.functional_unit]} (the{" "}
+              <Term k="functional_unit">functional unit</Term>).
             </span>
           )}
         </section>

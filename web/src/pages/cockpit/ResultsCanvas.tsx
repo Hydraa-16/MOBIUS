@@ -5,6 +5,7 @@ import { Breakeven, outcomeText } from "../../components/charts/Breakeven";
 import { LifecycleRibbon } from "../../components/charts/LifecycleRibbon";
 import { Tornado } from "../../components/charts/Tornado";
 import { Icon } from "../../components/Icon";
+import { Term } from "../../components/Tip";
 import { Banner, Empty, ErrorState, Loading, Panel, QualityBadges, Tabs } from "../../components/ui";
 import { useAssessment } from "../../context/AssessmentContext";
 import { useCatalog } from "../../context/CatalogContext";
@@ -67,19 +68,22 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
   } else {
     const d = c.difference_kg_co2e;
     const lower = d < 0 ? ev : ice;
-    const higher = d < 0 ? ice : ev;
     headline =
       Math.abs(d) < 1 ? (
         <>The {b.names[ev.id]} and the {b.names[ice.id]} emit about the same.</>
       ) : (
         <>
-          The {b.names[lower.id]} comes out <span className="num hero-delta">{tonnes(Math.abs(d))} t CO2e lower</span> than the {b.names[higher.id]}.
+          The {b.names[lower.id]} is <span className="num hero-delta">{tonnes(Math.abs(d))} t CO2e lower</span>.
         </>
       );
   }
 
   return (
     <Reveal as="section" onMount className={`glass result-hero${stale ? " stale" : ""}`} aria-label="Run result" aria-live="polite">
+      <svg className="hero-ridge" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 160V96l60-30 50 22 70-52 60 36 48-20 72 44 64-58 70 40 56-18 50 26v74Z" />
+        <path d="M0 160v-34l80-24 70 18 90-40 80 30 70-16 90 30 60-12 60 18v30Z" />
+      </svg>
       <div className="hero-kicker">
         <span>What this run says</span>
         {assumed > 0 ? (
@@ -94,38 +98,65 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
       </div>
       <h2 className="hero-line">{headline}</h2>
       <p className="hero-sub">
-        In this scenario, over {km0}. {c && !c.comparable && c.reasons.length > 0 && <>{c.reasons.join(" ")} </>}
-        {c?.comparable && "Conditional on grid factor, efficiency, battery factor and lifetime."}
-        {illustrative && <strong className="hero-illus"> Illustrative data: not MOBIUS results, do not quote.</strong>}
+        {b.results.map((r) => b.names[r.variant_id]).join(" vs ")} · {km0} lifetime
+      </p>
+      <p className="hero-note">
+        {c && !c.comparable && c.reasons.length > 0 && <>{c.reasons.join(" ")} </>}
+        {c?.comparable && "In this scenario; conditional on grid factor, efficiency, battery factor and lifetime."}
+        {illustrative && (
+          <strong className="hero-illus">
+            {" "}
+            <Term k="illustrative">Illustrative data</Term>: not MOBIUS results, do not quote.
+          </strong>
+        )}
       </p>
 
       <div className="hero-metrics">
-        {b.results.map((r) => (
-          <div key={r.run_id} className="hero-metric">
+        {b.results.map((r) => {
+          const isEv = b.variants.find((v) => v.id === r.variant_id)?.powertrain_code === "BEV";
+          return (
+            <div key={r.run_id} className="hero-metric" style={{ ["--c" as string]: b.colors[r.variant_id] }}>
+              <span className="label">
+                <Icon name={isEv ? "use" : "fuel"} />
+                {b.names[r.variant_id]}
+              </span>
+              <span className="value num">
+                <CountingNumber value={r.total_kg_co2e} format={tonnes} />
+                <small>t CO2e</small>
+              </span>
+              <span className="sub">
+                <Term k="lifecycle">Lifecycle</Term> total · <span className="num">{num((r.total_kg_co2e / r.lifetime_km) * 1000, 0)}</span> g/km
+                {occ > 1 && (
+                  <>
+                    {" "}
+                    · <span className="num">{num((r.total_kg_co2e / r.lifetime_km / occ) * 1000, 0)}</span> g/pkm
+                  </>
+                )}
+              </span>
+              <Provenance r={r} name={b.names[r.variant_id]} />
+            </div>
+          );
+        })}
+        {b.results.length === 2 && c?.comparable && (
+          <div className="hero-metric hero-metric-diff" data-tone={c.difference_kg_co2e > 0 ? "worse" : "better"}>
             <span className="label">
-              <i style={{ background: b.colors[r.variant_id] }} />
-              {b.names[r.variant_id]}
+              <Icon name="delta" />
+              Difference
             </span>
             <span className="value num">
-              <CountingNumber value={r.total_kg_co2e} format={tonnes} />
+              {c.difference_kg_co2e > 0 ? "+" : c.difference_kg_co2e < 0 ? "−" : ""}
+              <CountingNumber value={Math.abs(c.difference_kg_co2e)} format={tonnes} />
               <small>t CO2e</small>
             </span>
-            <span className="sub">
-              <span className="num">{num((r.total_kg_co2e / r.lifetime_km) * 1000, 0)}</span> g/km
-              {occ > 1 && (
-                <>
-                  {" "}
-                  · <span className="num">{num((r.total_kg_co2e / r.lifetime_km / occ) * 1000, 0)}</span> g/pkm
-                </>
-              )}
-              {" · "}
-              <Provenance r={r} name={b.names[r.variant_id]} />
-            </span>
+            <span className="sub">EV − petrol · {c.difference_kg_co2e > 0 ? "the EV is higher" : c.difference_kg_co2e < 0 ? "the EV is lower" : "level"}</span>
           </div>
-        ))}
+        )}
         {b.results.length === 2 && c?.comparable && (
-          <div className="hero-metric hero-metric-quiet">
-            <span className="label">Breakeven distance</span>
+          <div className="hero-metric">
+            <span className="label">
+              <Icon name="flag" />
+              <Term k="breakeven">Breakeven</Term>
+            </span>
             {c.breakeven.d_star_km && c.breakeven.within_lifetime !== false ? (
               <span className="value num">
                 {num(Math.round(c.breakeven.d_star_km / 1000) * 1000)}
@@ -143,7 +174,7 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
           </div>
         )}
         {b.results.length === 1 && (
-          <div className="hero-metric hero-metric-quiet">
+          <div className="hero-metric">
             <span className="label">Comparison</span>
             <span className="sub">Add a second variant in the same functional unit to see the difference, breakeven and sensitivity.</span>
           </div>
@@ -152,7 +183,7 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
 
       <div className="hero-foot">
         <span className="hero-quality">
-          PROXY and ESTIMATED inputs contribute{" "}
+          <Term k="proxy_estimated">PROXY and ESTIMATED</Term> inputs contribute{" "}
           {b.results.map((r, k) => (
             <span key={r.run_id}>
               {k > 0 && " · "}
@@ -165,7 +196,9 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
           <span>{s.blend}</span>
           <span>Full chain {s.full_chain ? "on" : "off"}</span>
           <span>{s.battery_replacement ? "One battery replacement" : "No battery replacement"}</span>
-          <span className="hash">{r0.dataset_version}</span>
+          <span className="hash">
+            <Term k="dataset_version">{r0.dataset_version}</Term>
+          </span>
           <span className="hash">{ENGINE_LABEL[r0.engine] ?? r0.engine}</span>
           <span>Climate change only (GWP100, IPCC AR6)</span>
         </span>
@@ -240,40 +273,38 @@ function Overview({ b, stale, go }: { b: RunBundle; stale: boolean; go: (t: Tab)
   const pair = pairOf(b);
   return (
     <div className="chart-grid">
-      <div className="span-2">
+      <div className={pair ? "" : "span-2"}>
         <LifecycleRibbon series={series} stale={stale} />
       </div>
-      {pair && (
-        <div className="span-2">
-          <GapPanel b={b} />
-        </div>
+      {pair && <GapPanel b={b} />}
+      {pair && b.comparison && b.tornado && (
+        <>
+          <Tornado data={b.tornado} />
+          <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} />
+        </>
       )}
       <details className="span-2 disclosure">
         <summary>
-          <span>Key figures</span>
-          <span className="disclosure-hint">Fixed versus per-km emissions, per-km totals, largest stage, end-of-life credits</span>
+          <Icon name="info" className="disclosure-icon" />
+          <span>Data, sources & estimates</span>
+          <span className="disclosure-hint">Key figures, evidence quality, PROXY and ESTIMATED shares, inputs and modelling notes</span>
         </summary>
-        <KeyFigures b={b} />
+        <div className="disclosure-body">
+          <KeyFigures b={b} />
+          <QualityPanel b={b} />
+          <p className="disclosure-links">
+            Every input with its source:{" "}
+            <button type="button" className="link-btn" onClick={() => go("inputs")}>
+              Inputs & sources
+            </button>
+            . Scenario, boundary and exclusions:{" "}
+            <button type="button" className="link-btn" onClick={() => go("assumptions")}>
+              Assumptions
+            </button>
+            .
+          </p>
+        </div>
       </details>
-      <nav className="span-2 next-reads" aria-label="More on this result">
-        {pair && (
-          <button type="button" className="next-read" onClick={() => go("sensitivity")}>
-            <strong>Sensitivity</strong>
-            <span>What moves the difference, and where the curves cross</span>
-            <Icon name="arrowRight" />
-          </button>
-        )}
-        <button type="button" className="next-read" onClick={() => go("inputs")}>
-          <strong>Inputs & sources</strong>
-          <span>Every input with its source, quality labels and how much rests on proxy data</span>
-          <Icon name="arrowRight" />
-        </button>
-        <button type="button" className="next-read" onClick={() => go("assumptions")}>
-          <strong>Assumptions</strong>
-          <span>Scenario, boundary, exclusions and every parameter used</span>
-          <Icon name="arrowRight" />
-        </button>
-      </nav>
     </div>
   );
 }
