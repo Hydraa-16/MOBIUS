@@ -1201,3 +1201,43 @@ body:has(.shell) {
 [data-theme="dark"] .shell .nav-link.active {
   background: rgba(120, 190, 145, 0.1);
 }
+
+/* Step bar: pills keep their own width instead of stretching across wide screens;
+   a short connector between them reads as a sequence. */
+.shell .step-tabs {
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+}
+.shell .step-tab,
+.shell .step-tab:last-child {
+  flex: 0 0 auto;
+  padding: 7px 14px 7px 8px;
+}
+.shell .step-tab:not(:last-child)::after {
+  display: none;
+}
+.shell .step-tab + .step-tab::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  margin: 0 6px 0 -12px;
+  background: var(--edge-strong);
+  order: -1;
+}
+.shell .step-tab[data-state="done"] + .step-tab::before {
+  background: var(--sage-line);
+}
+.shell .step-tab[aria-disabled="true"] {
+  opacity: 0.75;
+}
+
+/* Progress fills and small "done" marks use the sage; inset boxes sit lighter than their card, never darker. */
+body:has(.shell) {
+  --accent-fill: #3f8f60;
+  --inset-bg: var(--layer-inner);
+}
+[data-theme="dark"] body:has(.shell) {
+  --accent-fill: #7fbf95;
+  --inset-bg: var(--layer-inner);
+}
