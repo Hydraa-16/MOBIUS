@@ -12,24 +12,26 @@
 | Engine interface and synthetic matrix adapter | `api/app/engine_adapter.py` |
 | Atomic PostgreSQL run store | `api/app/run_store.py` |
 | Draft vehicle ingestion | `api/app/vehicle_ingest.py` |
+| Track 1 aliases and unit conversion | `api/app/parameter_resolution.py` |
 | Breakeven, sensitivity and quality | `api/app/calc/{breakeven,sensitivity,quality}.py` |
-| Additive schema | `db/migrations/0005_track3_execution.sql` |
+| Additive schema and published-child repair | `db/migrations/0005_track3_execution.sql`, `0006_track3_child_guard.sql` |
 | API and PostgreSQL integration tests | `api/tests/test_track3*.py`, `api/tests/test_run_store.py`, `api/tests/validation/test_track3_e2e.py` |
+| LIVE-shaped schema fixtures, synthetic values | `api/tests/fixtures/live_contracts/` |
 | Live synthetic browser demonstration | `api/tests/synthetic_server.py`, `web/e2e/live.synthetic.spec.ts` |
 
-Migration 0005 adds synthetic-version isolation, vehicle make/specifications/product-system links, source locators on composition, claim leases and full result/process payloads. Existing migrations and publication guards were retained. It is additive and must be applied after 0004.
+Migration 0005 adds synthetic-version isolation, vehicle make/specifications/product-system links, source locators on composition, claim leases and full result/process payloads. Migration 0006 closes published-to-draft child moves and adds a product-system content hash. Apply it after 0005.
 
 ## Connect a production engine
 
 Implement `CalculationAdapter` in `api/app/engine_adapter.py` or a new module with a stable `kind`, `version`, `synthetic=False` and `calculate(snapshot) -> Calculated`. The adapter must consume **only the pinned snapshot**. Return the seven gross stages, process contributions, separately negative or zero EOL credit, fixed total, use plus maintenance per-km value, source-linked input contributions with all six quality fields, and annual use values matching scenario years. Each positive input contribution must sum to the gross total; credits stay separate. Identify the source/process for every contribution. See `SyntheticMatrixAdapter` for the payload shape, but do not treat its numerical values or identity matrix as a scientific model.
 
-Register the adapter by constructing `ExecutionService(engine, adapter)` in the application composition root. The default `ProductionAdapter` deliberately raises `ENGINE_UNAVAILABLE`. Pin the exact adapter version and product-system reference in `vehicle_product_system` for each eligible, published variant. The API compares these identities before enqueue and before rerun. Keep scientific execution in the isolated child process; PostgreSQL stays in the parent worker. Validate source licences, mass balance, process providers, cutoffs and unit/boundary consistency before publishing a dataset version. Run the V1–V18 production checks and human review before exposing official results.
+Register the adapter by constructing `ExecutionService(engine, adapter)` in the application composition root. The default `ProductionAdapter` deliberately raises `ENGINE_UNAVAILABLE`. Pin the exact adapter version, product-system reference and `model_content_sha256` in `vehicle_product_system` for each eligible, published variant. A production adapter must verify and load that pinned content; IPC reachability alone is insufficient. The API checks identity and hash presence before enqueue, and identity before rerun. Keep scientific execution in the isolated child process; PostgreSQL stays in the parent worker. Validate source licences, mass balance, process providers, cutoffs and unit/boundary consistency before publishing a dataset version. Run the V1–V18 production checks and human review before exposing official results.
 
-The one-worker lock serializes queued jobs and tornado recalculations inside one application process. **Deploy one worker process**; a multi-process server would create one worker per process. PostgreSQL row locks and lease tokens prevent duplicate claims and late publication, but the application does not coordinate a global tornado lock across separate server processes. A distributed deployment needs a database or external lock around sensitivity and the engine.
+Workers and tornado calculations use a PostgreSQL advisory lock across API processes. PostgreSQL row locks and lease tokens prevent duplicate claims and late publication. The lock depends on all execution paths sharing the same PostgreSQL database; separate deployments with different databases must coordinate externally.
 
 ## Reproduce locally
 
-Use a disposable PostgreSQL 16 database, not the shared Compose database. Apply `db/migrations/0001` through `0005` and then `db/seeds/*.sql` in filename order. Set `MOBIUS_TEST_DATABASE_URL` to that disposable database.
+Use a disposable PostgreSQL 16 database, not the shared Compose database. Apply `db/migrations/0001` through `0006` and then `db/seeds/*.sql` in filename order. Set `MOBIUS_TEST_DATABASE_URL` to that disposable database.
 
 ```bash
 cd /home/udarsh/MOBIUS/api

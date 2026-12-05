@@ -12,7 +12,7 @@ test("live synthetic pair reaches results and sensitivity", async ({ page }) => 
   await page.getByRole("radio", { name: /Passenger cars/ }).click();
   await page.getByRole("radio", { name: /Compact SUV/ }).click();
   await page.getByRole("checkbox", { name: /Synthetic Browser reference SUV petrol/ }).click();
-  await page.getByRole("checkbox", { name: /Synthetic Browser reference SUV/ }).last().click();
+  await page.getByRole("checkbox", { name: /Synthetic Browser reference SUV.*BEV/ }).click();
   await expect(page.getByTitle("Dataset version these runs use")).toContainText("synthetic-browser-v1");
   await page.getByRole("button", { name: "Next: Scenario" }).click();
   await page.getByRole("button", { name: "Next: Missing data" }).click();

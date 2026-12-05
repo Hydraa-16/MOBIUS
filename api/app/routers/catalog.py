@@ -12,8 +12,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import get_settings
 from app.errors import MobiusError
 from app.execution import ExecutionService, get_execution, resolve_snapshot
+from app.parameter_resolution import canonical_parameter
 from app.run_store import enqueue
-from app.schemas import RunCreate
+from app.schemas import RunCreate, Scenario
 
 router = APIRouter(tags=["catalogue"])
 
@@ -91,20 +92,44 @@ def parameters(
                 SELECT p.code, p.description AS label, p.unit_symbol AS unit,
                        p.base_value AS base, p.low_value AS low, p.high_value AS high,
                        p.source_id, p.locator, p.assumption_note, p.publication_status,
+                       p.reference_period, p.verification,
                        d.label AS dataset_version, s.citation_key, s.title,
-                       s.publisher, s.edition, l.code AS licence_code
+                       s.publisher, s.edition, l.code AS licence_code,
+                       l.may_redistribute_values
                 FROM mobius.parameter p
                 JOIN mobius.dataset_version d ON d.id = p.dataset_version_id
                 LEFT JOIN mobius.source s ON s.id = p.source_id
                 LEFT JOIN mobius.licence l ON l.id = s.licence_id
-                WHERE (CAST(:dataset_version AS text) IS NULL OR d.label = :dataset_version)
+                WHERE d.label = COALESCE(CAST(:dataset_version AS text),
+                    (SELECT label FROM mobius.dataset_version
+                     WHERE is_synthetic = :synthetic
+                     ORDER BY created_at DESC, id DESC LIMIT 1))
                   AND d.is_synthetic = :synthetic
                 ORDER BY p.code, d.created_at DESC
             """),
             {"dataset_version": dataset_version, "synthetic": execution.adapter.synthetic},
         ).mappings()
         result = []
+        seen: set[str] = set()
         for row in rows:
+            if row["source_id"] and not row["may_redistribute_values"]:
+                raise MobiusError("SOURCE_REQUIRED", "Parameter licence forbids display", 409)
+            try:
+                normalized = canonical_parameter(
+                    {
+                        **dict(row),
+                        "unit_symbol": row["unit"],
+                        "base_value": row["base"],
+                        "low_value": row["low"],
+                        "high_value": row["high"],
+                    }
+                )
+            except ValueError as exc:
+                raise MobiusError("SOURCE_REQUIRED", str(exc), 409) from exc
+            code = normalized["code"]
+            if code in seen:
+                raise MobiusError("SOURCE_REQUIRED", "Ambiguous parameter aliases", 409)
+            seen.add(code)
             source = None
             if row["source_id"]:
                 source = {
@@ -118,21 +143,90 @@ def parameters(
                 }
             result.append(
                 {
-                    "code": row["code"],
+                    "code": code,
                     "label": row["label"],
-                    "unit": row["unit"],
-                    "base": row["base"],
-                    "low": row["low"],
-                    "high": row["high"],
+                    "unit": normalized["unit_symbol"],
+                    "base": normalized["base_value"],
+                    "low": normalized["low_value"],
+                    "high": normalized["high_value"],
                     "step": 0,
                     "applies_to": [],
                     "status": "sourced" if source else "assumption",
                     "why": row["assumption_note"] or row["label"],
                     "source": source,
                     "quality": None,
-                    "note": f"Dataset {row['dataset_version']}; parameter quality is unavailable",
+                    "note": (
+                        f"Dataset {row['dataset_version']}; source code {row['code']}; "
+                        f"period {row['reference_period'] or 'unknown'}; "
+                        f"verification {row['verification']}"
+                    ),
                 }
             )
+        if "grid_ef" not in seen:
+            grid = (
+                db.execute(
+                    text("""
+                    SELECT e.amount, u.symbol AS mass_unit, ru.symbol AS energy_unit,
+                           d.label AS dataset_version, es.locator, s.id AS source_id,
+                           s.citation_key, s.title, s.publisher, s.edition,
+                           l.code AS licence_code, l.may_redistribute_values
+                    FROM mobius.process p
+                    JOIN mobius.dataset_version d ON d.id = p.dataset_version_id
+                    JOIN mobius.exchange e ON e.process_id = p.id
+                      AND e.is_elementary AND e.flow_code = 'co2_fossil_air'
+                    JOIN mobius.unit u ON u.id = e.unit_id
+                    JOIN mobius.exchange ref ON ref.process_id = p.id AND ref.is_reference
+                    JOIN mobius.unit ru ON ru.id = ref.unit_id
+                    JOIN mobius.exchange_source es ON es.exchange_id = e.id AND es.role = 'primary'
+                    JOIN mobius.source s ON s.id = es.source_id
+                    JOIN mobius.licence l ON l.id = s.licence_id
+                    WHERE p.code = 'grid-cea-v22-fy2025-26'
+                      AND d.is_synthetic = :synthetic
+                      AND d.label = COALESCE(CAST(:version AS text),
+                          (SELECT label FROM mobius.dataset_version
+                           WHERE is_synthetic = :synthetic
+                           ORDER BY created_at DESC, id DESC LIMIT 1))
+                """),
+                    {"synthetic": execution.adapter.synthetic, "version": dataset_version},
+                )
+                .mappings()
+                .all()
+            )
+            if len(grid) > 1:
+                raise MobiusError("SOURCE_REQUIRED", "Ambiguous grid factor", 409)
+            if grid:
+                item = grid[0]
+                if (item["mass_unit"], item["energy_unit"]) != ("kg", "kWh"):
+                    raise MobiusError("SOURCE_REQUIRED", "Unsupported grid factor unit", 409)
+                if not item["may_redistribute_values"]:
+                    raise MobiusError("SOURCE_REQUIRED", "Grid licence forbids display", 409)
+                result.append(
+                    {
+                        "code": "grid_ef",
+                        "label": "CEA FY2025-26 grid emission factor",
+                        "unit": "kg CO2/kWh",
+                        "base": item["amount"],
+                        "low": None,
+                        "high": None,
+                        "step": 0,
+                        "applies_to": ["BEV"],
+                        "status": "sourced",
+                        "why": "Selected dataset grid process",
+                        "source": {
+                            "id": item["source_id"],
+                            "citation_key": item["citation_key"],
+                            "title": item["title"],
+                            "publisher": item["publisher"],
+                            "edition": item["edition"],
+                            "locator": item["locator"],
+                            "licence_code": item["licence_code"],
+                        },
+                        "quality": None,
+                        "note": (
+                            f"Dataset {item['dataset_version']}; process grid-cea-v22-fy2025-26"
+                        ),
+                    }
+                )
         return result
 
 
@@ -329,10 +423,38 @@ def coverage_for(
 
 @router.get("/variants/{variant_id}/coverage")
 def coverage(
-    variant_id: UUID, execution: Annotated[ExecutionService, Depends(get_execution)]
+    variant_id: UUID,
+    execution: Annotated[ExecutionService, Depends(get_execution)],
+    scenario: str | None = None,
 ) -> dict[str, Any]:
     with database() as db:
-        return coverage_for(db, variant_id, execution)
+        report = coverage_for(db, variant_id, execution)
+        if scenario is not None:
+            try:
+                parsed = Scenario.model_validate_json(scenario)
+                resolve_snapshot(db, variant_id, parsed, execution.adapter)
+            except ValueError as exc:
+                report["gaps"].append(
+                    {
+                        "code": "VALIDATION_ERROR",
+                        "label": "Scenario",
+                        "stage": "scenario",
+                        "reason": str(exc),
+                        "assumable": False,
+                    }
+                )
+            except MobiusError as exc:
+                report["gaps"].append(
+                    {
+                        "code": exc.code,
+                        "label": "Scenario",
+                        "stage": "scenario",
+                        "reason": exc.message,
+                        "assumable": False,
+                    }
+                )
+            report["complete"] = not report["gaps"]
+        return report
 
 
 @router.post("/runs", status_code=202)

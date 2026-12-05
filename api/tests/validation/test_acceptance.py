@@ -10,7 +10,7 @@ import pytest
 
 from app.calc.quality import FIELDS, quality_shares
 from app.calc.use_phase import use_phase_ev
-from app.engine_adapter import SyntheticMatrixAdapter
+from app.engine_adapter import SYNTHETIC_MODEL_SHA256, SyntheticMatrixAdapter
 from app.provenance.snapshot import snapshot_hash
 
 OPEN = "not implemented"
@@ -67,6 +67,7 @@ def synthetic_reference() -> dict:
     }
     return {
         "model_ref": "synthetic-seven-stage-v1",
+        "model_content_sha256": SYNTHETIC_MODEL_SHA256,
         "variant": {"powertrain_code": "BEV"},
         "scenario": {
             "lifetime_km": 100000,
@@ -157,7 +158,7 @@ def test_v18_regression_reference_system() -> None:
     reference = synthetic_reference()
     assert (
         snapshot_hash(reference)
-        == "d820d34afd6541872f03c001d908da345ab901f19354d9bc824ec615e2662782"
+        == "a217675bb74e3122d0a1688a3a836250ee657acfd523fcdcf73f74f9bd871092"
     )
     assert SyntheticMatrixAdapter().calculate(
         reference

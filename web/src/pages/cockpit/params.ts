@@ -44,7 +44,7 @@ export function useCoverage(variantIds: string[]) {
   const s = state.scenario;
   return useAsync<Coverage[]>(
     () => Promise.all(variantIds.map((id) => source.coverage(id, s))),
-    [source, variantIds.join(","), s.user_assumptions.join(","), s.full_chain],
+    [source, variantIds.join(","), JSON.stringify(s)],
   );
 }
 
@@ -97,5 +97,5 @@ export function useBaselineGaps(variantIds: string[]) {
     const overrides = Object.fromEntries(Object.entries(s.overrides).filter(([k]) => !s.user_assumptions.includes(k)));
     const base = { ...s, overrides, user_assumptions: [] };
     return Promise.all(variantIds.map((id) => source.coverage(id, base)));
-  }, [source, variantIds.join(","), s.full_chain]);
+  }, [source, variantIds.join(","), JSON.stringify(s)]);
 }

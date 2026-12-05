@@ -1,4 +1,22 @@
-# Track 3 data evidence checked on 5 December 2026
+# Track 3 data evidence checked through 6 December 2026
+
+## Supplied 2026 Nexon.ev 45 primary documents
+
+Two OEM files in `D:/MOBIUS/EV` were omitted from the earlier inventory summary. The 40-page `nexon-ev-brochure.pdf` (SHA-256 `5dd25e65c4b66d440be509631c1166ae6197e2b14fcdcafd186e5f205e9fb8d0`, PDF created 9 October 2026) explicitly distinguishes the **45 kWh Nexon.ev 45** from the 30 kWh Medium Range in its technical table on PDF page 38. The 336-page `nexon-ev-new-owners-manual.pdf` (SHA-256 `cd1d11ef2166b2729c1d5c5248affaa229e749f71b86c86ef7419e4145d66994`, PDF created 8 October 2026) gives a 45 kWh LFP battery on PDF page 296 / printed page 288 and 1,585 kg unladen kerb mass and 1,995 kg gross mass on PDF page 298 / printed page 290. These page images were rendered and checked against extracted text by the AI agent; no claim of human independent verification is made.
+
+| Candidate | Value | Source locator | Constraint |
+|---|---:|---|---|
+| Nominal pack capacity | 45 kWh | Brochure PDF p. 38, 45 column; manual PDF p. 296 | Usable capacity and pack mass unknown |
+| Battery chemistry | lithium iron phosphate | Manual PDF p. 296 | Cell and pack composition quantities unknown |
+| Unladen kerb mass | 1,585 kg | Manual PDF p. 298 | Persona and accessory applicability unconfirmed |
+| Gross vehicle mass | 1,995 kg | Manual PDF p. 298 | Not a material composition |
+| Peak motor power and torque | 106 kW; 215 Nm | Brochure PDF p. 38 | Model-level specifications |
+| MIDC certified range | 489 km | Brochure PDF p. 38 | Test-cycle range; cannot infer wall electricity use without usable energy basis |
+| C75 range | 350–375 km | Brochure PDF p. 38 | Manufacturer internal estimate; protocol unspecified |
+
+The [candidate table](vehicle_evidence_candidates.csv) holds values, units, conversion, page locators, hashes and uncertainty. The [machine-readable draft](vehicle_draft_candidates.yaml) groups supportable specifications by model and explicitly marks composition, efficiency, matched petrol trim and product system `SOURCE_REQUIRED`. The manual identifies a steel monocoque body, but supplies no steel or battery material mass. No material quantities were inferred from kerb mass. The OEM documents' value-storage, transformation and display permissions have not been reviewed; these records remain local research candidates and are not published production inputs.
+
+The supplied `Inputs_To_LCA_supplementary.pdf` (SHA-256 `56b450e1235de4efdceca3110bbe5bac3bce058367871fc28e2d09fab72e6c53`) was checked for vehicle composition. It contains battery manufacturing inputs adapted from Dunn et al. and graphite production inputs, not a complete Nexon.ev 45 pack or vehicle bill of materials. It therefore does not support a 1,585 kg material allocation or a mass-balanced template for this vehicle. The matched petrol brochure and trim specification remain absent from the supplied EV files.
 
 ## CEA V22.0 all-India grid factor
 
@@ -28,6 +46,6 @@ The following values were extracted from the supplied PDFs on 5 December 2026. T
 | Same ICCT refrigerant paper, printed p. 7–8 / PDF p. 12–13 | Reports observed R134a operational losses of **7–30%** of charge annually and uses model assumptions for service and end-of-life releases | Methodology context only; vehicle design, refrigerant type, charge and actual leakage remain unknown. |
 | ITF, *User Manual: ITF Transport Life-Cycle Assessment Tool for India v1.0* (2023), printed p. 21–22 / PDF p. 20–21 | Vehicle material fractions exclude the battery and must sum to 100%; BEV vehicle mass also excludes battery in that tool | Boundary warning: its mass/composition inputs cannot be mixed directly with full-kerb-mass records without reconciling battery mass. |
 
-The supplied EV directory and both research archives contain no file named as an OEM Nexon manual or brochure. The historical ICCT evidence supports a **partial old-model draft** (capacity and modelled use), but does not provide a matched petrol trim, kerb masses, battery mass/chemistry, complete material composition, part transport, or seven-stage inventory. The ingestion pathway therefore remains closed to a full production run. A one-component synthetic aggregate in tests is explicitly a test fixture and never a vehicle composition estimate.
+The historical ICCT evidence supports a **partial old-model draft** (capacity and modelled use). The newly located OEM files establish 45 kWh model-level specifications, but still do not provide a matched petrol trim, battery mass, complete material composition, part transport or seven-stage inventory. The ingestion pathway therefore remains closed to a full production run. A one-component synthetic aggregate in tests is explicitly a test fixture and never a vehicle composition estimate.
 
 The ICCT paper's SHA-256 is `c09ab087882f193282f786b08cb9aa919749c1d0ddd1b1a625b114dd3fc7af40`; the ITF case study is `dab78a89ca1e00e9e5a2c1d3fb9d1d2691dfa2c8ee04497256ccc468c39a189c`; the ITF manual is `437aaef2b468d5125ee17d70db51379e900b41bddc525b6492316d32c18bf108`; the ICCT refrigerant paper is `799e9861e8a46f20cdddf0661845ddd5e75226418d26b9e9f56f07a52bfb627b`. PDF page numbers are one-based. Licence permission for republishing derived records has not been reviewed; no PDF is copied into the repository.

@@ -5,6 +5,7 @@ import { useCatalog } from "../../context/CatalogContext";
 import { useData, useSource } from "../../context/DataContext";
 import type { ApiError } from "../../data/source";
 import { namesById } from "../../lib/names";
+import { useAsync } from "../../lib/useAsync";
 import { runAll, uniqueGaps, useCoverage } from "./params";
 
 export type TabId = "vehicles" | "scenario" | "data" | "parameters" | "results";
@@ -35,6 +36,10 @@ export function useSimulation() {
     variants.length > 0 && variants.every((v) => v.dataset_version === variants[0].dataset_version)
       ? variants[0].dataset_version
       : null;
+  const selectedParameters = useAsync(
+    () => source.parameters(selectedVersion ?? undefined),
+    [source, selectedVersion],
+  );
   useEffect(() => {
     if (mode === "live" && selectedVersion && state.scenario.dataset_version !== selectedVersion) {
       updateScenario({ dataset_version: selectedVersion });
@@ -43,7 +48,9 @@ export function useSimulation() {
   const names = namesById(variants);
   const pts = new Set(variants.map((v) => v.powertrain_code));
   const gaps = uniqueGaps(coverage.data).map((x) => ({ ...x, variant: x.scope === "scenario" ? "Both vehicles" : (names[x.variantId] ?? "") }));
-  const params = (catalog.data?.parameters ?? []).filter((p) => p.applies_to.length === 0 || p.applies_to.some((c) => pts.has(c)));
+  const params = (mode === "live" ? selectedParameters.data ?? [] : catalog.data?.parameters ?? []).filter(
+    (p) => p.applies_to.length === 0 || p.applies_to.some((c) => pts.has(c)),
+  );
   const fus = new Set(variants.map((v) => catalog.data?.segments.flatMap((x) => x.subcategories).find((x) => x.code === v.subcategory_code)?.functional_unit));
 
   const switchChanges =
