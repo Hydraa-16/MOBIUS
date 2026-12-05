@@ -83,3 +83,23 @@
   attribution: "<authors> (<year>), <title>, <journal>, DOI <doi>"
   reviewed_on: null
   notes: "Used for Garg et al. 2013 (Energy Policy) and Mallapragada et al. 2018 (ES&T)."
+
+- code: EPD-INTERNATIONAL
+  original_licence: "Environmental Product Declarations published on environdec.com (The International EPD System). Owned by the declaring company; reuse terms not stated in the files."
+  may_store_values: null              # TEAM DECISION NEEDED
+  may_transform_values: null
+  may_redistribute_values: null
+  may_redistribute_documents: false
+  attribution: "<company>, Environmental Product Declaration <registration no.>, The International EPD System"
+  reviewed_on: null
+  notes: "Steel, aluminium and glass EPDs for India."
+
+- code: ICA-PUBLICATION
+  original_licence: "International Copper Association publication. Terms not yet read."
+  may_store_values: null              # TEAM DECISION NEEDED
+  may_transform_values: null
+  may_redistribute_values: null
+  may_redistribute_documents: false
+  attribution: "International Copper Association (2023), Copper Environmental Profile"
+  reviewed_on: null
+  notes: "GLOBAL data (not India)."

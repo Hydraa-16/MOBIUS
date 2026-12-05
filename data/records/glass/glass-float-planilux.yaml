@@ -1,0 +1,37 @@
+# Materials record. Value read from the primary source by the curator on 5 Dec 2026; verified by the curator.
+code: glass-float-planilux
+name: Clear float glass (SGG PLANILUX 5 mm), Saint-Gobain India, per kg
+group: glass
+stage: materials
+value: 1.288
+unit: kg CO2e/kg
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: EN 15804+A2 EF 3.1 (GWP-total; CFs from IPCC 2013)
+geography: IN
+reference_year: null
+reference_period: null
+source:
+  citation_key: epd-sg-planilux-5mm
+  locator: Climate Change, column A1/A2/A3 = 16.1 kg CO2e/m2; PDF pages 11-12. Mass 12.5 kg/m2 from product composition
+    table (silica 50-60% = 6.25-7.5 kg/m2)
+quality:
+  source_type: manufacturer
+  verification: verified
+  origin: india
+  origin_geography: IN
+  origin_year: null
+  transformation: derived
+  transformation_note: 16.1 kg CO2e/m2 divided by 12.5 kg/m2 (mass from the EPD composition table)
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range:
+  low: 1.26
+  high: 1.3
+  distribution: uniform
+alternatives: []
+curated_by: Track 1 · Susnata Mandal (materials entered on team agreement, 5 Dec 2026)
+reviewed_by: null
+reviewed_at: null
+notes: Building float glass used as PROXY for car glass. Other thicknesses give 1.26-1.30 kg CO2e/kg.
