@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import type { Variant } from "../../api/types";
 import { Icon } from "../../components/Icon";
 import { useAssessment } from "../../context/AssessmentContext";
@@ -7,6 +7,7 @@ import { useData } from "../../context/DataContext";
 import { EXAMPLES } from "../../data/examples";
 import { VEHICLE_PHOTOS } from "../../data/vehiclePhotos";
 import { CarImage } from "../../components/CarImage";
+import { PROVIDER_CREDIT, type CarImageProvider } from "../../lib/carImages";
 import { FU_LABEL, POWERTRAIN_SHORT } from "../../lib/labels";
 import { displayName } from "../../lib/names";
 
@@ -27,8 +28,17 @@ function rove(e: KeyboardEvent<HTMLElement>) {
   next.click();
 }
 
-function VehicleThumb({ v, alt }: { v: Variant; alt: string }) {
-  return <CarImage className="vehicle-photo" query={{ make: v.make, model: v.model, year: v.model_year, powertrain: v.powertrain_code, tile: true }} alt={alt} width={1200} height={675} />;
+function VehicleThumb({ v, alt, onProvider }: { v: Variant; alt: string; onProvider?: (p: CarImageProvider | null) => void }) {
+  return (
+    <CarImage
+      className="vehicle-photo"
+      query={{ make: v.make, model: v.model, year: v.model_year, powertrain: v.powertrain_code, tile: true }}
+      alt={alt}
+      width={1200}
+      height={675}
+      onProvider={onProvider}
+    />
+  );
 }
 
 /** Step 1: segment → subcategory → variant, inline. Only Tier A pairs with variants can be chosen. */
@@ -36,6 +46,7 @@ export function VehicleStep() {
   const { mode } = useData();
   const { state, setSegment, setSubcategory, toggleVariant, loadExample } = useAssessment();
   const { data } = useCatalog();
+  const [providers, setProviders] = useState<Record<string, CarImageProvider | null>>({});
   if (!data) return null;
   const segment = data.segments.find((s) => s.code === state.segment);
   const pairs = data.pairs.filter((p) => p.subcategory_code === state.subcategory);
@@ -47,7 +58,9 @@ export function VehicleStep() {
 
   const unavailable = pairs.filter((p) => p.tier !== "A" || !data.variants.some((v) => v.subcategory_code === p.subcategory_code && v.powertrain_code === p.powertrain_code));
   const available = pairs.filter((p) => !unavailable.includes(p));
-  const shownPhotos = available.map((p) => VEHICLE_PHOTOS[p.powertrain_code]).filter(Boolean);
+  // Credit whichever source actually rendered each picture: the bundled photo's own licence, or the provider.
+  const shownPhotos = available.filter((p) => (providers[p.powertrain_code] ?? "local") === "local").map((p) => VEHICLE_PHOTOS[p.powertrain_code]).filter(Boolean);
+  const shownProviders = [...new Set(Object.values(providers).filter((p): p is Exclude<CarImageProvider, "local"> => !!p && p !== "local"))];
 
   return (
     <div className="vstep">
@@ -168,7 +181,7 @@ export function VehicleStep() {
                       onClick={() => toggleVariant(v.id)}
                     >
                       <span className="vcard-photo">
-                        <VehicleThumb v={v} alt={`${v.make} ${displayName(v)} reference photo`} />
+                        <VehicleThumb v={v} alt={`${v.make} ${displayName(v)} reference photo`} onProvider={(pv) => setProviders((m) => (m[v.powertrain_code] === pv ? m : { ...m, [v.powertrain_code]: pv }))} />
                         <span className="vcard-type">{POWERTRAIN_SHORT[v.powertrain_code]}</span>
                         <span className="tick vcard-check" aria-hidden="true">
                           {on && <Icon name="check" />}
@@ -196,9 +209,23 @@ export function VehicleStep() {
                 }),
             )}
           </div>
-          {shownPhotos.length > 0 && (
+          {(shownPhotos.length > 0 || shownProviders.length > 0) && (
             <p className="vstep-credit">
-              Photos:{" "}
+              {shownProviders.length > 0 && (
+                <>
+                  Images:{" "}
+                  {shownProviders.map((pv, i) => (
+                    <span key={pv}>
+                      {i > 0 && ", "}
+                      <a href={PROVIDER_CREDIT[pv].href} target="_blank" rel="noreferrer">
+                        {PROVIDER_CREDIT[pv].label}
+                      </a>
+                    </span>
+                  ))}
+                  {shownPhotos.length > 0 ? ". " : "."}
+                </>
+              )}
+              {shownPhotos.length > 0 && "Photos: "}
               {shownPhotos.map((ph, i) => (
                 <span key={ph.src}>
                   {i > 0 && "; "}
@@ -208,7 +235,7 @@ export function VehicleStep() {
                   ({ph.licence})
                 </span>
               ))}
-              .
+              {shownPhotos.length > 0 && "."}
             </p>
           )}
           {unavailable.length > 0 && (

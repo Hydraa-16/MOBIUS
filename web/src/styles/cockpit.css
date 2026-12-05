@@ -2496,3 +2496,21 @@
     margin-left: 0;
   }
 }
+
+/* Provider images are studio cut-outs on transparent ground: show the whole car on the tinted stage. */
+.vcard-photo img:is([data-provider="carimage.dev"], [data-provider="carimagesapi"]) {
+  object-fit: contain;
+  object-position: 50% 70%;
+  padding: 14px 22px 4px;
+  box-sizing: border-box;
+  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.18));
+}
+.vcard-photo:has(img:is([data-provider="carimage.dev"], [data-provider="carimagesapi"]))::after {
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.06), transparent 30%);
+}
+.vcard-photo:has(img:is([data-provider="carimage.dev"], [data-provider="carimagesapi"])) {
+  background:
+    radial-gradient(70% 40% at 50% 88%, rgb(0 0 0 / 0.08), transparent 70%),
+    radial-gradient(120% 90% at 50% 100%, color-mix(in oklab, var(--c) 22%, transparent), transparent 70%),
+    var(--inset-bg);
+}
