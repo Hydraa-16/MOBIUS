@@ -1,0 +1,36 @@
+code: eol-elv-transport-fy2025-26
+name: "ELV Rules 2025: minimum steel scrapping target, transport vehicles, FY 2025-26"
+group: end-of-life
+stage: end_of_life
+value: 8
+unit: "%"
+boundary: end_of_life
+gas_basis: null
+gwp_set: null
+geography: IN
+reference_year: 2025-26
+
+source:
+  citation_key: moefcc-elv-rules-2025
+  locator: "Schedule, Table (ii) transport vehicles, row 2025-26, printed p. 31 (PDF p. 31)"
+  document_sha256: 13774bfd2c3d67f6b8fe727981447da6f604c7ca7b34c9593e58f0b3c3425b0d
+  licence: GOI-PUBLICATION
+
+quality:
+  source_type: government
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2025
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }
+alternatives: []
+
+curated_by: "Track 5 · Siddharth Jain"
+reviewed_by: null
+notes: "Original text as notified 6 Jan 2025, S.O. 98(E). Later amendments not checked. Legal minimum target on STEEL ONLY: 8% of the steel used in transport vehicles in 2010-11. Not a recycling rate or yield, and says nothing about other materials. 30% of any year's target may be carried forward for four years (Note under the table). The table prints '2023-34' where 2033-34 is meant; copied as printed. Batteries are excluded and covered by the Battery Waste Management Rules, 2022. File copy obtained from thc.nic.in."

@@ -1,0 +1,36 @@
+code: eol-bwm-ev-recycled-content-2030-31
+name: "BWM Rules 2022: minimum recycled content in new EV batteries, 2030-31 onwards"
+group: end-of-life
+stage: end_of_life
+value: 20
+unit: "% of battery dry weight"
+boundary: end_of_life
+gas_basis: null
+gwp_set: null
+geography: IN
+reference_year: 2030-31
+
+source:
+  citation_key: moefcc-bwm-rules-2022
+  locator: "Rule 4(14), Table, row 2 Electric Vehicle, column 2030-31 and onwards, printed p. 30 (PDF p. 4)"
+  document_sha256: 28445c9568feffb27e9b35e1dec16588adc2cf280f5ba81d4ac5ec938b1df6fc
+  licence: GOI-PUBLICATION
+
+quality:
+  source_type: government
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2022
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }
+alternatives: []
+
+curated_by: "Track 5 · Siddharth Jain"
+reviewed_by: null
+notes: "Original 2022 text; the five earlier amendments are not in this file and were not checked. Legal MINIMUM share of domestically recycled materials in NEW EV batteries, measured against the total dry weight of the battery. The EV row reads 5 (2027-28), 10 (2028-29), 15 (2029-30), 20 (2030-31 and onwards). For imported batteries the producer may meet it through recycled materials used by other businesses or by exporting that quantity. Relevant to check V17: recycled content and end-of-life credit must not both count at full value. File copy obtained from thc.nic.in."
