@@ -1,0 +1,34 @@
+# Track 1 parameter. Legal text read from the primary source on 4 Dec 2026; base value set by team decision 5 Dec 2026.
+code: e20_ethanol_share
+name: Ethanol share of E20 reference-scenario petrol blend, by volume
+group: parameters
+value: 0.20                            # ASSUMPTION (team decision 5 Dec 2026): legal maximum used as the base case
+unit: fraction (v/v)
+reference_period: "2026"
+source:
+  citation_key: gazette-so-860e-2026
+  locator: >-
+    S.O. 860(E), MoPNG, 17 Feb 2026, English text, page 2: oil companies "shall sell Ethanol Blended
+    Motor Spirit with percentage of Ethanol up to twenty per cent as per the Bureau of Indian Standards
+    specifications and having minimum Research Octane Number (RON) of 95"; para 2: in force from
+    1 Apr 2026. Supersedes S.O. 2133(E) of 2 Jun 2021.
+  document_sha256: 008d98a665b1a2d0c8006134283b69f44b86e5ffad12e394ebe59d99070a5e8d
+  licence: GOI-PUBLICATION
+quality:
+  source_type: government
+  verification: verified
+  origin: india
+  transformation: none
+  estimation_basis: estimated
+  estimation_method: "Team assumption: the legal upper limit (up to 20%) is taken as the share actually sold"
+  publication_status: draft
+range: { low: null, high: 0.20, distribution: null }   # 0.20 is the legal upper limit; no source yet for a lower bound
+alternatives: []
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  The Gazette sets an upper limit ("up to twenty per cent"); it does not say what share is actually
+  sold. Using 0.20 as the base case is therefore an ASSUMPTION to be agreed by the team and labelled
+  as such (done 5 Dec 2026). The proviso allows other ethanol-blended petrol in special circumstances for specified
+  periods and regions. Ethanol density and NCV are further parameters, not yet sourced.

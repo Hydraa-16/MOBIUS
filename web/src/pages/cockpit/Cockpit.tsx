@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { TopBar } from "../../components/AppShell";
 import { Icon } from "../../components/Icon";
-import { Banner, ErrorState, Loading, ModeBanner, Panel } from "../../components/ui";
-import { useData } from "../../context/DataContext";
+import { Banner, ErrorState, Loading, Panel } from "../../components/ui";
 import { StageLensProvider } from "../../context/StageLens";
 import { GRID_LABEL } from "../../lib/labels";
 import { displayName } from "../../lib/names";
@@ -38,7 +37,7 @@ function StepTabs({ sim, active, go }: { sim: Simulation; active: TabId; go: (t:
     id === "results" ? "Results opens after a run. Fill any open input, then run the scenario." : "Choose a vehicle first: the remaining steps need one.";
   return (
     <div className="step-tabs-wrap">
-      <nav ref={nav} className="glass step-tabs" aria-label="Simulation steps">
+      <nav ref={nav} className="step-tabs" aria-label="Simulation steps">
         {TABS.map((t) => {
           const st = sim.tabState[t.id];
           const locked = st === "locked";
@@ -82,7 +81,21 @@ function StepTabs({ sim, active, go }: { sim: Simulation; active: TabId; go: (t:
   );
 }
 
-function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; onRun: () => void }) {
+function useIsMobile(maxWidth = 640): boolean {
+  const query = `(max-width: ${maxWidth}px)`;
+  const [mobile, setMobile] = useState(() => (typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(query).matches : false));
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia(query);
+    const update = () => setMobile(mql.matches);
+    update();
+    mql.addEventListener?.("change", update);
+    return () => mql.removeEventListener?.("change", update);
+  }, [query]);
+  return mobile;
+}
+
+function Summary({ sim, go, onRun, mobile }: { sim: Simulation; go: (t: TabId) => void; onRun: () => void; mobile: boolean }) {
   const s = sim.state.scenario;
   const reviewStatus = !sim.variants.length
     ? "choose a vehicle"
@@ -101,16 +114,24 @@ function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; 
     {
       tab: "data",
       label: "Missing data",
-      value: sim.gaps.length ? `${sim.gaps.length} open · ${s.user_assumptions.length} assumed` : `Complete · ${s.user_assumptions.length} assumed`,
+      value: !sim.variants.length
+        ? "Shown once vehicles are chosen"
+        : sim.gaps.length
+          ? `${sim.gaps.length} open · ${s.user_assumptions.length} assumed`
+          : `Complete · ${s.user_assumptions.length} assumed`,
       warn: sim.gaps.length > 0,
     },
-    { tab: "parameters", label: "Parameters", value: sim.paramChanges ? `${sim.paramChanges} adjusted from base` : "All at base values" },
+    {
+      tab: "parameters",
+      label: "Parameters",
+      value: !sim.variants.length ? "Shown once vehicles are chosen" : sim.paramChanges ? `${sim.paramChanges} adjusted from base` : "All at base values",
+    },
   ];
   const details = rows.map((r) => (
     <div key={r.tab}>
       <dt>{r.label}</dt>
       <dd data-warn={r.warn}>
-        <span>{r.value}</span>
+        <span key={r.value} className="value-flash">{r.value}</span>
         {sim.variants.length > 0 && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => go(r.tab)} aria-label={`Edit ${r.label}`}>
             Edit
@@ -119,8 +140,18 @@ function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; 
       </dd>
     </div>
   ));
+  if (mobile) {
+    return (
+      <details className="glass summary-mobile">
+        <summary>
+          <span><strong>Review setup</strong><small>{sim.variants.length} vehicle{sim.variants.length === 1 ? "" : "s"} · {reviewStatus}</small></span>
+          <Icon name="chevron" />
+        </summary>
+        <dl>{details}</dl>
+      </details>
+    );
+  }
   return (
-    <>
     <aside className="glass summary summary-desktop" aria-label="Simulation summary">
       <header>
         <h2>Summary</h2>
@@ -129,7 +160,7 @@ function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; 
       <dl>
         {details}
       </dl>
-      <footer>
+      <footer data-state={sim.running ? "running" : sim.canRun ? (sim.runLabel === "Re-run" && sim.status.cls === "stale" ? "stale" : "ready") : "blocked"}>
         <span className={`run-status ${sim.status.cls}`} role="status">
           <span className="dot" style={{ ["--c" as string]: sim.status.c }} />
           {sim.status.text}
@@ -140,21 +171,13 @@ function Summary({ sim, go, onRun }: { sim: Simulation; go: (t: TabId) => void; 
         </button>
       </footer>
     </aside>
-    <details className="glass summary-mobile">
-      <summary>
-        <span><strong>Review setup</strong><small>{sim.variants.length} vehicle{sim.variants.length === 1 ? "" : "s"} · {reviewStatus}</small></span>
-        <Icon name="chevron" />
-      </summary>
-      <dl>{details}</dl>
-    </details>
-    </>
   );
 }
 
 /** The simulation: five tabs, one decision per screen, with a live summary and the run gate beside them. */
 export function Cockpit() {
-  const { mode, reason } = useData();
   const sim = useSimulation();
+  const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();
   const nav = useNavigate();
   const main = useRef<HTMLDivElement>(null);
@@ -163,6 +186,12 @@ export function Cockpit() {
   const requested = params.get("step") as TabId | null;
   const active: TabId = requested && TABS.some((t) => t.id === requested) && sim.tabState[requested] !== "locked" ? requested : fallback;
   const idx = TABS.findIndex((t) => t.id === active);
+  // Remember where we came from so the panel slides in from the side we are moving towards.
+  const lastIdx = useRef(idx);
+  const dir = idx >= lastIdx.current ? "fwd" : "back";
+  useEffect(() => {
+    lastIdx.current = idx;
+  }, [idx]);
   // Pin the tab in the URL on arrival so later state changes (choosing a vehicle, filling a gap)
   // never move the user to another tab; only explicit navigation does.
   useEffect(() => {
@@ -187,6 +216,7 @@ export function Cockpit() {
   return (
     <StageLensProvider>
       <TopBar
+        below={sim.catalog.data ? <StepTabs sim={sim} active={active} go={go} /> : undefined}
         title="Simulation"
         crumbs={[{ to: "/", label: "MOBIUS" }, { label: "Simulation" }]}
         actions={
@@ -196,18 +226,13 @@ export function Cockpit() {
               {sim.state.scenario.dataset_version}
             </span>
             <span className={`run-status ${sim.status.cls}`} role="status">
-              <span className="dot" style={{ ["--c" as string]: sim.status.c }} />
+              <span className="dot" style={{ ["--c" as string]: sim.status.c }} data-pulse={sim.running || undefined} />
               {sim.status.text}
             </span>
           </>
         }
       />
       <main className="page page-pad" id="main" ref={main}>
-        {mode && mode !== "live" && (
-          <div className="glass" style={{ overflow: "hidden", borderRadius: "var(--r-md)" }}>
-            <ModeBanner mode={mode} reason={reason} />
-          </div>
-        )}
         {sim.catalog.error ? (
           <Panel>
             <ErrorState error={sim.catalog.error} onRetry={sim.catalog.reload} />
@@ -218,21 +243,24 @@ export function Cockpit() {
           </Panel>
         ) : (
           <>
-            <StepTabs sim={sim} active={active} go={go} />
             {sim.error && (
               <Banner tone="critical" title={sim.error.code ?? "Run failed"}>
                 {sim.error.message}
               </Banner>
             )}
             {active === "results" ? (
+              <div key="results" className="panel-in" data-dir="fwd">
               <ResultsCanvas onRun={onRun} canRun={sim.canRun} running={sim.running} hasVehicles={sim.variants.length > 0} onEdit={go} />
+              </div>
             ) : (
               <div className="sim-layout">
-                <div className="sim-main" role="tabpanel" aria-label={TABS[idx].label}>
-                  {active === "vehicles" && <VehiclesTab />}
-                  {active === "scenario" && <ScenarioTab sim={sim} />}
-                  {active === "data" && <DataTab sim={sim} />}
-                  {active === "parameters" && <ParametersTab sim={sim} />}
+                <div className="glass sim-main" role="tabpanel" aria-label={TABS[idx].label}>
+                  <div key={active} className="panel-in" data-dir={dir}>
+                    {active === "vehicles" && <VehiclesTab />}
+                    {active === "scenario" && <ScenarioTab sim={sim} />}
+                    {active === "data" && <DataTab sim={sim} />}
+                    {active === "parameters" && <ParametersTab sim={sim} />}
+                  </div>
                   <div className="step-nav">
                     {prev ? (
                       <button className="btn btn-glass" onClick={() => go(prev.id)}>
@@ -260,10 +288,10 @@ export function Cockpit() {
                     )}
                   </div>
                 </div>
-                <Summary sim={sim} go={go} onRun={onRun} />
+                <Summary sim={sim} go={go} onRun={onRun} mobile={isMobile} />
               </div>
             )}
-            {sim.variants.length > 0 && active !== "results" && (
+            {isMobile && sim.variants.length > 0 && active !== "results" && (
               <>
                 <HasRunbar />
                 <div className="glass glass-raised mobile-runbar">

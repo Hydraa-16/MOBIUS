@@ -128,6 +128,15 @@ export function ModePill({ mode }: { mode: DataMode }) {
 }
 
 /** Full-width explanation strip; shown for CACHED and ILLUSTRATIVE, where it changes what numbers mean. */
+/** The short form of the mode explanation, beside the pill in every top bar. */
+export function ModeNote({ mode }: { mode: DataMode }) {
+  return (
+    <span className="mode-note" role="note">
+      {mode === "illustrative" ? "Not MOBIUS results · do not quote" : "Stored snapshots · no new calculation"}
+    </span>
+  );
+}
+
 export function ModeBanner({ mode, reason }: { mode: DataMode; reason?: string | null }) {
   const c = MODE_COPY[mode];
   return (

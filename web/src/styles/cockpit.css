@@ -1,58 +1,71 @@
 /* ------------------------------------------------------------------ simulation: tabs + summary */
 .step-tabs {
   display: flex;
-  gap: 4px;
-  padding: 6px;
-  border-radius: var(--r-lg);
+  align-items: center;
+  gap: 0;
+  padding: 2px 4px;
   overflow-x: auto;
 }
+/* A connected progress line: circles joined by a rule that turns green once a step is done. */
 .step-tab {
   position: relative;
   flex: 1 1 0;
-  min-width: 132px;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
+  padding: 8px 0;
+  border: 0;
   background: transparent;
   color: var(--ink-2);
   font-size: var(--t-13);
   font-weight: 600;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
-  transition:
-    background var(--fast) var(--ease),
-    color var(--fast) var(--ease);
+  transition: color var(--fast) var(--ease);
 }
-.step-tab:hover:not(:disabled) {
-  background: var(--control-bg-hover);
+.step-tab:last-child {
+  flex: 0 0 auto;
+}
+.step-tab:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  min-width: 16px;
+  height: 1px;
+  margin: 0 14px 0 4px;
+  background: var(--edge-strong);
+}
+.step-tab[data-state="done"]:not(:last-child)::after {
+  background: var(--accent-line);
+}
+.step-tab:hover {
   color: var(--ink);
+}
+.step-tab:focus-visible {
+  outline: none;
+}
+.step-tab:focus-visible .step-tab-num {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .step-tab[aria-current="step"] {
-  background: var(--panel-solid);
-  border-color: var(--edge);
-  box-shadow: var(--shadow);
   color: var(--ink);
-}
-.step-tab:disabled {
-  cursor: not-allowed;
-  color: var(--ink-3);
-  opacity: 0.6;
+  font-weight: 700;
 }
 .step-tab-num {
   flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 1px solid var(--control-edge);
   background: var(--panel-solid);
   font-size: var(--t-12);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .step-tab-num svg {
   width: 13px;
@@ -66,6 +79,7 @@
   background: var(--action-bg);
   border-color: var(--action-bg);
   color: var(--action-ink);
+  box-shadow: 0 0 0 4px var(--accent-wash);
 }
 .step-tab[data-state="done"]:not([aria-current="step"]) .step-tab-num {
   background: var(--accent-wash);
@@ -73,10 +87,9 @@
   color: var(--accent);
 }
 .step-tab-flag {
-  margin-left: auto;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 7px;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
   border-radius: var(--r-pill);
   display: grid;
   place-items: center;
@@ -84,10 +97,6 @@
   color: var(--b-req);
   font-size: var(--t-11);
   font-weight: 700;
-}
-.step-tab[data-state="attention"][aria-current="step"] .step-tab-flag {
-  background: var(--b-req);
-  color: var(--ink-inverse);
 }
 
 .sim-layout {
@@ -122,10 +131,19 @@
   color: var(--ink-2);
   max-width: 68ch;
 }
+.sim-main {
+  gap: 0 !important;
+  overflow: hidden;
+}
+/* Back and Next live inside the card, on its foot, so the step reads as one unit. */
 .step-nav {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: var(--s-3);
+  padding: 14px var(--s-6);
+  border-top: 1px solid var(--edge);
+  background: var(--inset-bg);
 }
 
 /* summary card */
@@ -242,6 +260,12 @@
   align-items: center;
   gap: 8px;
   font-size: var(--t-13);
+}
+.choice-top svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  flex: none;
 }
 .radio-dot {
   margin-left: auto;
@@ -529,17 +553,18 @@
 .seg-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 42px;
+  padding: 4px;
   border: 1px solid var(--accent-line);
-  border-radius: 14px;
+  border-radius: 13px;
   background: var(--accent-wash);
   color: var(--accent);
   transition: color var(--fast) var(--ease), background var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 .seg-icon svg {
-  width: 42px;
-  height: 34px;
+  width: 44px;
+  height: 30px;
   stroke-width: 1.8;
 }
 .segment-accent {
@@ -630,25 +655,33 @@
 }
 .body-type-illustration {
   width: min(100%, 142px);
-  height: 62px;
+  height: 60px;
+}
+.body-type-ground {
+  stroke: var(--edge-strong);
+  stroke-width: 1.4;
 }
 .body-type-shell {
   fill: var(--accent-wash);
 }
 .body-type-detail {
   stroke: var(--accent);
-  stroke-width: 2.5;
+  stroke-width: 2.3;
+}
+.body-type-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 1px;
 }
 .body-type-name {
-  justify-self: start;
-  padding: 0 2px 1px;
   font-size: var(--t-12);
   font-weight: 650;
+  text-align: left;
 }
 .body-type-check {
-  position: absolute;
-  top: 14px;
-  right: 14px;
+  flex: none;
   display: grid;
   place-items: center;
   width: 20px;
@@ -680,8 +713,8 @@
 }
 .vehicle-card {
   display: grid;
-  grid-template-columns: minmax(170px, 40%) minmax(0, 1fr);
-  min-height: 190px;
+  grid-template-rows: auto 1fr;
+  padding: 6px !important;
   width: 100%;
   min-width: 0;
   padding: 0;
@@ -711,21 +744,25 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  min-height: 190px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-radius: 10px;
   background: var(--inset-bg);
 }
 .vehicle-photo-wrap::after {
-  content: none;
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 54px;
+  background: linear-gradient(to top, rgba(17, 22, 19, 0.52), transparent);
+  pointer-events: none;
 }
 .vehicle-photo {
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 190px;
-  padding: 8px;
-  object-fit: contain;
-  object-position: center;
+  padding: 0;
+  object-fit: cover;
   transition: transform var(--med) var(--ease);
 }
 .vehicle-card:hover .vehicle-photo {
@@ -776,9 +813,9 @@
 .vehicle-card-body {
   display: grid;
   align-content: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
-  padding: 18px 18px 18px 20px;
+  padding: 14px 10px 10px;
 }
 .vehicle-card-heading {
   display: flex;
@@ -1204,7 +1241,7 @@
   }
   .summary-mobile dt {
     color: var(--ink-3);
-    font-size: var(--t-10);
+    font-size: var(--t-11);
     font-weight: 650;
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -1232,17 +1269,7 @@
   .variant-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .vehicle-card {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 176px auto;
-  }
-  .vehicle-photo-wrap,
-  .vehicle-photo {
-    min-height: 176px;
-  }
-  .vehicle-card-body {
-    padding: 13px 14px 15px;
-  }
+
   .param-nav {
     position: static;
     display: flex;
@@ -1265,9 +1292,13 @@
     box-shadow: inset 0 0 0 .5px var(--selected-edge);
   }
   .step-tab {
-    min-width: max-content;
     flex: none;
     scroll-snap-align: center;
+  }
+  .step-tab:not(:last-child)::after {
+    min-width: 20px;
+    flex: none;
+    width: 20px;
   }
   .step-tabs {
     scroll-snap-type: x proximity;
@@ -1341,6 +1372,10 @@
   .has-runbar .topbar .run-status {
     display: none;
   }
+  .results .tabs .tab {
+    padding: 10px;
+    font-size: var(--t-12);
+  }
 }
 
 /* run context: what the results rest on */
@@ -1357,8 +1392,10 @@
 .run-context .ctx {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px 0;
+  gap: 0;
+  color: var(--ink-2);
 }
+/* scenario facts read as one sentence, separated by middots, not a row of chips */
 .run-context .ctx span + span::before {
   content: "·";
   margin: 0 8px;
@@ -1399,7 +1436,6 @@
   opacity: 0.6;
 }
 .step-tab[aria-disabled="true"]:hover {
-  background: transparent;
   color: var(--ink-3);
 }
 .step-hint {
@@ -1472,8 +1508,9 @@
 .start-pair-thumb img {
   width: 100%;
   height: 100%;
-  padding: 3px;
-  object-fit: contain;
+  padding: 0;
+  object-fit: cover;
+  object-position: center 58%;
 }
 .start-pair-thumb > span {
   position: absolute;
@@ -1626,4 +1663,418 @@
   .seg-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ------------------------------------------------------------------ vehicles step (rebuilt)
+   Three dependent choices read top to bottom like a form an analyst fills in: a ruled segment
+   list, outlined body-type pills, and compact variant cards with one standard photo frame. */
+.vstep {
+  display: grid;
+  gap: 28px;
+}
+.vstep-starter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 16px;
+  border: 1px dashed var(--control-edge);
+  border-radius: var(--r-md);
+}
+.vstep-starter p {
+  margin: 0;
+  max-width: 78ch;
+  font-size: var(--t-13);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.vstep-starter strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.vstep-block {
+  display: grid;
+  gap: 12px;
+}
+.vstep-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--t-14);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.vstep-n {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--t-16);
+  color: var(--ink-3);
+}
+.vstep-hint {
+  margin-left: auto;
+  font-size: var(--t-12);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+/* Segment: a ruled two-column list of radio rows. */
+.seg-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  border-top: 1px solid var(--edge);
+}
+.seg-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-14);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+}
+.seg-row:hover {
+  color: var(--ink);
+  background: var(--control-bg-hover);
+}
+.seg-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.seg-row .radio-dot {
+  margin: 0;
+  transition: border-width 160ms var(--ease), border-color 160ms var(--ease);
+}
+.seg-row[aria-checked="true"] {
+  color: var(--ink);
+}
+.seg-row[aria-checked="true"] .radio-dot {
+  border: 5px solid var(--action-bg);
+}
+.seg-row[aria-checked="true"] .seg-row-name {
+  font-weight: 650;
+}
+.seg-row-name {
+  font-weight: 560;
+}
+.seg-row-code {
+  font-family: var(--mono);
+  font-size: var(--t-12);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.seg-row-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 108px;
+  font-size: var(--t-12);
+  color: var(--ink-3);
+}
+.seg-row-tier i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--edge-strong);
+}
+.seg-row-tier[data-tier="A"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.seg-row-tier[data-tier="A"] i {
+  background: var(--accent-fill);
+}
+.seg-row-tier[data-tier="B"] i {
+  background: var(--warn);
+}
+
+/* Body type: outlined pills. */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pill-option {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--r-pill);
+  background: var(--panel-solid);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-13);
+  font-weight: 580;
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+}
+.pill-option:hover {
+  color: var(--ink);
+  border-color: var(--edge-strong);
+}
+.pill-option[aria-checked="true"] {
+  border-color: var(--action-bg);
+  background: var(--action-bg);
+  color: var(--action-ink);
+}
+.pill-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Variants: compact horizontal cards, one photo frame size at every width. */
+.vcard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 10px;
+}
+.vcard {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 14px;
+  padding: 8px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--r-md);
+  background: var(--panel-solid);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.vcard:hover {
+  border-color: var(--edge-strong);
+  box-shadow: var(--shadow);
+}
+.vcard[aria-checked="true"] {
+  border-color: var(--selected-edge);
+  box-shadow: inset 0 0 0 1px var(--selected-edge);
+}
+.vcard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.vcard-photo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 9px;
+  background: var(--inset-bg);
+}
+.vcard-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vcard-photo .vehicle-photo-fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.vcard-body {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 4px 2px 0;
+}
+.vcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+.vcard-type {
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+.vcard-check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--control-edge);
+  border-radius: 6px;
+  background: var(--panel-solid);
+}
+.vcard-check svg {
+  width: 12px;
+  height: 12px;
+}
+.vcard[aria-checked="true"] .vcard-check {
+  border-color: var(--action-bg);
+  background: var(--action-bg);
+  color: var(--action-ink);
+}
+.vcard-name {
+  font-size: var(--t-16);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.vcard-spec {
+  font-size: var(--t-12);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.vcard-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: var(--t-12);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.vstep-credit {
+  margin: 0;
+  font-size: var(--t-11);
+  color: var(--ink-3);
+}
+.vstep-credit a {
+  color: var(--ink-2);
+  text-underline-offset: 2px;
+}
+.vstep-pending {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+}
+.vstep-pending-title {
+  font-size: var(--t-12);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.vstep-pending ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  column-gap: 28px;
+}
+.vstep-pending li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--edge-strong);
+  font-size: var(--t-13);
+  color: var(--ink-2);
+}
+.vstep-pending li span:last-child {
+  font-size: var(--t-12);
+}
+
+@media (max-width: 760px) {
+  .seg-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seg-row-tier {
+    min-width: 0;
+  }
+  .seg-row {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+  .seg-row-code {
+    display: none;
+  }
+  .vstep-starter {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .vcard {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ colour by role
+   Cards take colour from what they mean: a vehicle's series colour, red where input is needed,
+   amber when a run is blocked or out of date, green when ready, violet for illustrative help. */
+.vcard[aria-checked="true"] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 7%, var(--panel-solid));
+  box-shadow: inset 0 0 0 1px var(--c);
+}
+.vcard[aria-checked="true"] .vcard-check {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--ink-inverse);
+}
+.vcard[aria-checked="true"] .vcard-type {
+  color: var(--c);
+  font-weight: 650;
+}
+.vstep-starter {
+  border: 1px solid color-mix(in srgb, var(--mode-illustrative) 22%, transparent);
+  background: var(--mode-strip-illustrative);
+}
+.vstep-starter strong {
+  color: var(--mode-illustrative);
+}
+
+.summary dd[data-warn="true"] {
+  margin: 0 -10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bad-wash);
+}
+.summary footer[data-state="ready"] {
+  background: color-mix(in srgb, var(--good) 9%, var(--panel-solid));
+}
+.summary footer[data-state="blocked"] {
+  background: color-mix(in srgb, var(--warn) 9%, var(--panel-solid));
+}
+.summary footer[data-state="stale"] {
+  background: color-mix(in srgb, var(--warn) 12%, var(--panel-solid));
+}
+
+.ledger-cell[data-tone="series"] {
+  background: color-mix(in srgb, var(--c) 7%, transparent);
+}
+.ledger-cell[data-tone="series"] .value {
+  color: color-mix(in srgb, var(--c) 70%, var(--ink));
+}
+.ledger-cell[data-tone="worse"] {
+  background: var(--warn-wash);
+}
+.ledger-cell[data-tone="worse"] .value {
+  color: var(--b-warn);
+}
+.ledger-cell[data-tone="better"] {
+  background: var(--good-wash);
+}
+.ledger-cell[data-tone="better"] .value {
+  color: var(--b-verified);
+}
+.ledger-cell[data-tone="bad"] {
+  background: var(--bad-wash);
+}
+.ledger {
+  overflow: hidden;
+}
+
+/* The step flag is a count or a word beside the label, not a pill. */
+.step-tab-flag {
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: none !important;
+  color: var(--b-req) !important;
+  font-size: var(--t-12) !important;
+  font-weight: 650;
 }

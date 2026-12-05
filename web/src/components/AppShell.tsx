@@ -1,11 +1,14 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { applyTheme, readTheme, type Theme } from "../lib/theme";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useAssessment } from "../context/AssessmentContext";
+import { useCatalog } from "../context/CatalogContext";
 import { useData } from "../context/DataContext";
+import { displayName } from "../lib/names";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Icon, type IconName } from "./Icon";
 import { SourceInspector } from "./SourceInspector";
-import { Loading, ModeBanner, ModePill, Wordmark } from "./ui";
+import { Loading, ModeNote, ModePill, Wordmark } from "./ui";
 
 const NAV_COLLAPSED_KEY = "mobius.navCollapsed";
 
@@ -20,13 +23,49 @@ function readNavCollapsed(): boolean {
   return window.innerWidth <= 1360;
 }
 
-const NAV: { to: string; label: string; icon: IconName; end?: boolean; meta?: string }[] = [
-  { to: "/app", label: "Simulation", icon: "assess", end: true },
-  { to: "/app/database", label: "Database", icon: "database" },
-  { to: "/app/methodology", label: "Methodology", icon: "methodology" },
-  { to: "/app/reports", label: "Reports", icon: "reports", meta: "Planned" },
-  { to: "/app/curate", label: "Data review", icon: "curator", meta: "Draft" },
+type NavItem = { to: string; label: string; icon: IconName; end?: boolean; meta?: string };
+const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Workspace",
+    items: [
+      { to: "/app", label: "Simulation", icon: "assess", end: true },
+      { to: "/app/database", label: "Database", icon: "database" },
+      { to: "/app/methodology", label: "Methodology", icon: "methodology" },
+    ],
+  },
+  {
+    label: "In progress",
+    items: [
+      { to: "/app/reports", label: "Reports", icon: "reports", meta: "Planned" },
+      { to: "/app/curate", label: "Data review", icon: "curator", meta: "Draft" },
+    ],
+  },
 ];
+
+/** The scenario in progress, always one glance away from any page. */
+function ScenarioCard() {
+  const { state, stale } = useAssessment();
+  const { data } = useCatalog();
+  const chosen = data?.variants.filter((v) => state.variantIds.includes(v.id)) ?? [];
+  const status = !chosen.length
+    ? { tone: "idle", text: "No vehicles chosen" }
+    : stale
+      ? { tone: "stale", text: "Inputs changed · re-run" }
+      : state.runIds.length
+        ? { tone: "good", text: `${state.runIds.length} run${state.runIds.length === 1 ? "" : "s"} up to date` }
+        : { tone: "idle", text: "Not run yet" };
+  const to = chosen.length && state.runIds.length ? "/app?step=results" : "/app";
+  return (
+    <Link to={to} className="scenario-card" data-tone={status.tone}>
+      <span className="scenario-card-label">Current scenario</span>
+      <strong>{chosen.length ? chosen.map((v) => displayName(v)).join(" vs ") : "Start a comparison"}</strong>
+      <span className="scenario-card-status">
+        <i aria-hidden="true" />
+        {status.text}
+      </span>
+    </Link>
+  );
+}
 
 function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(readTheme);
@@ -85,15 +124,21 @@ export function AppShell() {
           </button>
         </div>
         <nav aria-label="Application">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className="nav-link" aria-label={n.label} title={n.label}>
-              <Icon name={n.icon} />
-              <span>{n.label}</span>
-              {n.meta && <span className="meta">{n.meta}</span>}
-            </NavLink>
+          {NAV_GROUPS.map((g) => (
+            <div key={g.label} className="nav-group">
+              <span className="nav-group-label">{g.label}</span>
+              {g.items.map((n) => (
+                <NavLink key={n.to} to={n.to} end={n.end} className="nav-link" aria-label={n.label} title={n.label}>
+                  <Icon name={n.icon} />
+                  <span>{n.label}</span>
+                  {n.meta && <span className="meta">{n.meta}</span>}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="nav-foot">
+          <ScenarioCard />
           {import.meta.env.DEV && (
             <NavLink to="/app/dev" className="nav-link" aria-label="Component gallery (dev)" title="Component gallery">
               <Icon name="overview" />
@@ -107,7 +152,9 @@ export function AppShell() {
         {mode ? (
           <ErrorBoundary resetKey={pathname}>
             <Suspense fallback={<Loading />}>
-              <Outlet context={{ mode, reason }} />
+              <div key={pathname} className="route-in">
+                <Outlet context={{ mode, reason }} />
+              </div>
             </Suspense>
           </ErrorBoundary>
         ) : (
@@ -130,13 +177,23 @@ export function TopBar({
   crumbs,
   center,
   actions,
+  below,
 }: {
   title: string;
   crumbs?: { to?: string; label: string }[];
   center?: ReactNode;
   actions?: ReactNode;
+  /** A second row inside the same card, such as the simulation's step bar. */
+  below?: ReactNode;
 }) {
   const { mode } = useData();
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const h1 = useRef<HTMLHeadingElement>(null);
   const { pathname } = useLocation();
   useEffect(() => {
@@ -152,7 +209,8 @@ export function TopBar({
     h1.current?.focus({ preventScroll: true });
   }, [pathname]);
   return (
-    <header className="glass topbar">
+    <header className="glass topbar" data-compact={compact} data-has-below={below ? true : undefined}>
+      <div className="topbar-row">
       <div className="title">
         {crumbs && (
           <nav className="crumbs" aria-label="Breadcrumb">
@@ -170,9 +228,14 @@ export function TopBar({
       </div>
       {center && <div className="center">{center}</div>}
       <div className="end">
-        {actions}
-        {mode && <ModePill mode={mode} />}
+        <div className="status-capsule">
+          {actions}
+          {mode && <ModePill mode={mode} />}
+        </div>
+        {mode && mode !== "live" && <ModeNote mode={mode} />}
       </div>
+      </div>
+      {below && <div className="topbar-below">{below}</div>}
     </header>
   );
 }
@@ -192,16 +255,10 @@ export function Page({
   lede?: ReactNode;
   children: ReactNode;
 }) {
-  const { mode, reason } = useData();
   return (
     <>
       <TopBar title={title} crumbs={crumbs} actions={actions} center={center} />
       <main className="page page-pad" id="main">
-        {mode && mode !== "live" && (
-          <div className="glass" style={{ overflow: "hidden", borderRadius: "var(--r-md)" }}>
-            <ModeBanner mode={mode} reason={reason} />
-          </div>
-        )}
         {children}
       </main>
     </>

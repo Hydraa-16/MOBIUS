@@ -11,7 +11,7 @@ const STEPS = [
 
 export function CuratorReview() {
   return (
-    <Page title="Data review" crumbs={[{ to: "/app", label: "Simulation" }, { label: "Data review" }]}>
+    <Page title="Data review" crumbs={[{ to: "/", label: "MOBIUS" }, { label: "Data review" }]}>
       <section className="review-intro glass">
         <div className="review-symbol"><Icon name="curator" /></div>
         <div>

@@ -65,7 +65,8 @@ describe("simulation wizard", () => {
     await mount();
     await chooseNexonPair();
     await userEvent.click(within(steps()).getByRole("button", { name: /Step 3: Missing data/ }));
-    await userEvent.type(await screen.findByLabelText(/Petrol kerb weight/), "1250");
+    const kerbInput = await screen.findByLabelText(/Petrol kerb weight/);
+    await userEvent.type(kerbInput, "1250");
 
     const review = await screen.findByRole("region", { name: "Assumptions you entered" });
     expect(within(review).getByText(/Petrol kerb weight/)).toBeInTheDocument();
@@ -73,6 +74,7 @@ describe("simulation wizard", () => {
 
     await userEvent.click(within(review).getByRole("button", { name: /Clear all/ }));
     expect(screen.queryByRole("region", { name: "Assumptions you entered" })).not.toBeInTheDocument();
+    expect(kerbInput).toHaveValue("");
   });
 
   it("filters to adjusted parameters and resets them", async () => {

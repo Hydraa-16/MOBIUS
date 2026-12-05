@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { QualityFields, RunResult } from "../../api/types";
 import { Breakeven, outcomeText } from "../../components/charts/Breakeven";
@@ -67,17 +67,35 @@ function RunContext({ b, onEdit }: { b: RunBundle; onEdit?: (tab: "scenario" | "
 }
 
 // ------------------------------------------------------------------ ledger
+/** Figures count up from zero when a run lands, so a new result is noticed. Off under reduced motion. */
+function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return setShown(value);
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 700);
+      setShown(value * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{format(shown)}</>;
+}
+
 function Provenance({ r, name }: { r: RunResult; name: string }) {
   const { inspect } = useInspector();
   return (
     <button
       type="button"
       className="btn btn-ghost btn-sm"
-      style={{ height: "auto", minHeight: 22, padding: "2px 6px", marginLeft: -6, justifySelf: "start", whiteSpace: "normal" }}
+      style={{ height: "auto", minHeight: 22, padding: "2px 6px", marginLeft: -6, justifySelf: "start", maxWidth: "100%", minWidth: 0 }}
       onClick={() => inspect({ kind: "run", run: r, variantName: name })}
       title="Reproducibility: run, snapshot hash, versions"
     >
-      <span className="hash" style={{ whiteSpace: "normal", textAlign: "left" }}>
+      <span className="hash" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", textAlign: "left" }}>
         {r.run_id} · sha256 {shortHash(r.snapshot_hash)}
       </span>
     </button>
@@ -90,13 +108,13 @@ function Ledger({ b, stale }: { b: RunBundle; stale: boolean }) {
   return (
     <section className={`glass ledger${stale ? " stale" : ""}`} aria-label="Result ledger">
       {b.results.map((r) => (
-        <div key={r.run_id}>
+        <div key={r.run_id} className="ledger-cell" data-tone="series" style={{ ["--c" as string]: b.colors[r.variant_id] }}>
           <span className="label">
             <i style={{ ["--c" as string]: b.colors[r.variant_id] }} />
             {b.names[r.variant_id]} · lifecycle
           </span>
           <span className="value num">
-            {tonnes(r.total_kg_co2e)}
+            <CountUp value={r.total_kg_co2e} format={tonnes} />
             <small>t CO2e</small>
           </span>
           <span className="sub">
@@ -114,13 +132,13 @@ function Ledger({ b, stale }: { b: RunBundle; stale: boolean }) {
       ))}
       {b.results.length === 2 && c && (
         <>
-          <div>
+          <div className="ledger-cell" data-tone={!c.comparable ? "bad" : c.difference_kg_co2e > 0 ? "worse" : "better"}>
             <span className="label">EV − petrol</span>
             {c.comparable ? (
               <>
                 <span className="value num">
                   {c.difference_kg_co2e > 0 ? "+" : c.difference_kg_co2e < 0 ? "−" : ""}
-                  {tonnes(Math.abs(c.difference_kg_co2e))}
+                  <CountUp value={Math.abs(c.difference_kg_co2e)} format={tonnes} />
                   <small>t CO2e</small>
                 </span>
                 <span className="sub">Conditional on grid, efficiency, battery factor and lifetime.</span>
@@ -392,16 +410,26 @@ function Assumptions({ b }: { b: RunBundle }) {
                 })}
                 {s.user_assumptions
                   .filter((c) => !params.some((p) => p.code === c))
-                  .map((c) => (
-                    <tr key={c}>
-                      <th scope="row">{c.replace(/_/g, " ")}</th>
-                      <td className="r">{num(s.overrides[c])}</td>
-                      <td>
-                        <QualityBadges quality={null} userAssumption />
-                      </td>
-                      <td className="ink-3">—</td>
-                    </tr>
-                  ))}
+                  .map((c) => {
+                    const extra: Record<string, { label: string; unit: string }> = {
+                      kerb_weight_kg: { label: "Petrol kerb weight", unit: "kg" },
+                      refrigerant_charge: { label: "Petrol AC refrigerant charge", unit: "g" },
+                    };
+                    const meta = extra[c];
+                    return (
+                      <tr key={c}>
+                        <th scope="row">{meta?.label ?? c.replace(/_/g, " ")}</th>
+                        <td className="r">
+                          {num(s.overrides[c])}
+                          {meta ? ` ${meta.unit}` : ""}
+                        </td>
+                        <td>
+                          <QualityBadges quality={null} userAssumption />
+                        </td>
+                        <td className="ink-3">—</td>
+                      </tr>
+                    );
+                  })}
               </tbody>
             </table>
           </div>

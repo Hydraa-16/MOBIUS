@@ -1,0 +1,36 @@
+code: eol-bwm-ev-2w-collection-2026-27
+name: "BWM Rules 2022: minimum collection target, EV two-wheeler batteries, from 2026-27"
+group: end-of-life
+stage: end_of_life
+value: 70
+unit: "% of batteries placed in the market in 2022-23"
+boundary: end_of_life
+gas_basis: null
+gwp_set: null
+geography: IN
+reference_year: 2026-27
+
+source:
+  citation_key: moefcc-bwm-rules-2022
+  locator: "Schedule II (xi) EV batteries of two wheelers, row (i) 2026-27, printed p. 43 (PDF p. 17)"
+  document_sha256: 28445c9568feffb27e9b35e1dec16588adc2cf280f5ba81d4ac5ec938b1df6fc
+  licence: GOI-PUBLICATION
+
+quality:
+  source_type: government
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2022
+  transformation: none
+  transformation_note: null
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }
+alternatives: []
+
+curated_by: "Track 5 · Siddharth Jain"
+reviewed_by: null
+notes: "Original 2022 text; earlier amendments not checked. Legal MINIMUM collection target for waste EV two-wheeler batteries, on a seven-year compliance cycle. The base is an earlier year's sales: 2026-27 is 70% of batteries placed in the market in 2022-23, not of the current year's sales. 100% of the collected waste battery must be refurbished and/or recycled by the end of the seven-year cycle. File copy obtained from thc.nic.in."

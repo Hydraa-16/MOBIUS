@@ -95,7 +95,7 @@ test("full Nexon petrol vs Nexon.ev simulation", async ({ page }) => {
   // Changing an assumption marks results stale; reload keeps illustrative runs in this tab.
   await openStep(page, /^Step 2: Scenario/);
   await page.getByRole("radio", { name: /^High ambition/ }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Scenario changed · re-run" }).first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Inputs changed · re-run" }).first()).toBeVisible();
   await openStep(page, /^Step 5: Results/);
   await expect(page.getByText("Scenario changed since this run.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Re-run/ }).first()).toBeEnabled();
@@ -128,6 +128,22 @@ test("example loader runs the Nexon pair in two clicks", async ({ page }) => {
   await expect(page).toHaveTitle(/Simulation · MOBIUS/);
 });
 
+test("story pages hand on from one to the next", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Stages" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seven stages, one loop");
+  await page.getByRole("button", { name: /^Materials$/ }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Materials" })).toBeVisible();
+  await page.getByRole("link", { name: /One number, traced end to end/ }).click();
+  await expect(page).toHaveURL(/\/provenance$/);
+  await expect(page.getByText("Central Electricity Authority, Version 22.0").first()).toBeVisible();
+  await page.getByRole("link", { name: /Nexon petrol vs Nexon\.ev/ }).last().click();
+  await expect(page).toHaveURL(/\/study$/);
+  await expect(page.getByText("SOURCE REQUIRED").first()).toBeVisible();
+  await page.getByRole("link", { name: /Open the simulation/ }).last().click();
+  await expect(page).toHaveURL(/\/app$/);
+});
+
 test("database explorer filters by quality label", async ({ page }) => {
   await page.goto("/app/database");
   await page.getByRole("radio", { name: "PROXY" }).click();
@@ -136,6 +152,12 @@ test("database explorer filters by quality label", async ({ page }) => {
   await page.getByRole("radio", { name: "SOURCE REQUIRED" }).click();
   await expect(page.getByRole("row", { name: /Charging efficiency/ })).toBeVisible();
   await shot(page, "07-database");
+  // The curated seed records from data/records sit beside the simulation inputs.
+  await page.getByRole("tab", { name: /Seed records/ }).click();
+  await page.getByRole("button", { name: /charging_efficiency/ }).click();
+  await expect(page.getByText("data/records/parameters/charging_efficiency.yaml")).toBeVisible();
+  await page.getByRole("radio", { name: /Track 5/ }).click();
+  await expect(page.getByRole("button", { name: /eol-elv-transport-fy2025-26/ })).toBeVisible();
 });
 
 test("old wizard URLs land in the cockpit; 404 and gallery render in the shell", async ({ page }) => {
@@ -155,7 +177,7 @@ test("skip link reaches the main content", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 });
 
-for (const path of ["/", "/app", "/app/database", "/app/methodology"]) {
+for (const path of ["/", "/stages", "/provenance", "/study", "/app", "/app/database", "/app/methodology"]) {
   test(`no horizontal scroll at phone width: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);

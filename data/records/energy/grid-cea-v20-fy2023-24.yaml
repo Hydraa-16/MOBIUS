@@ -1,0 +1,51 @@
+# Track 1 seed record. Value read from the primary source by the curator on 4 Dec 2026.
+code: grid-cea-v20-fy2023-24
+name: Electricity, all-India grid, weighted average incl. RES and captive, incl. cross-border transfers, FY 2023-24 (CEA V20.0)
+group: energy
+stage: use
+value: 0.727
+unit: kg CO2/kWh                       # source unit tCO2/MWh; 1 tCO2/MWh = 1 kg CO2/kWh (relabel only)
+boundary: combustion_only
+gas_basis: co2
+gwp_set: null
+geography: IN
+reference_year: null
+reference_period: FY2023-24
+import_basis: incl_imports
+
+source:
+  citation_key: cea-co2-v20
+  locator: >-
+    Appendix C, Table B "Values for FY 2019-20 to 2023-24, including cross-border electricity
+    transfers", row "Weighted Average Emission Rate Incl RES (2)", column 2023-24*;
+    printed page 28 (PDF page 31). Same value in Table S, printed page 1 (PDF page 4).
+  document_sha256: b881c258f58fd77c8faeb36479ccd1ed8bd111c45e708196df8a66ff7b29afc6
+  licence: GOI-PUBLICATION
+
+quality:
+  source_type: government
+  verification: verified               # read from the primary source by the curator (team decision 4 Dec 2026: no second-person review)
+  origin: india
+  origin_geography: IN
+  origin_year: 2023
+  transformation: none
+  transformation_note: "Unit relabel only (tCO2/MWh to kg CO2/kWh, factor 1)."
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+
+range: { low: null, high: null, distribution: null }
+alternatives:
+  - citation_key: cea-co2-v20
+    value: 0.729
+    unit: kg CO2/kWh
+    reason: "Same version and year EXCLUDING cross-border transfers (Appendix C, Table A, printed page 28 / PDF page 31)."
+
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null                      # not used: no second-person review (team decision 4 Dec 2026)
+reviewed_at: null
+notes: >-
+  Earlier-version scenario. This is the 0.727 value of corrections register C-001 (first published
+  in V20.0, which used provisional captive data). V22.0's revision history (PDF page 3) says V21.0
+  revised FY 2022-23 and 2023-24 with actual captive data; V22.0 Appendix C Table B (printed page 28,
+  PDF page 33) still reports 0.727 for FY 2023-24, so the revision did not change it at two decimals.

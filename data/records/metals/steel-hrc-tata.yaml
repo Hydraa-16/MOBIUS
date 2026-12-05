@@ -1,0 +1,36 @@
+# Materials record. Value read from the primary source by the curator on 5 Dec 2026; verified by the curator.
+code: steel-hrc-tata
+name: Steel hot rolled coil, Tata Steel, A1+A2+A3
+group: metals
+stage: materials
+value: 2859.6
+unit: kg CO2e/t
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: EN 15804+A2 EF 3.1 (GWP-total; CFs from IPCC 2013)
+geography: IN
+reference_year: null
+reference_period: null
+source:
+  citation_key: epd-tata-hrc
+  locator: Table 11, GWP-total, columns A1 324 + A2 95.6 + A3 2440; PDF page 10
+quality:
+  source_type: manufacturer
+  verification: verified
+  origin: india
+  origin_geography: IN
+  origin_year: null
+  transformation: derived
+  transformation_note: Sum of modules A1 (324), A2 (95.6) and A3 (2440) reported separately in the EPD
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range:
+  low: null
+  high: null
+  distribution: null
+alternatives: []
+curated_by: Track 1 · Susnata Mandal (materials entered on team agreement, 5 Dec 2026)
+reviewed_by: null
+reviewed_at: null
+notes: 'Module D (recycling credit, reported separately, never netted): -1480 kg CO2e/t.'

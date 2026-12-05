@@ -105,7 +105,7 @@ describe("LifecycleRibbon", () => {
     );
     expect(screen.getByRole("img", { name: /Car A, end-of-life credits -800 kg, reported separately/ })).toBeInTheDocument();
     expect(screen.getByText("7.0 t")).toBeInTheDocument();
-    expect(screen.getByText("ILLUSTRATIVE")).toBeInTheDocument();
+    expect(screen.getByText("Illustrative")).toBeInTheDocument();
     await userEvent.hover(screen.getByRole("button", { name: /Car A, Use:/ }));
     expect(screen.getByRole("button", { name: "Use" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: "Table" }));

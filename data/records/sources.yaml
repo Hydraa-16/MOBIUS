@@ -1,0 +1,351 @@
+# Source registry (one entry per preserved document). Loaded into mobius.source.
+# Records refer to a source by citation_key. The document itself stays in
+# data/sources/ (git-ignored); only its SHA-256 is committed here.
+#
+# Track 1 entries, curated 4 Dec 2026 by Track 1 · Susnata Mandal.
+# Each file was downloaded directly from the URL below (not printed to PDF);
+# sha256 is of that downloaded file.
+
+- citation_key: cea-co2-v22
+  title: "CO2 Baseline Database for the Indian Power Sector, User Guide, Version 22.0"
+  publisher: "Central Electricity Authority (CEA), Ministry of Power, Government of India"
+  source_type: government
+  edition: "Version 22.0, August 2026 (data up to FY 2025-26)"
+  url: "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+  accessed_on: 2026-12-04
+  file: A_cea_v22.pdf
+  pages: 35
+  sha256: 723331b2add30754b8794d57dc05126218b3489f9f87ce3e570d5659bdc9d3b0
+  licence: GOI-PUBLICATION
+
+- citation_key: cea-co2-v20
+  title: "CO2 Baseline Database for the Indian Power Sector, User Guide, Version 20.0"
+  publisher: "Central Electricity Authority (CEA), Ministry of Power, Government of India"
+  source_type: government
+  edition: "Version 20.0, December 2024 (data up to FY 2023-24)"
+  url: "https://cea.nic.in/api/cdm-report-version/view-pdf/en/76"
+  accessed_on: 2026-12-04
+  file: B_cea_v20.pdf
+  pages: 33
+  sha256: b881c258f58fd77c8faeb36479ccd1ed8bd111c45e708196df8a66ff7b29afc6
+  licence: GOI-PUBLICATION
+
+- citation_key: ipcc-2006-v2-ch1
+  title: "2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 2: Energy, Chapter 1: Introduction"
+  publisher: "Intergovernmental Panel on Climate Change (IPCC), National Greenhouse Gas Inventories Programme"
+  source_type: government
+  edition: "2006"
+  url: "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf"
+  accessed_on: 2026-12-04
+  file: E_ipcc_v2_ch1.pdf
+  pages: 29
+  sha256: e391cd4676d0891cd77f67d3bd76e0e6775386b468ce5ce7ebe2311a6ea1ac45
+  licence: IPCC-GUIDELINES
+
+- citation_key: bpcl-ms-is2796-2017
+  title: "MS IS 2796: 2017 Requirements (Motor Gasoline Requirements - MS IS 2796: 2017)"
+  publisher: "Bharat Petroleum Corporation Limited (BPCL)"
+  source_type: industry
+  edition: "undated product specification sheet; states requirements of IS 2796:2017"
+  url: "https://www.bharatpetroleum.in/images/files/motor%20gasoline.pdf"
+  accessed_on: 2026-12-04
+  file: F_bpcl_motor_gasoline.pdf
+  pages: 2
+  sha256: 3d5711b476e303ba3de2d0a820d22aa1e4c14a3a23546df1dbf80e5fc555ec1f
+  licence: OMC-PRODUCT-SPEC
+
+- citation_key: hpcl-ms-hsd-bs6-specs
+  title: "MS-BS-VI Specifications (MS_HSD_BS-VI_SPECS)"
+  publisher: "Hindustan Petroleum Corporation Limited (HPCL)"
+  source_type: industry
+  edition: "file created August 2020; states conformity to IS 2796:2017"
+  url: "https://www.hindustanpetroleum.com/images/pdf/MS_HSD_BS-VI_SPECS.pdf"
+  accessed_on: 2026-12-04
+  file: G_hpcl_ms_hsd_bs6.pdf
+  pages: 3
+  sha256: 26501c079fa9f521912d271bafadf3f27e9de37b7a4c73c5aa05f21eba4b0471
+  licence: OMC-PRODUCT-SPEC
+
+- citation_key: rbi-hsis-2025-table148
+  title: "Handbook of Statistics on Indian States 2024-25, Table 148: State-wise Electricity Transmission & Distribution Losses"
+  publisher: "Reserve Bank of India (RBI); data source stated in the table: Central Electricity Authority, Ministry of Power"
+  source_type: government
+  edition: "Published 11 Dec 2025 (file created 10 Dec 2025); years 2004-05 to 2022-23"
+  url: "https://www.rbi.org.in/scripts/PublicationsView.aspx?id=23597"   # PDF downloaded from this page's download link
+  accessed_on: 2026-12-04
+  file: R_rbi_table148_td_losses.pdf
+  pages: 2
+  sha256: 84c63d05ed574a61f4506bc381c552dc7ff9a5d35ef9219519b3fa4dbcd19204
+  licence: RBI-PUBLICATION
+
+- citation_key: cea-general-review-2025
+  title: "All India Electricity Statistics – General Review 2025 (data for FY 2023-24)"
+  publisher: "Central Electricity Authority (CEA), Ministry of Power, Government of India"
+  source_type: government
+  edition: "General Review 2025; 198 pages"
+  url: null                            # TODO: download URL used by the teammate who shared the file
+  accessed_on: 2026-12-04              # date received from teammate; replace with download date if known
+  file: S_cea_general_review_2025.pdf
+  pages: 198
+  sha256: 843e17ef0fead03dadea76bdc445e6d987e51c2e755565b80d23e8eeccd6eb3b
+  licence: GOI-PUBLICATION
+
+- citation_key: cea-growth-book-1947-2025
+  title: "Growth of Electricity Sector in India from 1947-2025"
+  publisher: "Central Electricity Authority (CEA)"
+  source_type: government
+  edition: "84 pages; file metadata says PDFium, 27 Nov 2025 (possible browser re-save, compare with an original download)"
+  url: null                            # TODO
+  accessed_on: 2026-12-04
+  file: T_cea_growth_book_1947_2025.pdf
+  pages: 84
+  sha256: e21ab32134db65d35e07fc9e883940682aca8668a065bce04d8646aba552338e
+  licence: GOI-PUBLICATION
+
+- citation_key: gazette-so-860e-2026
+  title: "Notification S.O. 860(E), Ministry of Petroleum and Natural Gas (ethanol blended motor spirit up to 20 per cent, RON 95)"
+  publisher: "Gazette of India, Extraordinary, Part II Sec. 3(ii), No. 820; ID CG-DL-E-18022026-270265"
+  source_type: government
+  edition: "Dated 17 Feb 2026, digitally signed 18 Feb 2026, in force 1 Apr 2026"
+  url: null                            # TODO: egazette.gov.in link used by the teammate
+  accessed_on: 2026-12-04
+  file: U_gazette_so860e_2026.pdf
+  pages: 2
+  sha256: 008d98a665b1a2d0c8006134283b69f44b86e5ffad12e394ebe59d99070a5e8d
+  licence: GOI-PUBLICATION
+
+- citation_key: icct-bieker-2021-global-lca
+  title: "A global comparison of the life-cycle greenhouse gas emissions of combustion engine and electric passenger cars"
+  publisher: "International Council on Clean Transportation (ICCT); author Georg Bieker"
+  source_type: industry                # NGO white paper, not peer-reviewed journal; change if the team prefers another category
+  edition: "White paper, July 2021"
+  url: null                            # TODO
+  accessed_on: 2026-12-04
+  file: V_icct_global_lca_2021.pdf
+  pages: 86
+  sha256: c09ab087882f193282f786b08cb9aa919749c1d0ddd1b1a625b114dd3fc7af40
+  licence: ICCT-PUBLICATION            # permissions not yet set (fail closed)
+
+- citation_key: icct-iitr-2025-india-lca-review
+  title: "Review of greenhouse gas life-cycle assessments of passenger cars in India (ID-364)"
+  publisher: "ICCT and IIT Roorkee (S. Anup, H. K. Suman et al.)"
+  source_type: industry
+  edition: "Working paper, June 2025"
+  url: null                            # TODO
+  accessed_on: 2026-12-04
+  file: W_icct_iitr_india_lca_review_2025.pdf
+  pages: 41
+  sha256: 2b41d62a251ab6c851fb48eaf328fd83d7e15fd0cd013e31dd34b93879afb09c
+  licence: ICCT-PUBLICATION            # permissions not yet set (fail closed)
+
+# Added 5 Dec 2026 (Track 1), files received from the team lead; URLs to be filled.
+- citation_key: teri-2026-lca-rating
+  title: "Life Cycle Assessment Based Rating Framework for Four-Wheeler Passenger Vehicles"
+  publisher: "The Energy and Resources Institute (TERI), New Delhi"
+  source_type: industry
+  edition: "2026; 92 pages"
+  url: null                            # TODO
+  accessed_on: 2026-12-05
+  file: AA_teri_2026_lca_rating.pdf
+  pages: 92
+  sha256: 2b95c18b7a3de3a19b80032235ad12b0ad917251aab855f9e54a65c9fc916f98
+  licence: TERI-PUBLICATION
+
+- citation_key: garg-2013-petroleum-lca
+  title: "Life cycle greenhouse gas emission assessment of major petroleum oil products for transport and household sectors in India"
+  publisher: "Energy Policy 58 (2013) 38-48; Garg, Vishwanathan, Avashia"
+  source_type: peer_reviewed
+  doi: "10.1016/j.enpol.2013.02.018"
+  url: null
+  accessed_on: 2026-12-05
+  file: X_garg_2013_petroleum_lca.pdf
+  pages: 11
+  sha256: ed00c54336a914479a855b58a83672801d434f34ff27f2902b6d6b9bddd26bb2
+  licence: JOURNAL-ARTICLE-COPYRIGHT
+
+- citation_key: mallapragada-2018-coal-lca
+  title: "Life cycle greenhouse gas impacts of coal and imported gas-based power generation in the Indian context"
+  publisher: "Environmental Science & Technology (Just Accepted Manuscript, 29 Nov 2018); cite the final published version"
+  source_type: peer_reviewed
+  doi: "10.1021/acs.est.8b04539"
+  url: null
+  accessed_on: 2026-12-05
+  file: Y_mallapragada_2018_coal_lca.pdf
+  pages: 64
+  sha256: 9873ec42f5a5c8cb4dd45585a06473321baa90bf407fbaf9c51f050b00a7e49e
+  licence: JOURNAL-ARTICLE-COPYRIGHT
+
+- citation_key: niti-ethanol-roadmap-2021
+  title: "Roadmap for Ethanol Blending in India 2020-25 (Report of the Expert Committee)"
+  publisher: "NITI Aayog and Ministry of Petroleum and Natural Gas, Government of India"
+  source_type: government
+  edition: "June 2021; 72 pages"
+  url: null
+  accessed_on: 2026-12-05
+  file: Z_niti_ethanol_roadmap_2021.pdf
+  pages: 72
+  sha256: af6b6d9dc0f2cfe5d6afa7121e6852561f14f1fe095fafada09e3bcc806eaedb
+  licence: GOI-PUBLICATION
+
+# Added 5 Dec 2026 (materials, entered by Track 1 on team agreement); URLs to be filled.
+- citation_key: epd-tata-steel-slab
+  title: 'EPD: Average Steel Slab from Tata Steel Limited (EPD-IES-0021266)'
+  publisher: Tata Steel Limited; The International EPD System (EPD India)
+  source_type: manufacturer
+  edition: EN 15804+A2, EF 3.1
+  url: null
+  accessed_on: 2026-12-05
+  file: AB_epd_tata_slab.pdf
+  pages: 14
+  sha256: 96a1963f16ab043ec03eb579beb70e77ad2bf1135c1c1747fc96ecbef43d3a5e
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-tata-steel-crca
+  title: 'EPD: Average CRCA from Tata Steel Limited (EPD-IES-0021267, v2)'
+  publisher: Tata Steel Limited; The International EPD System (EPD India)
+  source_type: manufacturer
+  edition: EN 15804+A2, EF 3.1; valid to 2030-05-25
+  url: null
+  accessed_on: 2026-12-05
+  file: AC_epd_tata_crca.pdf
+  pages: 14
+  sha256: 3fdc01e45ccb55d82c04d91ba45da96a64c46b9a5c147ad3e0c5cfb871b2ebb5
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-amns-crca
+  title: 'EPD: Average CRCA / CR Full Hard Steel from ArcelorMittal Nippon Steel India
+    (EPD-IES-0012009 / S-P-12009)'
+  publisher: AM/NS India; The International EPD System
+  source_type: manufacturer
+  edition: EN 15804+A2, EF 3.1; data 2022
+  url: null
+  accessed_on: 2026-12-05
+  file: AD_epd_amns_crca.pdf
+  pages: 14
+  sha256: 082bd57f2c6e1d3f7f21ad37e51416bb57de49be03d54e49d979722c47e145a7
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-tata-gi-wire
+  title: 'EPD: Galvanized Iron (GI) Wire from Tata Steel Limited (EPD-IES-0021820)'
+  publisher: Tata Steel Limited; The International EPD System (EPD India)
+  source_type: manufacturer
+  edition: data year 2023
+  url: null
+  accessed_on: 2026-12-05
+  file: AE_epd_tata_gi_wire.pdf
+  pages: 11
+  sha256: 67c501a46bbb85c93225b4ef1bafad7951ffa14a7df7f5e3e788dde4a078582a
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-tata-hrc
+  title: 'EPD: Steel Hot Rolled Coil from Tata Steel Limited (S-P-06474)'
+  publisher: Tata Steel Limited; The International EPD System
+  source_type: manufacturer
+  edition: published 2023-02-10, valid to 2028-02-10
+  url: null
+  accessed_on: 2026-12-05
+  file: AF_epd_tata_hrc.pdf
+  pages: 19
+  sha256: f45ea62ad2654ca55e6df3acafc020017167c09d271ec797695e41592be1cac3
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-amns-hrc
+  title: 'EPD: Steel Hot Rolled Coils from ArcelorMittal Nippon Steel India (EPD-IES-0012007
+    / S-P-12007)'
+  publisher: AM/NS India; The International EPD System
+  source_type: manufacturer
+  edition: EF 3.1; data 2022; valid to 2029-08-08
+  url: null
+  accessed_on: 2026-12-05
+  file: AG_epd_amns_hrc.pdf
+  pages: 13
+  sha256: 420aa3370c06a4fc711ddcdcb241ae48d0809afa6727da9c796b341505e8357f
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-jsw-hrc
+  title: 'EPD: Hot Rolled Coils from JSW Steel Limited (EPD-IES-0005172)'
+  publisher: JSW Steel Limited; The International EPD System (EPD India)
+  source_type: manufacturer
+  edition: data Apr 2021-Mar 2022; valid to 2031-03-12
+  url: null
+  accessed_on: 2026-12-05
+  file: AH_epd_jsw_hrc.pdf
+  pages: 17
+  sha256: 6e8391ef879bcf05bebedd1fee6f08ccc87c9f8221cede257f30e2acca925bc9
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-amns-hrpo
+  title: 'EPD: Average Hot Rolled Pickled & Oiled Steel from AM/NS India (EPD-IES-0012008
+    / S-P-12008)'
+  publisher: AM/NS India; The International EPD System
+  source_type: manufacturer
+  edition: EF 3.1; valid to 2029-08-08
+  url: null
+  accessed_on: 2026-12-05
+  file: AI_epd_amns_hrpo.pdf
+  pages: 14
+  sha256: 1311ffccc7bad1640689304ec65870e06e0c53d1eddb5d2e25a1183de00f2d32
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-jsw-crca
+  title: 'EPD: Cold Rolled Closed Annealed Coils from JSW Steel Limited (EPD-IES-0025435)'
+  publisher: JSW Steel Limited; The International EPD System (EPD India)
+  source_type: manufacturer
+  edition: EF 3.1; data Apr 2021-Mar 2022; valid to 2031-03-12
+  url: null
+  accessed_on: 2026-12-05
+  file: AJ_epd_jsw_crca.pdf
+  pages: 17
+  sha256: 095c01f90471e0b9ec6e28e91e762d4fad669f866d8f3a7f169087e602251757
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-vedanta-restora
+  title: 'EPD: Restora (low-carbon aluminium) from Vedanta Aluminium (EPD-IES-0017334,
+    v5)'
+  publisher: Vedanta Aluminium; The International EPD System (EPD India)
+  source_type: manufacturer
+  edition: EF 3.1; data Apr 2024-Mar 2025; valid to 2030-11-10
+  url: null
+  accessed_on: 2026-12-05
+  file: AK_epd_vedanta_restora.pdf
+  pages: 20
+  sha256: 1f1ba1d1aa5bf3fa066cf88fb89d84a49e565a8ae77b0f4bcc271999170d4af7
+  licence: EPD-INTERNATIONAL
+
+- citation_key: epd-sg-planilux-5mm
+  title: 'EPD: SGG PLANILUX 5 mm (clear float glass) from Saint-Gobain India (EPD-IES-0005280,
+    v2)'
+  publisher: Saint-Gobain India Pvt Ltd - Glass Business; The International EPD System
+  source_type: manufacturer
+  edition: EN 15804+A2
+  url: null
+  accessed_on: 2026-12-05
+  file: AL_epd_sg_planilux_5mm.pdf
+  pages: 20
+  sha256: 99cae7858d48987fa82f6d3fd5b382263ce38c1d981acee723fe0e4e039f9a23
+  licence: EPD-INTERNATIONAL
+
+- citation_key: ica-copper-2023
+  title: Copper Environmental Profile, global summary (ICA LCI 2023)
+  publisher: International Copper Association
+  source_type: industry
+  edition: May 2023; EF 3.0
+  url: null
+  accessed_on: 2026-12-05
+  file: AM_ica_copper_2023.pdf
+  pages: 11
+  sha256: 828eee137de1c99280b46b1a3e3cd6e10a60ffbd819340e51466850e70434738
+  licence: ICA-PUBLICATION
+
+- citation_key: niti-aluminium-roadmap
+  title: Roadmap for Aluminium Sector Decarbonisation
+  publisher: NITI Aayog, Government of India
+  source_type: government
+  edition: 96 pages
+  url: null
+  accessed_on: 2026-12-05
+  file: AN_niti_aluminium_roadmap.pdf
+  pages: 96
+  sha256: 2f63108be41a31e02ca9155bd929fd21125590cbcefb79590739e7496985d6c6
+  licence: GOI-PUBLICATION
+

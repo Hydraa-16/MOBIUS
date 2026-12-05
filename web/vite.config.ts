@@ -34,6 +34,7 @@ function runCache(): Plugin {
 
 export default defineConfig({
   plugins: [react(), runCache()],
+  resolve: { alias: { "@": resolve(__dirname, "src") } },
   server: {
     host: true,
     port: 5173,

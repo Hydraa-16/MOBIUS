@@ -7,6 +7,8 @@ import { useInspector } from "../context/InspectorContext";
 import { num } from "../lib/format";
 import { POWERTRAIN_SHORT } from "../lib/labels";
 import { labelsFor } from "../lib/quality";
+import seed from "../data/seedRecords.generated.json";
+import { SeedRecords } from "./database/SeedRecords";
 
 const FILTERS = ["ALL", "VERIFIED", "PEER_REVIEWED", "INDUSTRY", "PROXY", "ESTIMATED", "SOURCE_REQUIRED"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -17,6 +19,7 @@ export function Database() {
   const { inspect } = useInspector();
   const [q, setQ] = useState("");
   const [f, setF] = useState<Filter>("ALL");
+  const [view, setView] = useState<"inputs" | "seed">("inputs");
   const rows = useMemo(() => {
     const needle = q.toLowerCase();
     return (cat.data?.parameters ?? []).filter((p) => {
@@ -33,10 +36,27 @@ export function Database() {
   const openRecord = (parameter: (typeof rows)[number]) => inspect({ kind: "parameter", parameter });
 
   return (
-    <Page title="Lifecycle database" crumbs={[{ to: "/app", label: "Simulation" }, { label: "Database" }]}>
+    <Page title="Lifecycle database" crumbs={[{ to: "/", label: "MOBIUS" }, { label: "Database" }]}>
       <Banner tone="info" title="A working dataset, with review status shown clearly.">
         Open any record to see its source and quality details. Values marked unverified still need primary-source review.
       </Banner>
+      <div className="db-views">
+        <Tabs
+          label="Database view"
+          value={view}
+          onChange={setView}
+          items={[
+            { value: "inputs", label: `Simulation inputs · ${all.length}` },
+            { value: "seed", label: `Seed records (${seed.dataset_version}) · ${seed.records.length}` },
+          ]}
+        />
+      </div>
+      {view === "seed" ? (
+        <Panel title="Curated seed records" sub="Every number as the tracks entered it in data/records, with its source document, page and quality fields. Open a row for the locator, range, alternatives and notes.">
+          <SeedRecords />
+        </Panel>
+      ) : (
+      <>
       {cat.data && <div className="database-status-strip" aria-label="Dataset overview">
         <span><strong>{all.length}</strong> parameters</span>
         <span><strong>{unverifiedCount}</strong> unverified</span>
@@ -112,6 +132,8 @@ export function Database() {
           </>
         )}
       </Panel>
+      </>
+      )}
     </Page>
   );
 }

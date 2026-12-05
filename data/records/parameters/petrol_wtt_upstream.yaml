@@ -1,0 +1,40 @@
+# Track 1 parameter. Value read from the primary source by the curator on 5 Dec 2026.
+code: petrol_wtt_upstream
+name: Well-to-tank (fuel production) GHG of the Indian petrol blend, per litre
+group: parameters
+value: 0.64
+unit: kg CO2e/L
+reference_period: "2021"
+source:
+  citation_key: icct-bieker-2021-global-lca
+  locator: "Table A.9, India, Gasoline, Fuel production (WTT), 2021 cars; PDF page 76. Same in g/MJ: Table A.10 = 20.5"
+  licence: ICCT-PUBLICATION
+quality:
+  source_type: industry
+  verification: verified               # read from the primary source by the curator (team decision 4 Dec 2026)
+  origin: india
+  origin_geography: IN
+  origin_year: 2021
+  transformation: none
+  estimation_basis: estimated
+  estimation_method: "ICCT life-cycle model; lifetime-average blend with 5-20% ethanol for cars registered in 2021"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives:
+  - citation_key: teri-2026-lca-rating
+    value: 0.781
+    unit: kg CO2e/L
+    locator: "Table 3, WTT, Petrol (E20); PDF page 57"
+    reason: "E20 blend from ecoinvent 3.11 (licensed database); kept as sensitivity"
+  - citation_key: garg-2013-petroleum-lca
+    value: "0.14-0.38"
+    unit: kg CO2e/kg
+    locator: "Table 2, PDF page 7"
+    reason: "2010-era data, well-to-storage; about 0.10-0.28 kg/L at 0.7475 kg/L, 3-8x lower than ICCT and TERI: outlier"
+curated_by: "Track 1 · Susnata Mandal"
+reviewed_by: null
+reviewed_at: null
+notes: >-
+  PROPOSED base value: two independent sources (ICCT 0.64, TERI 0.781) agree within about 20%;
+  Garg 2013 is the outlier. Team may change the base. Not added to tailpipe CO2 unless the
+  scenario's boundary is well_to_wheel.
