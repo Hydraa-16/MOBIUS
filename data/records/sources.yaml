@@ -137,3 +137,52 @@
   pages: 41
   sha256: 2b41d62a251ab6c851fb48eaf328fd83d7e15fd0cd013e31dd34b93879afb09c
   licence: ICCT-PUBLICATION            # permissions not yet set (fail closed)
+
+# Added 5 Dec 2026 (Track 1), files received from the team lead; URLs to be filled.
+- citation_key: teri-2026-lca-rating
+  title: "Life Cycle Assessment Based Rating Framework for Four-Wheeler Passenger Vehicles"
+  publisher: "The Energy and Resources Institute (TERI), New Delhi"
+  source_type: industry
+  edition: "2026; 92 pages"
+  url: null                            # TODO
+  accessed_on: 2026-12-05
+  file: AA_teri_2026_lca_rating.pdf
+  pages: 92
+  sha256: 2b95c18b7a3de3a19b80032235ad12b0ad917251aab855f9e54a65c9fc916f98
+  licence: TERI-PUBLICATION
+
+- citation_key: garg-2013-petroleum-lca
+  title: "Life cycle greenhouse gas emission assessment of major petroleum oil products for transport and household sectors in India"
+  publisher: "Energy Policy 58 (2013) 38-48; Garg, Vishwanathan, Avashia"
+  source_type: peer_reviewed
+  doi: "10.1016/j.enpol.2013.02.018"
+  url: null
+  accessed_on: 2026-12-05
+  file: X_garg_2013_petroleum_lca.pdf
+  pages: 11
+  sha256: ed00c54336a914479a855b58a83672801d434f34ff27f2902b6d6b9bddd26bb2
+  licence: JOURNAL-ARTICLE-COPYRIGHT
+
+- citation_key: mallapragada-2018-coal-lca
+  title: "Life cycle greenhouse gas impacts of coal and imported gas-based power generation in the Indian context"
+  publisher: "Environmental Science & Technology (Just Accepted Manuscript, 29 Nov 2018); cite the final published version"
+  source_type: peer_reviewed
+  doi: "10.1021/acs.est.8b04539"
+  url: null
+  accessed_on: 2026-12-05
+  file: Y_mallapragada_2018_coal_lca.pdf
+  pages: 64
+  sha256: 9873ec42f5a5c8cb4dd45585a06473321baa90bf407fbaf9c51f050b00a7e49e
+  licence: JOURNAL-ARTICLE-COPYRIGHT
+
+- citation_key: niti-ethanol-roadmap-2021
+  title: "Roadmap for Ethanol Blending in India 2020-25 (Report of the Expert Committee)"
+  publisher: "NITI Aayog and Ministry of Petroleum and Natural Gas, Government of India"
+  source_type: government
+  edition: "June 2021; 72 pages"
+  url: null
+  accessed_on: 2026-12-05
+  file: Z_niti_ethanol_roadmap_2021.pdf
+  pages: 72
+  sha256: af6b6d9dc0f2cfe5d6afa7121e6852561f14f1fe095fafada09e3bcc806eaedb
+  licence: GOI-PUBLICATION

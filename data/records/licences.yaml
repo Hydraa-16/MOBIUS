@@ -63,3 +63,23 @@
   attribution: "International Council on Clean Transportation (ICCT), <title>, <year>"
   reviewed_on: null
   notes: "Used for the charging-loss assumption (15%) and context. Check theicct.org terms before publishing."
+
+- code: TERI-PUBLICATION
+  original_licence: "© The Energy and Resources Institute, 2026 (report front matter). Reuse terms not stated in the file."
+  may_store_values: null              # TEAM DECISION NEEDED
+  may_transform_values: null
+  may_redistribute_values: null
+  may_redistribute_documents: false
+  attribution: "TERI (2026), Life Cycle Assessment Based Rating Framework for Four-Wheeler Passenger Vehicles"
+  reviewed_on: null
+  notes: "Cited for grid CH4/N2O add-on and as a comparison study."
+
+- code: JOURNAL-ARTICLE-COPYRIGHT
+  original_licence: "Subscription journal article (publisher copyright, e.g. Elsevier, ACS). Values may be cited; the PDF may not be shared."
+  may_store_values: null              # TEAM DECISION NEEDED
+  may_transform_values: null
+  may_redistribute_values: null
+  may_redistribute_documents: false
+  attribution: "<authors> (<year>), <title>, <journal>, DOI <doi>"
+  reviewed_on: null
+  notes: "Used for Garg et al. 2013 (Energy Policy) and Mallapragada et al. 2018 (ES&T)."
