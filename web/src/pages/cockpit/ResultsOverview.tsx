@@ -6,6 +6,7 @@ import { useStageLens } from "../../context/StageLens";
 import { num, pct, tonnes } from "../../lib/format";
 import { STAGE_LABEL } from "../../lib/labels";
 import { labelsFor } from "../../lib/quality";
+import { InfoTip } from "../../components/Tip";
 import type { RunBundle } from "../results/useRunBundle";
 
 /*
@@ -155,7 +156,14 @@ export function KeyFigures({ b }: { b: RunBundle }) {
     { label: "EoL credits", hint: "Reported separately, never netted", cell: (r) => `${tonnes(r.eol_credit_kg_co2e)} t` },
   ];
   return (
-    <Panel title="Key figures" sub="Fixed emissions are carried from day one; running emissions grow with every kilometre. Their balance sets the breakeven.">
+    <Panel title="Key figures" sub={
+        <>
+          Fixed versus per-km emissions
+          <InfoTip label="About the key figures" title="Key figures">
+            Fixed emissions are carried from day one; running emissions grow with every kilometre. Their balance sets the breakeven.
+          </InfoTip>
+        </>
+      }>
       <div className="table-wrap">
         <table className="table keyfig">
           <thead>
@@ -217,7 +225,7 @@ export function TopInputs({ b, limit = 5, onAll }: { b: RunBundle; limit?: numbe
   return (
     <Panel
       title="Top inputs by contribution"
-      sub="Click a row to open it at its source."
+      sub="Open a row to see its source."
       actions={
         onAll && (
           <button type="button" className="link-btn view-all" onClick={onAll}>
@@ -259,10 +267,7 @@ export function TopInputs({ b, limit = 5, onAll }: { b: RunBundle; limit?: numbe
                 <td className="r num">{pct(i.share_of_total, 0)}</td>
                 <td className="small ink-2">
                   {i.source ? (
-                    <>
-                      {i.source.publisher ?? i.source.title}
-                      <span className="keyfig-hint">{i.source.locator}</span>
-                    </>
+                    <span title={i.source.locator ?? undefined}>{i.source.publisher ?? i.source.title}</span>
                   ) : (
                     <span className="badge badge-source_required">
                       <i /> NO SOURCE YET

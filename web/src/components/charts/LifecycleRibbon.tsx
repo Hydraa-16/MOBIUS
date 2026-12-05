@@ -4,6 +4,7 @@ import { useStageLens } from "../../context/StageLens";
 import { compact, mass, pct, tonnes } from "../../lib/format";
 import { STAGE_LABEL } from "../../lib/labels";
 import { ChartFrame } from "./common";
+import { InfoTip } from "../Tip";
 import { StageTable } from "./StageBars";
 
 export interface RibbonSeries {
@@ -31,7 +32,14 @@ export function LifecycleRibbon({ series, stale = false }: { series: RibbonSerie
   return (
     <ChartFrame
       title="Lifecycle ribbon"
-      subtitle={`Seven stages, cradle to grave · kg CO2e per vehicle over ${compact(series[0].run.lifetime_km)} km · credits hang below zero and are never netted`}
+      subtitle={
+        <>
+          kg CO2e per vehicle over {compact(series[0].run.lifetime_km)} km
+          <InfoTip label="How to read the ribbon" title="Lifecycle ribbon">
+            Seven stages, cradle to grave. End-of-life credits hang below zero and are never netted from the total.
+          </InfoTip>
+        </>
+      }
       illustrative={illustrative}
       table={<StageTable series={series} />}
       className="span-2"

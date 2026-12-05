@@ -5,7 +5,7 @@ import { Breakeven, outcomeText } from "../../components/charts/Breakeven";
 import { LifecycleRibbon } from "../../components/charts/LifecycleRibbon";
 import { Tornado } from "../../components/charts/Tornado";
 import { Icon } from "../../components/Icon";
-import { Term } from "../../components/Tip";
+import { InfoTip, Term } from "../../components/Tip";
 import { Banner, Empty, ErrorState, Loading, Panel, QualityBadges, Tabs } from "../../components/ui";
 import { useAssessment } from "../../context/AssessmentContext";
 import { useCatalog } from "../../context/CatalogContext";
@@ -87,7 +87,6 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
         <path d="M0 160v-34l80-24 70 18 90-40 80 30 70-16 90 30 60-12 60 18v30Z" />
       </svg>
       <div className="hero-kicker">
-        <span>What this run says</span>
         {assumed > 0 ? (
           <span className="badge badge-user" title="This run uses values you entered to fill gaps. It is not an official run.">
             <i /> Exploratory · {assumed} user assumption{assumed === 1 ? "" : "s"}
@@ -101,17 +100,22 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
       <h2 className="hero-line">{headline}</h2>
       <p className="hero-sub">
         {b.results.map((r) => b.names[r.variant_id]).join(" vs ")} · {km0} lifetime
-      </p>
-      <p className="hero-note">
-        {c && !c.comparable && c.reasons.length > 0 && <>{c.reasons.join(" ")} </>}
-        {c?.comparable && "In this scenario; conditional on grid factor, efficiency, battery factor and lifetime."}
-        {illustrative && (
-          <strong className="hero-illus">
-            {" "}
-            <Term k="illustrative">Illustrative data</Term>: not MOBIUS results, do not quote.
-          </strong>
+        {c?.comparable && (
+          <InfoTip label="What this result depends on" title="Conditional result">
+            In this scenario; conditional on grid factor, efficiency, battery factor and lifetime.
+          </InfoTip>
         )}
       </p>
+      {((c && !c.comparable && c.reasons.length > 0) || illustrative) && (
+        <p className="hero-note">
+          {c && !c.comparable && c.reasons.length > 0 && <>{c.reasons.join(" ")} </>}
+          {illustrative && (
+            <strong className="hero-illus">
+              <Term k="illustrative">Illustrative data</Term>: not MOBIUS results, do not quote.
+            </strong>
+          )}
+        </p>
+      )}
 
       <div className="hero-metrics">
         {b.results.map((r) => {

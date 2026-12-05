@@ -75,7 +75,7 @@ export const GLOSSARY = {
   },
   sourced_range: {
     term: "Sourced range",
-    text: "The lowest and highest values the sources support. Sliders stay inside it; a typed value outside it is allowed and flagged on the result.",
+    text: "The lowest and highest values the sources support. Sliders stay inside it, and Sensitivity sweeps the same range; a typed value outside it is allowed and flagged on the result.",
   },
   breakeven: {
     term: "Breakeven distance",

@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import type { Variant } from "../../api/types";
 import { Icon, type IconName } from "../../components/Icon";
-import { InfoTip, Term } from "../../components/Tip";
+import { InfoTip } from "../../components/Tip";
 import { useAssessment } from "../../context/AssessmentContext";
 import { useCatalog } from "../../context/CatalogContext";
 import { useData } from "../../context/DataContext";
@@ -107,10 +107,11 @@ export function VehicleStep() {
 
       <section className="vstep-block" aria-labelledby="seg-label">
         <h3 id="seg-label" className="vstep-label">
-          <span className="vstep-n">a</span> Segment
+          Segment
           <InfoTip label="About segments and tiers" title="Segments and tiers">
-            Six segments follow India's L, M and N vehicle categories (codes on the right). Planned MVP is the pair MOBIUS calculates first;
-            stretch goal comes next if time allows; data pending is mapped without emission data yet.
+            Six segments follow India's L, M and N vehicle categories (the code beside each name). Planned MVP is the pair MOBIUS calculates
+            first, and the only one that runs in this build; stretch goal comes next if time allows; data pending is mapped without emission
+            data yet.
           </InfoTip>
         </h3>
         <div className="seg-list" role="radiogroup" aria-labelledby="seg-label">
@@ -128,8 +129,10 @@ export function VehicleStep() {
             >
               <span className="radio-dot" aria-hidden="true" />
               <Icon name={SEGMENT_ICON[s.code] ?? "CAR"} className="seg-row-icon" />
-              <span className="seg-row-name">{s.name}</span>
-              <span className="seg-row-code">{s.regulatory_codes.join(" · ")}</span>
+              <span className="seg-row-name">
+                {s.name}
+                <span className="seg-row-code">{s.regulatory_codes.join(" · ")}</span>
+              </span>
               <span className="seg-row-tier" data-tier={s.tier}>
                 <i aria-hidden="true" />
                 {TIER_NOTE[s.tier]}
@@ -142,7 +145,13 @@ export function VehicleStep() {
       {segment && (
         <section className="vstep-block" aria-labelledby="body-label">
           <h3 id="body-label" className="vstep-label">
-            <span className="vstep-n">b</span> Body type
+            Body type
+            {state.subcategory && (
+              <InfoTip label="How results are expressed" title="Functional unit">
+                Results for this body type read per {FU_LABEL[segment.subcategories.find((x) => x.code === state.subcategory)!.functional_unit]}, the
+                unit every comparison uses so vehicles are compared fairly.
+              </InfoTip>
+            )}
           </h3>
           <div className="pill-group" role="radiogroup" aria-labelledby="body-label">
             {segment.subcategories.map((s, i) => (
@@ -160,19 +169,13 @@ export function VehicleStep() {
               </button>
             ))}
           </div>
-          {state.subcategory && (
-            <span className="field-help">
-              Results read per {FU_LABEL[segment.subcategories.find((x) => x.code === state.subcategory)!.functional_unit]} (the{" "}
-              <Term k="functional_unit">functional unit</Term>).
-            </span>
-          )}
         </section>
       )}
 
       {state.subcategory && (
         <section className="vstep-block" aria-labelledby="var-label">
           <h3 id="var-label" className="vstep-label">
-            <span className="vstep-n">c</span> Variants
+            Vehicles
             <span className="vstep-hint">{full ? "Two selected" : count === 1 ? "One selected, add a second" : "Choose up to two"}</span>
           </h3>
           <div className="vcard-grid" role="group" aria-labelledby="var-label">
@@ -250,8 +253,13 @@ export function VehicleStep() {
             </p>
           )}
           {unavailable.length > 0 && (
-            <div className="vstep-pending">
-              <span className="vstep-pending-title">In the taxonomy, no emission data yet</span>
+            <details className="vstep-pending">
+              <summary>
+                <span className="vstep-pending-title">
+                  {unavailable.length} more powertrain{unavailable.length === 1 ? "" : "s"} mapped, no emission data yet
+                </span>
+                <span className="vstep-pending-names">{unavailable.map((p) => ptName(p.powertrain_code)).join(" · ")}</span>
+              </summary>
               <ul>
                 {unavailable.map((p) => (
                   <li key={p.powertrain_code}>
@@ -263,7 +271,7 @@ export function VehicleStep() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           )}
         </section>
       )}

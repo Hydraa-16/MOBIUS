@@ -1,5 +1,6 @@
 import type { Tornado as TornadoData } from "../../api/types";
 import { compact, mass, num, signed } from "../../lib/format";
+import { InfoTip } from "../Tip";
 import { ChartFrame, hbar, linear, niceTicks, useTooltip } from "./common";
 
 /**
@@ -58,7 +59,15 @@ export function Tornado({ data }: { data: TornadoData }) {
   return (
     <ChartFrame
       title="What moves the result"
-      subtitle={`Change in the EV − petrol lifecycle difference (baseline ${signed(data.baseline_difference)}) when one parameter moves across its sourced range`}
+      subtitle={
+        <>
+          Baseline gap {signed(data.baseline_difference)}
+          <InfoTip label="How to read the sensitivity chart" title="What moves the result">
+            Each bar is the change in the EV − petrol lifecycle difference when one parameter moves across its sourced range, all others held at
+            base. The longest bars matter most.
+          </InfoTip>
+        </>
+      }
       illustrative={data.illustrative}
       table={table}
     >

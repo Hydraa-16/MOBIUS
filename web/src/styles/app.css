@@ -1241,3 +1241,287 @@ body:has(.shell) {
   --accent-fill: #7fbf95;
   --inset-bg: var(--layer-inner);
 }
+
+/* ==================================================================
+   Fluid pass (5 Dec 2026): less chrome, one signal per fact.
+   ================================================================== */
+
+/* Header of each step: title and one line, no repeated "step n of 5". */
+.shell .tab-head {
+  padding-top: 26px;
+}
+.shell .tab-head p {
+  max-width: 64ch;
+}
+
+/* Segment rows: radio, icon, name with its code, tier on the right. */
+.shell .seg-row {
+  grid-template-columns: 16px 20px minmax(0, 1fr) auto;
+}
+.shell .seg-row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.shell .seg-row-code {
+  font-size: var(--t-11);
+  opacity: 0.8;
+}
+@media (max-width: 760px) {
+  .shell .seg-row {
+    grid-template-columns: 16px 20px minmax(0, 1fr) auto;
+  }
+}
+
+/* Powertrains still without data: one quiet line that opens. */
+.shell .vstep-pending {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--layer-inner);
+}
+.shell .vstep-pending > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.shell .vstep-pending > summary::-webkit-details-marker {
+  display: none;
+}
+.shell .vstep-pending > summary::after {
+  content: "";
+  margin-left: auto;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--ink-3);
+  border-bottom: 1.5px solid var(--ink-3);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 180ms var(--ease);
+}
+.shell .vstep-pending[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.shell .vstep-pending-title {
+  font-size: var(--t-13);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.vstep-pending-names {
+  font-size: var(--t-12);
+  color: var(--ink-3);
+}
+.shell .vstep-pending ul {
+  padding: 0 16px 8px;
+}
+.shell .vstep-pending li {
+  border-bottom: 1px solid var(--edge);
+}
+.shell .vstep-pending li:last-child {
+  border-bottom: 0;
+}
+.vstep-credit {
+  font-size: var(--t-11);
+  color: var(--ink-3);
+}
+
+/* Missing data: one progress line that also says when coverage is complete. */
+.progress-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+.progress-label strong {
+  color: var(--warn);
+  font-weight: 650;
+}
+.progress-label[data-done] {
+  color: var(--sage);
+  font-weight: 600;
+}
+.progress-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Gap rows read as one list inside one card, not stacked boxes. */
+.shell .gap-list {
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--layer-inner);
+  overflow: hidden;
+}
+.shell .gap-list > .prow,
+.shell .gap-list > .prow[data-filled="true"] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 16px 18px;
+}
+.shell .gap-list > .prow + .prow {
+  margin: 0;
+  border-top: 1px solid var(--edge);
+}
+.shell .gap-list > .prow[data-required="true"]:not([data-filled="true"]) {
+  background: var(--warn-card-bg);
+}
+.shell .prow .why {
+  font-size: var(--t-12);
+  color: var(--ink-3);
+}
+.shell .assume-review {
+  background: transparent;
+  border: 1px dashed var(--edge-strong);
+  border-radius: 14px;
+}
+
+/* Parameter groups: icon, name, count; the name never floats to the middle. */
+.shell .param-nav button {
+  justify-content: flex-start;
+  align-items: center;
+  border-radius: 12px;
+}
+.shell .param-nav button > :last-child {
+  margin-left: auto;
+}
+.shell .param-nav-pill {
+  background: var(--layer-inner);
+  border-color: var(--edge);
+  box-shadow: none;
+}
+
+/* Summary values: a gentle fade when they change, never a lingering chip. */
+.shell .value-flash {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  animation: value-fade 420ms var(--ease);
+}
+@keyframes value-fade {
+  from {
+    opacity: 0.35;
+  }
+}
+.shell .summary dd[data-warn="true"] {
+  margin: 4px 0 0;
+  padding: 0;
+  background: none;
+}
+
+/* Footer and disabled actions stay neutral; colour only when a run is ready or stale. */
+.shell .summary footer,
+.shell .summary footer[data-state] {
+  background: transparent;
+}
+.shell .btn:disabled,
+.shell .btn[aria-disabled="true"] {
+  background: var(--layer-inner);
+  color: var(--ink-3);
+  border-color: var(--edge);
+  opacity: 1;
+}
+
+/* Focus: one thin sage ring, not a white double outline. */
+.shell .btn:focus-visible,
+.shell button:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.shell .btn:focus:not(:focus-visible) {
+  outline: none;
+}
+.shell .step-tab[aria-current="step"] .step-tab-num {
+  outline: none;
+}
+
+/* Results: a calmer header. */
+.shell .hero-kicker:empty {
+  display: none;
+}
+.shell .hero-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+}
+.shell .hero-note {
+  margin-top: -4px;
+  font-size: var(--t-12);
+}
+.shell .panel-head .sub,
+.shell .chart-card .sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Database: compact figure cards (icon beside the number) and a borderless coverage line. */
+.shell .db-stat {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon value" "icon label" "icon note";
+  column-gap: 14px;
+  row-gap: 0;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--layer-card);
+}
+.shell .db-stat-icon {
+  align-self: start;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 12px;
+}
+.shell .db-stat-value {
+  font-size: 1.75rem;
+}
+.shell .db-stat-label {
+  margin-top: 4px;
+}
+.shell .db-stat::after {
+  display: none;
+}
+.shell .db-coverage {
+  padding: 2px 4px 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+.shell .db-coverage-bar {
+  height: 6px;
+}
+.shell .gap-list > .prow,
+.shell .gap-list > .prow[data-required="true"],
+.shell .gap-list > .prow[data-required="true"][data-filled="true"] {
+  box-shadow: none;
+}
+.shell .gap-list > .prow[data-required="true"][data-filled="true"] {
+  background: transparent;
+}
+/* A filled gap shows its state with a thin violet rule on the left, not a box. */
+.shell .gap-list > .prow[data-filled="true"] {
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--b-user) 70%, transparent);
+}
+.shell .panel-head button.tip-trigger,
+.shell .panel-head .tip-trigger {
+  border: 0;
+  background: none;
+  padding: 0;
+  border-radius: 50%;
+}
+.shell .tab-head {
+  padding-top: 0;
+}
+.shell .tab-head h2 {
+  margin-bottom: 4px;
+}

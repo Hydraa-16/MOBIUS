@@ -35,7 +35,7 @@ export function VehiclesTab() {
         title="Which vehicles are you comparing?"
         lede={
           <>
-            Pick a <Term k="segment">segment</Term>, a body type, then up to two vehicles. Only the planned MVP pair calculates in this build.
+            Pick a <Term k="segment">segment</Term> and body type, then up to two vehicles.
           </>
         }
       />
@@ -123,9 +123,7 @@ export function ScenarioTab({ sim }: { sim: Simulation }) {
                 <Icon name="refresh" /> Back to base case
               </button>
             </div>
-          ) : (
-            <span className="small ink-3">Round 1 base case</span>
-          )
+          ) : undefined
         }
       />
       <Decision
@@ -255,8 +253,7 @@ export function DataTab({ sim }: { sim: Simulation }) {
         title="What is still missing?"
         lede={
           <>
-            These inputs have no source yet (<Term k="source_required">source required</Term>). Enter your own value to run an{" "}
-            <Term k="exploratory">exploratory</Term> result; official runs wait for a source.
+            No source yet for these inputs. Enter a value to run an <Term k="exploratory">exploratory</Term> result.
           </>
         }
       />
@@ -271,14 +268,22 @@ export function DataTab({ sim }: { sim: Simulation }) {
               <div className="progress-bar">
                 <span style={{ transform: `scaleX(${done / total})` }} />
               </div>
-              <span className="small ink-2 num">
-                {done} of {total} filled · {gaps.length} open
+              <span className="progress-label small num" data-done={gaps.length === 0 || undefined}>
+                {gaps.length === 0 ? (
+                  <>
+                    <Icon name="check" /> Coverage complete. {done} of {total} filled
+                  </>
+                ) : (
+                  <>
+                    {done} of {total} filled · <strong>{gaps.length} open</strong>
+                  </>
+                )}
               </span>
             </div>
           )}
-          {gaps.length === 0 && (
-            <Banner tone="good" title={total ? "Coverage complete." : "No missing inputs."}>
-              {total ? "Every input has a source or an explicit assumption." : "All required inputs are sourced for the selected vehicles and scenario."}
+          {total === 0 && (
+            <Banner tone="good" title="No missing inputs.">
+              All required inputs are sourced for the selected vehicles and scenario.
             </Banner>
           )}
           {/* Keep each gap in place when its status changes so the list remains easy to scan. */}
@@ -298,10 +303,7 @@ export function DataTab({ sim }: { sim: Simulation }) {
                 <strong>
                   {assumptions.length} assumption{assumptions.length === 1 ? "" : "s"} entered
                 </strong>
-                <span className="small ink-3">
-                  {" "}
-                  · exploratory only; results carry the <Term k="user_assumption">USER ASSUMPTION</Term> label
-                </span>
+                <span className="small ink-3"> · results carry the <Term k="user_assumption">USER ASSUMPTION</Term> label</span>
               </span>
             </summary>
             <ul>
@@ -354,8 +356,7 @@ export function ParametersTab({ sim }: { sim: Simulation }) {
         title="Sourced values, and how far they may move"
         lede={
           <>
-            Each value starts at its source. Slide it within its <Term k="sourced_range">sourced range</Term> to test it; Sensitivity uses
-            the same ranges.
+            Each value starts at its source. Slide within its <Term k="sourced_range">sourced range</Term> to test it.
           </>
         }
         aside={

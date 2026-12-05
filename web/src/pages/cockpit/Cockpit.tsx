@@ -17,22 +17,6 @@ import { AutoHeight, SwapPanel } from "../../components/animate/primitives";
  * The loop at the top of each step: the MOBIUS mark fills as steps are done, so a first-time
  * visitor always sees where they are, what this screen decides and what comes next.
  */
-function StepGuide({ sim, active }: { sim: Simulation; active: Exclude<TabId, "results"> }) {
-  const i = TABS.findIndex((x) => x.id === active);
-  const next = TABS[i + 1];
-  const done = TABS.filter((x) => sim.tabState[x.id] === "done").length;
-  return (
-    <div className="step-guide">
-      <span className="step-kicker">
-        Step {TABS[i].n} of {TABS.length}
-      </span>
-      <span className="step-guide-progress">
-        {done} of {TABS.length} ready
-        {next && <> · next: {next.label.toLowerCase()}</>}
-      </span>
-    </div>
-  );
-}
 
 /** Marks the shell while the phone run bar exists, so the top bar can drop its duplicate status. */
 function HasRunbar() {
@@ -180,7 +164,7 @@ function Summary({ sim, go, onRun, mobile }: { sim: Simulation; go: (t: TabId) =
       hue: "fuel",
       label: "Missing data",
       value: !sim.variants.length
-        ? "Shown once vehicles are chosen"
+        ? "—"
         : sim.gaps.length
           ? `${sim.gaps.length} open · ${s.user_assumptions.length} assumed`
           : `Complete · ${s.user_assumptions.length} assumed`,
@@ -191,7 +175,7 @@ function Summary({ sim, go, onRun, mobile }: { sim: Simulation; go: (t: TabId) =
       icon: "layers",
       hue: "battery",
       label: "Parameters",
-      value: !sim.variants.length ? "Shown once vehicles are chosen" : sim.paramChanges ? `${sim.paramChanges} adjusted from base` : "All at base values",
+      value: !sim.variants.length ? "—" : sim.paramChanges ? `${sim.paramChanges} adjusted from base` : "All at base values",
     },
   ];
   const details = rows.map((r) => (
@@ -327,7 +311,6 @@ export function Cockpit() {
             ) : (
               <div className="sim-layout">
                 <div className="glass sim-main" role="tabpanel" aria-label={TABS[idx].label}>
-                  <StepGuide sim={sim} active={active} />
                   <AutoHeight>
                     <SwapPanel id={active} dir={dir === "fwd" ? 1 : -1}>
                       {active === "vehicles" && <VehiclesTab />}

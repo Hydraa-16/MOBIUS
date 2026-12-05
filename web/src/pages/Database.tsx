@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Page } from "../components/AppShell";
 import { Icon } from "../components/Icon";
-import { Banner, Empty, ErrorState, Loading, Panel, ParamStatusBadge, QualityBadges, Tabs } from "../components/ui";
+import { InfoTip } from "../components/Tip";
+import { Empty, ErrorState, Loading, Panel, ParamStatusBadge, QualityBadges, Tabs } from "../components/ui";
 import { useCatalog } from "../context/CatalogContext";
 import { useInspector } from "../context/InspectorContext";
 import { num } from "../lib/format";
@@ -66,9 +67,6 @@ export function Database() {
 
   return (
     <Page title="Lifecycle database" crumbs={[{ to: "/", label: "MOBIUS" }, { label: "Database" }]}>
-      <Banner tone="info" title="A working dataset, with review status shown clearly.">
-        Open any record to see its source and quality details. Values marked unverified still need primary-source review.
-      </Banner>
       <div className="db-views">
         <Tabs
           label="Database view"
@@ -81,7 +79,15 @@ export function Database() {
         />
       </div>
       {view === "seed" ? (
-        <Panel title="Curated seed records" sub="Every number as the tracks entered it in data/records, with its source document, page and quality fields. Open a row for the locator, range, alternatives and notes.">
+        <Panel title="Curated seed records" sub={
+            <>
+              As entered in data/records, with source and quality fields
+              <InfoTip label="About the seed records" title="Seed records">
+                Every number as the tracks entered it, with its source document, page and quality fields. Open a row for the locator, range,
+                alternatives and notes.
+              </InfoTip>
+            </>
+          }>
           <SeedRecords />
         </Panel>
       ) : (
@@ -90,9 +96,9 @@ export function Database() {
         <Reveal onMount className="db-overview" aria-label="Dataset overview">
           <div className="db-stats">
             <StatCard icon="database" value={all.length} label="Parameters" note="Inputs the simulation reads" tone="ink" active={f === "ALL"} onClick={() => setF("ALL")} />
-            <StatCard icon="check" value={verifiedCount} label="Verified" note="Checked against the primary source" tone="good" active={f === "VERIFIED"} onClick={() => setF("VERIFIED")} />
-            <StatCard icon="info" value={unverifiedCount} label="Unverified" note="Sourced, primary read still pending" tone="warn" />
-            <StatCard icon="alert" value={sourceRequiredCount} label="Source required" note="No source yet; official runs blocked" tone="bad" active={f === "SOURCE_REQUIRED"} onClick={() => setF("SOURCE_REQUIRED")} />
+            <StatCard icon="check" value={verifiedCount} label="Verified" note="Primary source checked" tone="good" active={f === "VERIFIED"} onClick={() => setF("VERIFIED")} />
+            <StatCard icon="info" value={unverifiedCount} label="Unverified" note="Primary read pending" tone="warn" />
+            <StatCard icon="alert" value={sourceRequiredCount} label="Source required" note="Blocks official runs" tone="bad" active={f === "SOURCE_REQUIRED"} onClick={() => setF("SOURCE_REQUIRED")} />
           </div>
           <div className="db-coverage" role="img" aria-label={`${sourcedCount} of ${all.length} parameters have a source; ${sourceRequiredCount} still need one.`}>
             <span className="db-coverage-bar">
@@ -110,7 +116,14 @@ export function Database() {
       )}
       <Panel
         title={`${rows.length} record${rows.length === 1 ? "" : "s"}`}
-        sub="Select a record to inspect its source, quality fields and assumptions."
+        sub={
+          <>
+            Open a row to see its source
+            <InfoTip label="About this dataset" title="A working dataset">
+              Review status is shown on every record. Values marked unverified still need primary-source review.
+            </InfoTip>
+          </>
+        }
         actions={
           <div className="filters database-toolbar">
             <div className="search-wrap database-search">
