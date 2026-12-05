@@ -69,7 +69,14 @@ export function VehicleStep() {
     <div className="vstep">
       {mode === "illustrative" && count === 0 && (
         <div className="vstep-starter">
-          <img className="vstep-starter-img" src="/vehicles/nexon-ev-tile.webp" alt="" width={96} height={54} />
+          <span className="vstep-starter-pair" aria-hidden="true">
+            <span data-hue="fuel">
+              <Icon name="fuel" />
+            </span>
+            <span data-hue="elec">
+              <Icon name="use" />
+            </span>
+          </span>
           <div className="vstep-starter-text">
             <strong>New here? Try the Nexon petrol vs Nexon.ev example</strong>
             <span>It walks the whole flow; open inputs come pre-filled as labelled assumptions.</span>

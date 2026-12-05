@@ -1525,3 +1525,26 @@ body:has(.shell) {
 .shell .tab-head h2 {
   margin-bottom: 4px;
 }
+
+/* Starter: petrol and EV as two overlapping icon badges instead of a cropped photo. */
+.vstep-starter-pair {
+  display: flex;
+  padding-left: 4px;
+}
+.vstep-starter-pair > span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 16%, var(--layer-inner));
+  box-shadow: 0 0 0 3px var(--layer-inner);
+}
+.vstep-starter-pair > span + span {
+  margin-left: -8px;
+}
+.vstep-starter-pair svg {
+  width: 17px;
+  height: 17px;
+}
