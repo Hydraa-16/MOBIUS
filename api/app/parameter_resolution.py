@@ -1,6 +1,7 @@
 """Track 1 parameter names and units mapped to calculation inputs."""
 
 from collections.abc import Mapping
+from math import floor, isfinite, log10
 from typing import Any
 
 ALIASES = {
@@ -44,3 +45,10 @@ def canonical_parameter(row: Mapping[str, Any]) -> dict[str, Any]:
     item["code"] = code
     item["original_code"] = original
     return item
+
+
+def slider_step(low: float | None, high: float | None) -> float:
+    """A power-of-ten step giving about 100 positions across a sourced range; 0 without one."""
+    if low is None or high is None or not (isfinite(low) and isfinite(high)) or high <= low:
+        return 0
+    return float(10 ** floor(log10((high - low) / 100)))

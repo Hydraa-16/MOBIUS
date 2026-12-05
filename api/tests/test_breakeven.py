@@ -60,3 +60,12 @@ def test_numerical_endpoint_equality_does_not_claim_future_advantage() -> None:
 def test_numerical_rejects_nonfinite(invalid: float) -> None:
     with pytest.raises(ValueError, match="finite"):
         numerical_breakeven([(0, 1), (10, invalid)], [(0, 0), (10, 0)])
+
+
+def test_numerical_without_crossing_matches_analytical_reading() -> None:
+    never = numerical_breakeven([(0, 2), (10, 3)], [(0, 0), (10, 0)])
+    assert never.outcome is Outcome.EV_NEVER_LOWER
+    assert never.d_star_km is None and never.within_lifetime is None
+    start = numerical_breakeven([(0, -2), (10, -3)], [(0, 0), (10, 0)])
+    assert start.outcome is Outcome.EV_LOWER_FROM_START
+    assert start.d_star_km == 0.0 and start.within_lifetime is True

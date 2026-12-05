@@ -34,12 +34,12 @@ Workers and tornado calculations use a PostgreSQL advisory lock across API proce
 Use a disposable PostgreSQL 16 database, not the shared Compose database. Apply `db/migrations/0001` through `0006` and then `db/seeds/*.sql` in filename order. Set `MOBIUS_TEST_DATABASE_URL` to that disposable database.
 
 ```bash
-cd /home/udarsh/MOBIUS/api
+cd api
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy app
 MOBIUS_TEST_DATABASE_URL='postgresql+psycopg://mobius:mobius@localhost:55432/mobius' uv run pytest -q
-MOBIUS_E2E_EVIDENCE_PATH=/home/udarsh/MOBIUS/docs/tracks/track-3/synthetic_e2e_evidence.json MOBIUS_TEST_DATABASE_URL='postgresql+psycopg://mobius:mobius@localhost:55432/mobius' uv run pytest -q tests/validation/test_track3_e2e.py
+MOBIUS_E2E_EVIDENCE_PATH=../docs/tracks/track-3/synthetic_e2e_evidence.json MOBIUS_TEST_DATABASE_URL='postgresql+psycopg://mobius:mobius@localhost:55432/mobius' uv run pytest -q tests/validation/test_track3_e2e.py
 ```
 
 The live browser suite requires the same disposable DB. In one terminal run `MOBIUS_TEST_DATABASE_URL=... uv run python -m tests.synthetic_server` from `api`. In another, start the web tests with `MOBIUS_SYNTHETIC_BROWSER=1 VITE_API_PROXY=http://localhost:8000 npx playwright test` from `web`. Use `VITE_API_PROXY=http://host.docker.internal:8000` when running Playwright in Docker. The ordinary `npx playwright test` uses the separate illustrative suite. Frontend checks: `npm run lint`, `npm run typecheck`, `npm test -- --run`, `npm run build`.

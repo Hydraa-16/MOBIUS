@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import get_settings
 from app.errors import MobiusError
 from app.execution import ExecutionService, get_execution, resolve_snapshot
-from app.parameter_resolution import canonical_parameter
+from app.parameter_resolution import canonical_parameter, slider_step
 from app.run_store import enqueue
 from app.schemas import RunCreate, Scenario
 
@@ -149,7 +149,7 @@ def parameters(
                     "base": normalized["base_value"],
                     "low": normalized["low_value"],
                     "high": normalized["high_value"],
-                    "step": 0,
+                    "step": slider_step(normalized["low_value"], normalized["high_value"]),
                     "applies_to": [],
                     "status": "sourced" if source else "assumption",
                     "why": row["assumption_note"] or row["label"],
