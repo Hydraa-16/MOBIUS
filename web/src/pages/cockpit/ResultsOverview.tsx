@@ -1,7 +1,5 @@
 import type { RunResult, Stage } from "../../api/types";
-import { Icon } from "../../components/Icon";
-import { Panel, QualityBadges } from "../../components/ui";
-import { useInspector } from "../../context/InspectorContext";
+import { Panel } from "../../components/ui";
 import { useStageLens } from "../../context/StageLens";
 import { num, pct, tonnes } from "../../lib/format";
 import { STAGE_LABEL } from "../../lib/labels";
@@ -194,96 +192,14 @@ export function KeyFigures({ b }: { b: RunBundle }) {
   );
 }
 
-// ------------------------------------------------------------------ provenance table
-/** The inputs that weigh most in each total; a row opens the Source Inspector at that value. */
-export function ProvenanceTable({ b, limit = 6 }: { b: RunBundle; limit?: number }) {
-  const { inspect } = useInspector();
-  const rows = b.results
-    .flatMap((r) => r.inputs.map((i) => ({ r, i })))
-    .sort((a, z) => z.i.share_of_total - a.i.share_of_total)
-    .slice(0, limit * Math.max(1, b.results.length));
-  return (
-    <Panel title="Inputs that weigh most" sub="The largest contributors across both totals. Click a row to open it at its source.">
-      <div className="table-wrap">
-        <table className="table prov-table">
-          <thead>
-            <tr>
-              <th scope="col">Input</th>
-              <th scope="col" className="r">
-                Share
-              </th>
-              <th scope="col">Source</th>
-              <th scope="col">Quality</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ r, i }) => (
-              <tr
-                key={`${r.run_id}-${i.code}`}
-                className="clickable"
-                tabIndex={0}
-                onClick={() => inspect({ kind: "input", input: i, run: r })}
-                onKeyDown={(e) => e.key === "Enter" && inspect({ kind: "input", input: i, run: r })}
-              >
-                <th scope="row">
-                  <span className="prov-name">
-                    <i style={{ background: b.colors[r.variant_id] }} aria-hidden="true" />
-                    {i.label}
-                  </span>
-                  <span className="keyfig-hint">
-                    {b.names[r.variant_id]} · {STAGE_LABEL[i.stage]}
-                  </span>
-                </th>
-                <td className="r num">{pct(i.share_of_total, 0)}</td>
-                <td className="small ink-2">
-                  {i.source ? (
-                    <>
-                      {i.source.publisher ?? i.source.title}
-                      <span className="keyfig-hint">{i.source.locator}</span>
-                    </>
-                  ) : (
-                    <span className="badge badge-source_required">
-                      <i /> NO SOURCE YET
-                    </span>
-                  )}
-                </td>
-                <td>
-                  <QualityBadges quality={i.quality} userAssumption={r.scenario.user_assumptions.includes(i.code)} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Panel>
-  );
-}
-
-// ------------------------------------------------------------------ quality banner
+// ------------------------------------------------------------------ quality share
 /**
  * "PROXY and ESTIMATED inputs contribute x% of total" (abstract Fig. 7b). The two labels overlap, so
  * the share counts each input once if it carries either label.
  */
-export function QualityBanner({ b }: { b: RunBundle }) {
-  const share = (r: RunResult) =>
-    r.inputs.reduce((s, i) => {
-      const l = labelsFor(i.quality);
-      return l.includes("PROXY") || l.includes("ESTIMATED") ? s + i.share_of_total : s;
-    }, 0);
-  return (
-    <div className="glass quality-banner" role="note">
-      <Icon name="info" />
-      <span className="quality-banner-text">
-        <strong>PROXY and ESTIMATED inputs contribute</strong>{" "}
-        {b.results.map((r, k) => (
-          <span key={r.run_id}>
-            {k > 0 && " · "}
-            <strong className="num">{pct(share(r), 0)}</strong> of the {b.names[r.variant_id]} total
-          </span>
-        ))}
-        .
-      </span>
-      <span className="quality-banner-scope">Climate change only (GWP100, IPCC AR6) · capital goods and infrastructure excluded</span>
-    </div>
-  );
+export function proxyEstimatedShare(r: RunResult): number {
+  return r.inputs.reduce((s, i) => {
+    const l = labelsFor(i.quality);
+    return l.includes("PROXY") || l.includes("ESTIMATED") ? s + i.share_of_total : s;
+  }, 0);
 }

@@ -5,7 +5,7 @@ const shot = async (page: Page, name: string) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 };
 
-const ledger = (page: Page) => page.getByRole("region", { name: "Result ledger" });
+const hero = (page: Page) => page.getByRole("region", { name: "Run result" });
 
 async function fresh(page: Page) {
   await page.goto("/app");
@@ -61,7 +61,7 @@ test("full Nexon petrol vs Nexon.ev simulation", async ({ page }) => {
   await shot(page, "03-scenario");
 
   await run.click();
-  await expect(ledger(page).getByText("EV − petrol", { exact: true })).toBeVisible();
+  await expect(hero(page).getByText(/t CO2e lower than|emit about the same/)).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "2 runs up to date" })).toBeVisible();
   await shot(page, "04-results");
 
@@ -99,7 +99,7 @@ test("full Nexon petrol vs Nexon.ev simulation", async ({ page }) => {
   await expect(page.getByText("Scenario changed since this run.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Re-run/ }).first()).toBeEnabled();
   await page.reload();
-  await expect(ledger(page).getByText("EV − petrol", { exact: true })).toBeVisible();
+  await expect(hero(page).getByText(/t CO2e lower than|emit about the same/)).toBeVisible();
   await openStep(page, /^Step 4: Parameters/);
   await page.getByRole("button", { name: /Re-run/ }).first().click();
   await expect(page).toHaveURL(/step=results/);
@@ -123,7 +123,7 @@ test("example loader runs the Nexon pair in two clicks", async ({ page }) => {
   await page.getByRole("button", { name: /Load example/ }).click();
   await expect(page.getByText("Complete · 3 assumed")).toBeVisible();
   await page.getByRole("complementary", { name: "Simulation summary" }).getByRole("button", { name: /Run scenario/ }).click();
-  await expect(ledger(page).getByText("EV − petrol", { exact: true })).toBeVisible();
+  await expect(hero(page).getByText(/t CO2e lower than|emit about the same/)).toBeVisible();
   await expect(page).toHaveTitle(/Simulation · MOBIUS/);
 });
 
@@ -191,7 +191,7 @@ test("results fit at phone width", async ({ page }) => {
   await fresh(page);
   await page.getByRole("button", { name: /Load example/ }).click();
   await page.getByRole("button", { name: /Run scenario \(sticky\)/ }).click();
-  await expect(ledger(page).getByText("EV − petrol", { exact: true })).toBeVisible();
+  await expect(hero(page).getByText(/t CO2e lower than|emit about the same/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await shot(page, "08-mobile-results");
 });
