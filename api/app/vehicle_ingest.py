@@ -1,0 +1,281 @@
+"""Idempotent ingestion of evidence-backed draft vehicle records."""
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+from uuid import UUID
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import Connection, create_engine, text
+
+from app.provenance.ids import mobius_uuid5
+from app.provenance.snapshot import canonical_json
+
+
+class Quality(BaseModel):
+    source_type: str
+    verification: str
+    origin: str
+    transformation: str
+    estimation_basis: str
+    publication_status: str
+
+
+class Specification(BaseModel):
+    code: str = Field(min_length=1)
+    value: float
+    unit: str = Field(min_length=1)
+    source_id: UUID | None = None
+    locator: str | None = None
+    assumption_note: str | None = None
+    quality: Quality
+
+    @model_validator(mode="after")
+    def provenance(self) -> "Specification":
+        if (self.source_id is None or not self.locator) and not self.assumption_note:
+            raise ValueError("specification needs source and locator or an assumption note")
+        return self
+
+
+class Composition(BaseModel):
+    component: str = Field(min_length=1)
+    material_process_id: UUID
+    mass_kg: float = Field(ge=0)
+    mass_low_kg: float | None = Field(default=None, ge=0)
+    mass_high_kg: float | None = Field(default=None, ge=0)
+    basis: str
+    origin: str
+    source_id: UUID | None = None
+    locator: str | None = None
+    method_note: str | None = None
+
+    @model_validator(mode="after")
+    def provenance(self) -> "Composition":
+        if self.basis == "measured" and (self.source_id is None or not self.locator):
+            raise ValueError("measured composition needs a source and locator")
+        if self.basis == "estimated" and not self.method_note:
+            raise ValueError("estimated composition needs a method note")
+        if (
+            self.mass_low_kg is not None
+            and self.mass_high_kg is not None
+            and not self.mass_low_kg <= self.mass_kg <= self.mass_high_kg
+        ):
+            raise ValueError("composition mass must lie inside uncertainty bounds")
+        return self
+
+
+class VariantDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dataset_version: str
+    synthetic: bool = False
+    subcategory_code: str
+    powertrain_code: str
+    make: str
+    model: str
+    variant: str
+    model_year: int | None = None
+    kerb_weight_kg: float = Field(gt=0)
+    sub_type: str | None = None
+    specifications: list[Specification]
+    composition: list[Composition]
+    engine: str
+    engine_version: str
+    model_ref: str
+    boundary: str
+    characterisation: str
+
+    @model_validator(mode="after")
+    def mass_balance(self) -> "VariantDraft":
+        if abs(sum(item.mass_kg for item in self.composition) - self.kerb_weight_kg) > (
+            0.03 * self.kerb_weight_kg
+        ):
+            raise ValueError("composition mass differs from kerb mass by more than 3%")
+        if len({item.code for item in self.specifications}) != len(self.specifications):
+            raise ValueError("duplicate specification codes")
+        keys = [(item.component, item.material_process_id) for item in self.composition]
+        if len(set(keys)) != len(keys):
+            raise ValueError("duplicate composition components")
+        return self
+
+
+def ingest_variant(db: Connection, draft: VariantDraft) -> UUID:
+    version = (
+        db.execute(
+            text(
+                "SELECT id, status, is_synthetic FROM mobius.dataset_version "
+                "WHERE label = :label FOR UPDATE"
+            ),
+            {"label": draft.dataset_version},
+        )
+        .mappings()
+        .first()
+    )
+    if version is None or version["status"] != "draft":
+        raise ValueError("vehicle ingestion requires an existing draft dataset version")
+    if bool(version["is_synthetic"]) != draft.synthetic:
+        raise ValueError("synthetic flag differs from dataset version")
+    valid_pair = db.execute(
+        text("""SELECT 1 FROM mobius.category_powertrain
+                WHERE subcategory_code = :sub AND powertrain_code = :powertrain"""),
+        {"sub": draft.subcategory_code, "powertrain": draft.powertrain_code},
+    ).scalar_one_or_none()
+    if valid_pair is None:
+        raise ValueError("unknown subcategory and powertrain pair")
+    process_ids = {item.material_process_id for item in draft.composition}
+    known = set(
+        db.execute(
+            text("SELECT id FROM mobius.process WHERE dataset_version_id = :version"),
+            {"version": version["id"]},
+        ).scalars()
+    )
+    if process_ids - known:
+        raise ValueError("composition references a missing or different-version material process")
+    variant_id = mobius_uuid5(
+        f"variant:{draft.dataset_version}:{draft.make}:{draft.model}:"
+        f"{draft.variant}:{draft.powertrain_code}"
+    )
+    db.execute(
+        text("""
+            INSERT INTO mobius.vehicle_variant
+              (id, dataset_version_id, subcategory_code, powertrain_code, sub_type,
+               make, model, variant, model_year, kerb_weight_kg)
+            VALUES (:id, :version, :sub, :powertrain, :sub_type,
+                    :make, :model, :variant, :year, :kerb)
+            ON CONFLICT (id) DO UPDATE SET
+              sub_type = EXCLUDED.sub_type, make = EXCLUDED.make,
+              model_year = EXCLUDED.model_year, kerb_weight_kg = EXCLUDED.kerb_weight_kg
+        """),
+        {
+            "id": variant_id,
+            "version": version["id"],
+            "sub": draft.subcategory_code,
+            "powertrain": draft.powertrain_code,
+            "sub_type": draft.sub_type,
+            "make": draft.make,
+            "model": draft.model,
+            "variant": draft.variant,
+            "year": draft.model_year,
+            "kerb": draft.kerb_weight_kg,
+        },
+    )
+    db.execute(
+        text(
+            "DELETE FROM mobius.vehicle_specification "
+            "WHERE variant_id = :variant AND NOT (code = ANY(:codes))"
+        ),
+        {"variant": variant_id, "codes": [item.code for item in draft.specifications]},
+    )
+    composition_ids = [
+        mobius_uuid5(f"composition:{variant_id}:{item.component}:{item.material_process_id}")
+        for item in draft.composition
+    ]
+    db.execute(
+        text(
+            "DELETE FROM mobius.vehicle_composition "
+            "WHERE variant_id = :variant AND NOT (id = ANY(:ids))"
+        ),
+        {"variant": variant_id, "ids": composition_ids},
+    )
+    for item in draft.specifications:
+        db.execute(
+            text("""
+                INSERT INTO mobius.vehicle_specification
+                  (variant_id, code, value, unit_symbol, source_id, locator,
+                   assumption_note, quality)
+                VALUES (:variant, :code, :value, :unit, :source, :locator,
+                        :note, CAST(:quality AS jsonb))
+                ON CONFLICT (variant_id, code) DO UPDATE SET
+                  value = EXCLUDED.value, unit_symbol = EXCLUDED.unit_symbol,
+                  source_id = EXCLUDED.source_id, locator = EXCLUDED.locator,
+                  assumption_note = EXCLUDED.assumption_note, quality = EXCLUDED.quality
+            """),
+            {
+                "variant": variant_id,
+                "code": item.code,
+                "value": item.value,
+                "unit": item.unit,
+                "source": item.source_id,
+                "locator": item.locator,
+                "note": item.assumption_note,
+                "quality": canonical_json(item.quality.model_dump()),
+            },
+        )
+    for component in draft.composition:
+        composition_id = mobius_uuid5(
+            f"composition:{variant_id}:{component.component}:{component.material_process_id}"
+        )
+        db.execute(
+            text("""
+                INSERT INTO mobius.vehicle_composition
+                  (id, variant_id, material_process_id, component, mass_kg,
+                   mass_low_kg, mass_high_kg, basis, origin, method_note,
+                   source_id, locator)
+                VALUES (:id, :variant, :process, :component, :mass,
+                        :low, :high, CAST(:basis AS mobius.estimation_basis),
+                        CAST(:origin AS mobius.origin), :note, :source, :locator)
+                ON CONFLICT (id) DO UPDATE SET
+                  mass_kg = EXCLUDED.mass_kg, mass_low_kg = EXCLUDED.mass_low_kg,
+                  mass_high_kg = EXCLUDED.mass_high_kg, method_note = EXCLUDED.method_note,
+                  source_id = EXCLUDED.source_id, locator = EXCLUDED.locator
+            """),
+            {
+                "id": composition_id,
+                "variant": variant_id,
+                "process": component.material_process_id,
+                "component": component.component,
+                "mass": component.mass_kg,
+                "low": component.mass_low_kg,
+                "high": component.mass_high_kg,
+                "basis": component.basis,
+                "origin": component.origin,
+                "note": component.method_note,
+                "source": component.source_id,
+                "locator": component.locator,
+            },
+        )
+    db.execute(
+        text("""
+            INSERT INTO mobius.vehicle_product_system
+              (variant_id, engine, engine_version, model_ref, boundary,
+               characterisation, synthetic)
+            VALUES (:variant, CAST(:engine AS mobius.engine_kind), :version,
+                    :model, :boundary, :characterisation, :synthetic)
+            ON CONFLICT (variant_id) DO UPDATE SET
+              engine = EXCLUDED.engine, engine_version = EXCLUDED.engine_version,
+              model_ref = EXCLUDED.model_ref, boundary = EXCLUDED.boundary,
+              characterisation = EXCLUDED.characterisation,
+              synthetic = EXCLUDED.synthetic
+        """),
+        {
+            "variant": variant_id,
+            "engine": draft.engine,
+            "version": draft.engine_version,
+            "model": draft.model_ref,
+            "boundary": draft.boundary,
+            "characterisation": draft.characterisation,
+            "synthetic": draft.synthetic,
+        },
+    )
+    return variant_id
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Ingest one draft vehicle JSON/YAML record")
+    parser.add_argument("file", type=Path)
+    parser.add_argument("--database-url", required=True)
+    args = parser.parse_args()
+    path: Path = args.file
+    content: Any = (
+        json.loads(path.read_text()) if path.suffix == ".json" else yaml.safe_load(path.read_text())
+    )
+    draft = VariantDraft.model_validate(content)
+    engine = create_engine(args.database_url)
+    with engine.begin() as db:
+        variant_id = ingest_variant(db, draft)
+    print(variant_id)
+
+
+if __name__ == "__main__":
+    main()

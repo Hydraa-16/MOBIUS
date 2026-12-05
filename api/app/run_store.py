@@ -1,0 +1,191 @@
+"""PostgreSQL run state and immutable result writes. Callers own transactions."""
+
+from dataclasses import dataclass
+from datetime import datetime
+from math import isfinite
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import Connection, text
+
+from app.engine.base import STAGES, EngineResult
+from app.provenance.snapshot import canonical_json, snapshot_hash
+
+
+@dataclass(frozen=True)
+class Claim:
+    id: UUID
+    token: UUID
+    attempt: int
+    snapshot: dict[str, Any]
+
+
+def enqueue(
+    db: Connection,
+    dataset_version_id: UUID,
+    variant_id: UUID,
+    snapshot: dict[str, Any],
+    engine: str,
+) -> tuple[UUID, str]:
+    digest = snapshot_hash(snapshot)
+    run_id = db.execute(
+        text("""
+            INSERT INTO mobius.calc_run
+              (dataset_version_id, variant_id, snapshot, snapshot_hash, engine)
+            VALUES (:version, :variant, CAST(:snapshot AS jsonb), :hash,
+                    CAST(:engine AS mobius.engine_kind)) RETURNING id
+        """),
+        {
+            "version": dataset_version_id,
+            "variant": variant_id,
+            "snapshot": canonical_json(snapshot),
+            "hash": digest,
+            "engine": engine,
+        },
+    ).scalar_one()
+    return run_id, digest
+
+
+def claim_next(db: Connection, lease_seconds: float = 130) -> Claim | None:
+    """Atomic FIFO claim; row lock and token prevent duplicate/late publication."""
+    if lease_seconds <= 0:
+        raise ValueError("lease_seconds must be positive")
+    row = (
+        db.execute(
+            text("""
+            WITH next_run AS (
+                SELECT id FROM mobius.calc_run WHERE status = 'queued'
+                ORDER BY created_at, id FOR UPDATE SKIP LOCKED LIMIT 1
+            )
+            UPDATE mobius.calc_run r
+            SET status = 'running', worker_token = gen_random_uuid(),
+                claimed_at = now(), lease_until = now() + (:lease * interval '1 second'),
+                attempt_count = attempt_count + 1
+            FROM next_run WHERE r.id = next_run.id
+            RETURNING r.id, r.worker_token, r.attempt_count, r.snapshot
+        """),
+            {"lease": lease_seconds},
+        )
+        .mappings()
+        .first()
+    )
+    if row is None:
+        return None
+    return Claim(row["id"], row["worker_token"], row["attempt_count"], row["snapshot"])
+
+
+def recover_stale(db: Connection, max_attempts: int = 2) -> list[UUID]:
+    """Requeue interrupted work once; terminally fail after the attempt limit."""
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be at least one")
+    rows = db.execute(
+        text("""
+            UPDATE mobius.calc_run
+            SET status = CASE WHEN attempt_count < :limit THEN 'queued'::mobius.run_status
+                              ELSE 'failed'::mobius.run_status END,
+                error = CASE WHEN attempt_count < :limit THEN NULL
+                             ELSE jsonb_build_object('code', 'WORKER_INTERRUPTED',
+                                                     'message', 'Worker lease expired') END,
+                finished_at = CASE WHEN attempt_count < :limit THEN NULL ELSE now() END,
+                worker_token = NULL, claimed_at = NULL, lease_until = NULL
+            WHERE status = 'running' AND lease_until < now()
+            RETURNING id
+        """),
+        {"limit": max_attempts},
+    ).scalars()
+    return list(rows)
+
+
+def _lock_valid_claim(db: Connection, claim: Claim) -> None:
+    row = (
+        db.execute(
+            text("""
+            SELECT status, worker_token, lease_until FROM mobius.calc_run
+            WHERE id = :id FOR UPDATE
+        """),
+            {"id": claim.id},
+        )
+        .mappings()
+        .first()
+    )
+    if row is None or row["status"] != "running" or row["worker_token"] != claim.token:
+        raise ValueError("claim is no longer active")
+    lease_until: datetime = row["lease_until"]
+    if db.execute(text("SELECT clock_timestamp() > :lease"), {"lease": lease_until}).scalar_one():
+        raise ValueError("claim lease expired")
+
+
+def succeed(
+    db: Connection,
+    claim: Claim,
+    result: EngineResult,
+    shares: dict[str, Any],
+    payload: dict[str, Any],
+) -> None:
+    """Persist full response and seven stages atomically under a valid lease."""
+    if set(result.stages) != set(STAGES):
+        raise ValueError("result must contain exactly seven lifecycle stages")
+    values = [result.total_kg_co2e, result.eol_credit_kg_co2e, *result.stages.values()]
+    if not all(isfinite(value) for value in values):
+        raise ValueError("result must contain finite values")
+    if result.eol_credit_kg_co2e > 0:
+        raise ValueError("end-of-life credit must be nonpositive")
+    if abs(sum(result.stages.values()) - result.total_kg_co2e) > max(
+        1e-6, abs(result.total_kg_co2e) * 1e-6
+    ):
+        raise ValueError("stage totals do not equal gross total")
+    _lock_valid_claim(db, claim)
+    engine = db.execute(
+        text("SELECT engine FROM mobius.calc_run WHERE id = :id"), {"id": claim.id}
+    ).scalar_one()
+    if engine != result.engine:
+        raise ValueError("result engine differs from pinned engine")
+    result_id = db.execute(
+        text("""
+            INSERT INTO mobius.result
+              (run_id, total_kg_co2e, eol_credit_kg_co2e, quality_shares,
+               payload, process_contributions)
+            VALUES (:id, :total, :credit, CAST(:quality AS jsonb),
+                    CAST(:payload AS jsonb), CAST(:process AS jsonb)) RETURNING id
+        """),
+        {
+            "id": claim.id,
+            "total": result.total_kg_co2e,
+            "credit": result.eol_credit_kg_co2e,
+            "quality": canonical_json(shares),
+            "payload": canonical_json(payload),
+            "process": canonical_json(result.process_contributions),
+        },
+    ).scalar_one()
+    for stage in STAGES:
+        db.execute(
+            text("""
+                INSERT INTO mobius.result_stage (result_id, stage, kg_co2e)
+                VALUES (:result, CAST(:stage AS mobius.lca_stage), :value)
+            """),
+            {"result": result_id, "stage": stage, "value": result.stages[stage]},
+        )
+    db.execute(
+        text("""UPDATE mobius.calc_run SET status = 'succeeded', finished_at = now()
+                WHERE id = :id AND worker_token = :token"""),
+        {"id": claim.id, "token": claim.token},
+    )
+
+
+def fail(db: Connection, claim: Claim, code: str, message: str) -> bool:
+    """Mark a claimed run terminal; a reclaimed job cannot be failed by its old worker."""
+    updated = db.execute(
+        text("""
+            UPDATE mobius.calc_run
+            SET status = 'failed', error = CAST(:error AS jsonb), finished_at = now(),
+                worker_token = NULL, lease_until = NULL
+            WHERE id = :id AND status = 'running' AND worker_token = :token
+            RETURNING id
+        """),
+        {
+            "id": claim.id,
+            "token": claim.token,
+            "error": canonical_json({"code": code, "message": message}),
+        },
+    ).scalar_one_or_none()
+    return updated is not None
