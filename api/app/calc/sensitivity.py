@@ -29,6 +29,7 @@ class TornadoBar:
 def tornado(
     ranges: Sequence[ParameterRange],
     difference_at: Callable[[str, float], float],
+    baseline_difference: float | None = None,
 ) -> tuple[float, list[TornadoBar]]:
     """Evaluate low/base/high for each parameter and sort by largest absolute effect.
 
@@ -44,12 +45,17 @@ def tornado(
             raise ValueError("parameter range must be finite")
         if not item.low <= item.base <= item.high:
             raise ValueError(f"invalid range for {item.code}")
-    baselines = [difference_at(item.code, item.base) for item in ranges]
-    if not all(isfinite(value) for value in baselines):
-        raise ValueError("baseline difference must be finite")
-    baseline = baselines[0]
-    if any(abs(value - baseline) > max(1e-9, abs(baseline) * 1e-9) for value in baselines[1:]):
-        raise ValueError("parameter baselines are not the same scenario")
+    if baseline_difference is None:
+        baselines = [difference_at(item.code, item.base) for item in ranges]
+        if not all(isfinite(value) for value in baselines):
+            raise ValueError("baseline difference must be finite")
+        baseline = baselines[0]
+        if any(abs(value - baseline) > max(1e-9, abs(baseline) * 1e-9) for value in baselines[1:]):
+            raise ValueError("parameter baselines are not the same scenario")
+    else:
+        if not isfinite(baseline_difference):
+            raise ValueError("baseline difference must be finite")
+        baseline = baseline_difference
     bars = []
     for item in ranges:
         low = difference_at(item.code, item.low)

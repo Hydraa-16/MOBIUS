@@ -3,10 +3,13 @@
 from datetime import datetime
 from enum import StrEnum
 from math import isfinite
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.calc.breakeven import Outcome
+from app.vehicle_ingest import Quality
 
 
 class GridScenario(StrEnum):
@@ -26,12 +29,12 @@ class Scenario(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     dataset_version: str = Field(min_length=1)
-    lifetime_km: float = Field(gt=0)
+    lifetime_km: float = Field(gt=0, allow_inf_nan=False)
     years: int = Field(ge=1, le=100)
     grid_scenario: GridScenario
     blend: Blend
     full_chain: bool
-    occupancy: float = Field(gt=0)
+    occupancy: float = Field(gt=0, allow_inf_nan=False)
     battery_replacement: int = Field(ge=0, le=1)
     cell_country: str = Field(pattern=r"^(IN|CN)$")
     overrides: dict[str, float] = Field(default_factory=dict)
@@ -54,6 +57,8 @@ class Scenario(BaseModel):
                 raise ValueError("lambda_td must be within [0, 1)")
             if code in {"grid_ef", "battery_ef", "battery_kwh"} and value < 0:
                 raise ValueError(f"{code} cannot be negative")
+            if code in {"eta_batt", "fe_test", "ncv", "density"} and value <= 0:
+                raise ValueError(f"{code} must be positive")
         return self
 
 
@@ -87,17 +92,56 @@ class Run(BaseModel):
     error: dict[str, str] | None
 
 
+StageCode = Literal[
+    "materials",
+    "components",
+    "assembly",
+    "distribution",
+    "use",
+    "maintenance",
+    "end_of_life",
+]
+
+
 class StageResult(BaseModel):
-    stage: Literal[
-        "materials",
-        "components",
-        "assembly",
-        "distribution",
-        "use",
-        "maintenance",
-        "end_of_life",
-    ]
-    kg_co2e: float
+    stage: StageCode
+    kg_co2e: float = Field(allow_inf_nan=False)
+
+
+class QualityShares(BaseModel):
+    by_field: dict[str, dict[str, float]]
+    proxy: float = Field(ge=0, le=1.000001, allow_inf_nan=False)
+    adapted: float = Field(ge=0, le=1.000001, allow_inf_nan=False)
+    estimated: float = Field(ge=0, le=1.000001, allow_inf_nan=False)
+    user_assumption: float = Field(ge=0, le=1.000001, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def complete_fields(self) -> "QualityShares":
+        from app.calc.quality import FIELDS
+
+        if set(self.by_field) != set(FIELDS):
+            raise ValueError("quality shares require all six fields")
+        for field, shares in self.by_field.items():
+            allowed = set(get_args(Quality.model_fields[field].annotation))
+            if set(shares) - allowed:
+                raise ValueError(f"unknown {field} quality category")
+            if not all(isfinite(value) and 0 <= value <= 1.000001 for value in shares.values()):
+                raise ValueError("quality shares must be finite fractions")
+            if abs(sum(shares.values()) - 1) > 1e-6:
+                raise ValueError("quality shares must sum to one")
+        return self
+
+
+class InputUse(BaseModel):
+    code: str
+    label: str
+    stage: StageCode
+    value: float = Field(ge=0, allow_inf_nan=False)
+    unit: str
+    share_of_total: float = Field(ge=0, allow_inf_nan=False)
+    source: dict[str, Any] | None
+    quality: Quality
+    assumption_codes: list[str] = Field(default_factory=list)
 
 
 class RunResult(BaseModel):
@@ -109,14 +153,15 @@ class RunResult(BaseModel):
     mode: Literal["live"] = "live"
     illustrative: bool = False
     functional_unit: Literal["vehicle_km", "passenger_km", "tonne_km"]
-    lifetime_km: float = Field(gt=0)
-    total_kg_co2e: float
+    lifetime_km: float = Field(gt=0, allow_inf_nan=False)
+    total_kg_co2e: float = Field(allow_inf_nan=False)
     stages: list[StageResult]
-    eol_credit_kg_co2e: float = Field(le=0)
-    fixed_kg_co2e: float
-    per_km_kg_co2e: float
-    quality_shares: dict[str, Any]
-    inputs: list[dict[str, Any]]
+    eol_credit_kg_co2e: float = Field(le=0, allow_inf_nan=False)
+    fixed_kg_co2e: float = Field(allow_inf_nan=False)
+    per_km_kg_co2e: float = Field(allow_inf_nan=False)
+    quality_shares: QualityShares
+    inputs: list[InputUse]
+    annual_use_kg_co2e: list[float]
     scenario: Scenario
     versions: dict[str, str]
 
@@ -128,6 +173,34 @@ class RunResult(BaseModel):
             1e-6, abs(self.total_kg_co2e) * 1e-6
         ):
             raise ValueError("stage total differs from result total")
+        if len(self.annual_use_kg_co2e) != self.scenario.years or not all(
+            isfinite(value) for value in self.annual_use_kg_co2e
+        ):
+            raise ValueError("annual use series must be finite and match scenario years")
+        return self
+
+
+class BreakevenResult(BaseModel):
+    outcome: Outcome
+    d_star_km: float | None = Field(default=None, allow_inf_nan=False)
+    within_lifetime: bool | None
+    crossovers_km: list[float] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def finite_crossovers(self) -> "BreakevenResult":
+        if not all(isfinite(value) and value >= 0 for value in self.crossovers_km):
+            raise ValueError("crossovers must be finite distances")
+        return self
+
+
+class CumulativeSeries(BaseModel):
+    variant_id: UUID
+    points: list[tuple[float, float]]
+
+    @model_validator(mode="after")
+    def finite_points(self) -> "CumulativeSeries":
+        if not all(isfinite(x) and isfinite(y) for x, y in self.points):
+            raise ValueError("cumulative points must be finite")
         return self
 
 
@@ -135,13 +208,24 @@ class Comparison(BaseModel):
     run_ids: tuple[UUID, UUID]
     comparable: bool
     reasons: list[str]
-    difference_kg_co2e: float
-    breakeven: dict[str, Any]
-    cumulative: list[dict[str, Any]]
+    difference_kg_co2e: float = Field(allow_inf_nan=False)
+    breakeven: BreakevenResult
+    cumulative: list[CumulativeSeries]
     illustrative: bool
+
+
+class TornadoBarResult(BaseModel):
+    code: str
+    label: str
+    unit: str
+    low_value: float = Field(allow_inf_nan=False)
+    high_value: float = Field(allow_inf_nan=False)
+    low_difference: float = Field(allow_inf_nan=False)
+    high_difference: float = Field(allow_inf_nan=False)
 
 
 class Tornado(BaseModel):
-    baseline_difference: float
-    bars: list[dict[str, Any]]
+    baseline_difference: float = Field(allow_inf_nan=False)
+    bars: list[TornadoBarResult]
     illustrative: bool
+    excluded: list[dict[str, str]] = Field(default_factory=list)

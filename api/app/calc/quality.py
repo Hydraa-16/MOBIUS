@@ -1,7 +1,10 @@
 """Contribution-weighted, overlapping quality attribution."""
 
 from collections.abc import Mapping, Sequence
+from math import isfinite
 from typing import Any
+
+from app.vehicle_ingest import Quality
 
 FIELDS = (
     "source_type",
@@ -17,16 +20,16 @@ def quality_shares(
     inputs: Sequence[Mapping[str, Any]], total_kg_co2e: float, user_assumptions: set[str]
 ) -> dict[str, Any]:
     """Return shares of positive gross contributions; do not net substitution credits."""
-    if total_kg_co2e <= 0:
+    if not isfinite(total_kg_co2e) or total_kg_co2e <= 0:
         raise ValueError("positive gross total is required")
     by_field: dict[str, dict[str, float]] = {field: {} for field in FIELDS}
     flags = {"proxy": 0.0, "adapted": 0.0, "estimated": 0.0, "user_assumption": 0.0}
     for item in inputs:
         value = float(item["value"])
-        if value < 0:
+        if not isfinite(value) or value < 0:
             raise ValueError("negative contributions require separate credit accounting")
         share = value / total_kg_co2e
-        quality = item["quality"]
+        quality = Quality.model_validate(item["quality"]).model_dump()
         for field in FIELDS:
             label = quality[field]
             by_field[field][label] = by_field[field].get(label, 0.0) + share

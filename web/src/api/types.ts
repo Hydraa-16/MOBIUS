@@ -216,6 +216,7 @@ export interface RunResult {
   inputs: InputUse[];
   scenario: Scenario;
   versions: Record<string, string>;
+  annual_use_kg_co2e?: number[];
 }
 
 // ---------------------------------------------------------------- comparison & sensitivity
@@ -224,14 +225,16 @@ export type BreakevenOutcome =
   | "ev_lower_from_first_km"
   | "ev_lower_only_up_to_d"
   | "ev_never_lower"
-  | "no_crossover";
+  | "no_crossover"
+  | "multiple_crossovers"
+  | "endpoint_equality";
 
 export interface Comparison {
   run_ids: [string, string];
   comparable: boolean;
   reasons: string[];
   difference_kg_co2e: number; // EV − ICE
-  breakeven: { outcome: BreakevenOutcome; d_star_km: number | null; within_lifetime: boolean | null };
+  breakeven: { outcome: BreakevenOutcome; d_star_km: number | null; within_lifetime: boolean | null; crossovers_km?: number[] };
   cumulative: { variant_id: string; points: [number, number][] }[];
   illustrative: boolean;
 }
@@ -250,6 +253,7 @@ export interface Tornado {
   baseline_difference: number;
   bars: TornadoBar[];
   illustrative: boolean;
+  excluded?: { code: string; reason: string }[];
 }
 
 export interface ApiErrorBody {

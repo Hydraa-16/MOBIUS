@@ -1,6 +1,6 @@
 import pytest
 
-from app.calc.breakeven import Outcome, breakeven
+from app.calc.breakeven import Outcome, breakeven, numerical_breakeven
 
 
 @pytest.mark.parametrize(
@@ -29,3 +29,34 @@ def test_sign_table(
 def test_beyond_lifetime_flagged() -> None:
     r = breakeven(12_000, 0.10, 6_000, 0.16, lifetime_km=80_000)
     assert r.within_lifetime is False
+
+
+def test_numerical_first_crossover_and_later_reversal() -> None:
+    result = numerical_breakeven(
+        [(0, 10), (10, 0), (20, -10), (30, 10)],
+        [(0, 0), (10, 0), (20, 0), (30, 0)],
+    )
+    assert result.outcome is Outcome.MULTIPLE_CROSSOVERS
+    assert result.d_star_km == 10
+    assert result.crossovers_km == (10, 25)
+
+
+def test_numerical_equality_interval_uses_first_equal_distance() -> None:
+    result = numerical_breakeven(
+        [(0, 1), (10, 0), (20, 0), (30, -1)],
+        [(0, 0), (10, 0), (20, 0), (30, 0)],
+    )
+    assert result.d_star_km == 10
+
+
+def test_numerical_endpoint_equality_does_not_claim_future_advantage() -> None:
+    result = numerical_breakeven([(0, 2), (10, 1), (20, 0)], [(0, 0), (10, 0), (20, 0)])
+    assert result.outcome is Outcome.ENDPOINT_EQUALITY
+    assert result.d_star_km == 20
+    assert result.crossovers_km == (20,)
+
+
+@pytest.mark.parametrize("invalid", [float("nan"), float("inf"), -float("inf")])
+def test_numerical_rejects_nonfinite(invalid: float) -> None:
+    with pytest.raises(ValueError, match="finite"):
+        numerical_breakeven([(0, 1), (10, invalid)], [(0, 0), (10, 0)])

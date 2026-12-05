@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from itertools import pairwise
+from math import isfinite
 
 
 class Outcome(StrEnum):
@@ -12,6 +13,8 @@ class Outcome(StrEnum):
     EV_LOWER_UNTIL = "ev_lower_only_up_to_d"
     EV_NEVER_LOWER = "ev_never_lower"
     NO_CROSSOVER = "no_crossover"
+    MULTIPLE_CROSSOVERS = "multiple_crossovers"
+    ENDPOINT_EQUALITY = "endpoint_equality"
 
 
 @dataclass(frozen=True)
@@ -19,6 +22,7 @@ class Breakeven:
     outcome: Outcome
     d_star_km: float | None
     within_lifetime: bool | None
+    crossovers_km: tuple[float, ...] = ()
 
 
 def breakeven(
@@ -29,6 +33,10 @@ def breakeven(
     With a year-by-year grid or a battery replacement, use the numerical crossover on the
     cumulative curves instead.
     """
+    if not all(isfinite(value) for value in (f_ev, v_ev, f_ice, v_ice)):
+        raise ValueError("breakeven inputs must be finite")
+    if lifetime_km is not None and (not isfinite(lifetime_km) or lifetime_km <= 0):
+        raise ValueError("lifetime distance must be finite and positive")
     dv = v_ice - v_ev
     df = f_ev - f_ice
     if dv == 0:
@@ -57,31 +65,44 @@ def numerical_breakeven(
     """Find the first sign change in piecewise-linear cumulative curves."""
     if len(ev_points) != len(ice_points) or len(ev_points) < 2:
         raise ValueError("aligned curves need at least two points")
+    if not all(isfinite(x) and isfinite(y) for x, y in (*ev_points, *ice_points)):
+        raise ValueError("curve points must be finite")
     distances = [point[0] for point in ev_points]
     if distances != [point[0] for point in ice_points] or any(
         right <= left for left, right in pairwise(distances)
     ):
         raise ValueError("curves must share strictly increasing distances")
     differences = [ev[1] - ice[1] for ev, ice in zip(ev_points, ice_points, strict=True)]
-    first_nonzero = next((value for value in differences if value != 0), None)
-    if first_nonzero is None:
+    scale = max(1.0, *(abs(value) for value in differences))
+    tolerance = scale * 1e-12
+    signs = [0 if abs(value) <= tolerance else (1 if value > 0 else -1) for value in differences]
+    nonzero = [(index, sign) for index, sign in enumerate(signs) if sign]
+    if not nonzero:
         return Breakeven(Outcome.NO_CROSSOVER, None, None)
-    for index in range(1, len(distances)):
-        previous, current = differences[index - 1], differences[index]
-        if previous == 0 or current == 0 or previous * current > 0:
-            continue
-        distance = distances[index - 1] + (distances[index] - distances[index - 1]) * (
-            -previous / (current - previous)
-        )
-        outcome = Outcome.EV_LOWER_BEYOND if first_nonzero > 0 else Outcome.EV_LOWER_UNTIL
-        return Breakeven(outcome, distance, True)
-    # Equality at a sampled point can separate opposite signs. A touch without
-    # a sign change is not a breakeven.
-    nonzero = [(index, value) for index, value in enumerate(differences) if value != 0]
+    first_nonzero = nonzero[0][1]
+    crossings: list[float] = []
     for (left_i, left), (right_i, right) in pairwise(nonzero):
-        if left * right < 0:
-            distance = next(distances[i] for i in range(left_i + 1, right_i) if differences[i] == 0)
+        if left == right:
+            continue
+        if right_i > left_i + 1:
+            crossings.append(distances[left_i + 1])
+        else:
+            previous, current = differences[left_i], differences[right_i]
+            crossings.append(
+                distances[left_i]
+                + (distances[right_i] - distances[left_i]) * -previous / (current - previous)
+            )
+    sign_changes = len(crossings)
+    if signs[-1] == 0 and nonzero[-1][0] < len(signs) - 1:
+        crossings.append(distances[nonzero[-1][0] + 1])
+    if crossings:
+        first = crossings[0]
+        if sign_changes == 0:
+            outcome = Outcome.ENDPOINT_EQUALITY
+        else:
             outcome = Outcome.EV_LOWER_BEYOND if first_nonzero > 0 else Outcome.EV_LOWER_UNTIL
-            return Breakeven(outcome, distance, True)
+        if sign_changes > 1:
+            outcome = Outcome.MULTIPLE_CROSSOVERS
+        return Breakeven(outcome, first, True, tuple(crossings))
     outcome = Outcome.EV_NEVER_LOWER if first_nonzero > 0 else Outcome.EV_LOWER_FROM_START
     return Breakeven(outcome, 0.0 if first_nonzero < 0 else None, first_nonzero < 0)
