@@ -2,6 +2,7 @@
 code: grid-cea-v22-fy2025-26          # stable code; UUIDv5 = process:<dataset_version>:<code>
 name: Electricity, all-India grid, weighted average incl. RE, incl. imports
 group: energy
+# record_type: parameter             # optional: load a scalar input (no gas_basis) as a parameter, outside parameters/
 stage: use                             # materials | components | assembly | distribution | use | maintenance | end_of_life
 value: 0.675
 unit: kg CO2/kWh

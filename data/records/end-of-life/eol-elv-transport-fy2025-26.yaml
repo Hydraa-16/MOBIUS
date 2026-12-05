@@ -1,6 +1,7 @@
 code: eol-elv-transport-fy2025-26
 name: "ELV Rules 2025: minimum steel scrapping target, transport vehicles, FY 2025-26"
 group: end-of-life
+record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
 value: 8
 unit: "%"

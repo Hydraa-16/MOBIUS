@@ -349,3 +349,29 @@
   sha256: 2f63108be41a31e02ca9155bd929fd21125590cbcefb79590739e7496985d6c6
   licence: GOI-PUBLICATION
 
+
+# Track 5 end-of-life sources (PR #17), registered at integration on 5 Dec 2026 so the six
+# end-of-life records load. Fields are only those stated in the records themselves (document
+# SHA-256, notification details in their notes). url, file and accessed_on are left for Track 5
+# to fill; Track 1 owns citation_key naming (one record flags "ASK TEAM").
+- citation_key: moefcc-bwm-rules-2022
+  title: "Battery Waste Management Rules, 2022"
+  publisher: "Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India"
+  source_type: government
+  edition: "Original 2022 text (later amendments not checked)"
+  url: null
+  accessed_on: null
+  file: null
+  sha256: 28445c9568feffb27e9b35e1dec16588adc2cf280f5ba81d4ac5ec938b1df6fc
+  licence: GOI-PUBLICATION
+
+- citation_key: moefcc-elv-rules-2025
+  title: "Environment Protection (End-of-Life Vehicles) Rules, 2025"
+  publisher: "Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India"
+  source_type: government
+  edition: "As notified 6 Jan 2025, S.O. 98(E) (later amendments not checked)"
+  url: null
+  accessed_on: null
+  file: null
+  sha256: 13774bfd2c3d67f6b8fe727981447da6f604c7ca7b34c9593e58f0b3c3425b0d
+  licence: GOI-PUBLICATION

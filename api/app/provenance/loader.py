@@ -571,7 +571,13 @@ def load_into(cur: psycopg.Cursor[Any], records_dir: Path, label: str) -> Report
             if rec.get("value") is None:
                 report.waiting_for_value.append(f"{code} ({name})")
                 continue
-            if rec.get("group") == "parameters" or path.parent.name == "parameters":
+            # Scalar inputs (no gas basis) load as parameters: the parameters/ folder, or any
+            # record that says `record_type: parameter` (e.g. end-of-life policy targets).
+            if (
+                rec.get("group") == "parameters"
+                or path.parent.name == "parameters"
+                or rec.get("record_type") == "parameter"
+            ):
                 _load_parameter(cur, vid, path, rec, sources, report)
             else:
                 _load_process(cur, vid, label, path, rec, sources, units, report)

@@ -9,15 +9,15 @@ type Field = { ground: string; end: string; colors: Five; pointer: string; amoun
 
 /**
  * Brand-coloured bubbles (sage, moss, pale moss, sand, mist) on the page ground, drawn as a printed
- * dither with grain. Light keeps the dots soft; dark lifts them just off near-black.
+ * dither with grain. Both themes carry the same dot weight: light prints sage dots on pale ground, dark lifts moss dots off forest.
  */
 const FIELDS: Record<"light" | "dark", Field> = {
   light: {
     ground: "238, 240, 237",
     end: "226, 232, 222",
-    colors: ["120, 160, 124", "176, 200, 160", "96, 150, 122", "214, 196, 150", "140, 172, 190"],
+    colors: ["92, 138, 100", "140, 176, 132", "66, 124, 96", "190, 166, 116", "104, 146, 168"],
     pointer: "78, 128, 96",
-    amount: 0.45,
+    amount: 0.62,
     grain: 0.3,
     grainBlend: "multiply",
   },

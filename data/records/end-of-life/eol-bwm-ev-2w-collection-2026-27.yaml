@@ -1,6 +1,7 @@
 code: eol-bwm-ev-2w-collection-2026-27
 name: "BWM Rules 2022: minimum collection target, EV two-wheeler batteries, from 2026-27"
 group: end-of-life
+record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
 value: 70
 unit: "% of batteries placed in the market in 2022-23"

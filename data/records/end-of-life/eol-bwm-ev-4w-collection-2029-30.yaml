@@ -1,6 +1,7 @@
 code: eol-bwm-ev-4w-collection-2029-30
 name: "BWM Rules 2022: minimum collection target, EV four-wheeler batteries, from 2029-30"
 group: end-of-life
+record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
 value: 70
 unit: "% of batteries placed in the market in 2021-22"

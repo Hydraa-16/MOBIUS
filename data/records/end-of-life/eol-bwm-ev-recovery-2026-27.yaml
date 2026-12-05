@@ -1,6 +1,7 @@
 code: eol-bwm-ev-recovery-2026-27
 name: "BWM Rules 2022: minimum recovery target, EV batteries, 2026-27 onwards"
 group: end-of-life
+record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
 value: 90
 unit: "% of battery dry weight"
