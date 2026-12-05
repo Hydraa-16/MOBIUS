@@ -1,0 +1,656 @@
+"""Pinned request resolution, isolated engine execution and one PostgreSQL worker."""
+
+import asyncio
+import logging
+import multiprocessing as mp
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from math import isfinite
+from threading import Lock
+from typing import Any, cast
+from uuid import UUID
+
+from fastapi import Request
+from sqlalchemy import Connection, Engine, create_engine, text
+
+from app import __version__
+from app.calc.quality import quality_shares
+from app.engine.base import STAGES
+from app.engine_adapter import (
+    Calculated,
+    CalculationAdapter,
+    CalculationError,
+    ProductionAdapter,
+)
+from app.errors import MobiusError
+from app.parameter_resolution import canonical_parameter
+from app.provenance.snapshot import snapshot_hash
+from app.run_store import Claim, claim_next, fail, recover_stale, retry, succeed
+from app.schemas import RunResult, Scenario
+
+log = logging.getLogger(__name__)
+
+
+def _child_calculate(adapter: CalculationAdapter, snapshot: dict[str, Any], pipe: Any) -> None:
+    try:
+        pipe.send(("ok", adapter.calculate(snapshot)))
+    except CalculationError as exc:
+        pipe.send((exc.code, exc.message))
+    except Exception as exc:
+        pipe.send(("ENGINE_ERROR", f"Engine failed: {type(exc).__name__}"))
+    finally:
+        pipe.close()
+
+
+def calculate_isolated(
+    adapter: CalculationAdapter, snapshot: dict[str, Any], timeout_s: float
+) -> Calculated:
+    """Run adapter in a killable child. A timeout cannot later publish a result."""
+    if timeout_s <= 0:
+        raise ValueError("engine timeout must be positive")
+    context = mp.get_context("spawn")
+    parent, child = context.Pipe(duplex=False)
+    process = context.Process(target=_child_calculate, args=(adapter, snapshot, child))
+    process.start()
+    child.close()
+    try:
+        if not parent.poll(timeout_s):
+            raise CalculationError("ENGINE_TIMEOUT", "Engine execution timed out")
+        code, value = parent.recv()
+        if code != "ok":
+            raise CalculationError(code, value)
+        return cast(Calculated, value)
+    except EOFError as exc:
+        raise CalculationError("ENGINE_ERROR", "Engine process exited without a result") from exc
+    finally:
+        if process.is_alive():
+            process.terminate()
+        process.join(timeout=2)
+        if process.is_alive():
+            process.kill()
+            process.join(timeout=2)
+        parent.close()
+
+
+def resolve_snapshot(
+    db: Connection, variant_id: UUID, scenario: Scenario, adapter: CalculationAdapter
+) -> tuple[UUID, dict[str, Any]]:
+    row = (
+        db.execute(
+            text("""
+            SELECT v.id, v.dataset_version_id, v.subcategory_code, v.powertrain_code,
+                   v.model, v.variant, v.make, v.model_year, v.sub_type,
+                   v.use_profile, v.kerb_weight_kg,
+                   s.functional_unit, d.label, d.status, d.is_synthetic,
+                   ps.engine, ps.engine_version, ps.model_ref,
+                   ps.model_content_sha256, ps.boundary,
+                   ps.characterisation, ps.synthetic AS model_synthetic
+            FROM mobius.vehicle_variant v
+            JOIN mobius.subcategory s ON s.code = v.subcategory_code
+            JOIN mobius.dataset_version d ON d.id = v.dataset_version_id
+            LEFT JOIN mobius.vehicle_product_system ps ON ps.variant_id = v.id
+            WHERE v.id = :id
+        """),
+            {"id": variant_id},
+        )
+        .mappings()
+        .first()
+    )
+    if row is None:
+        raise MobiusError("NOT_AVAILABLE", "Variant does not exist", 404)
+    if row["label"] != scenario.dataset_version:
+        raise MobiusError("VERSION_MISMATCH", "Scenario and variant versions differ", 409)
+    synthetic = bool(row["is_synthetic"])
+    if synthetic != adapter.synthetic or (not synthetic and row["status"] != "published"):
+        raise MobiusError("SOURCE_REQUIRED", "Dataset is not eligible for this engine", 409)
+    if row["model_ref"] is None:
+        raise MobiusError("SOURCE_REQUIRED", "No validated product system is linked", 409)
+    if row["model_content_sha256"] is None:
+        raise MobiusError("SOURCE_REQUIRED", "Product-system content hash is missing", 409)
+    if row["engine"] != adapter.kind or row["engine_version"] != adapter.version:
+        raise MobiusError("VERSION_MISMATCH", "Pinned engine identity or version unavailable", 409)
+    if bool(row["model_synthetic"]) != synthetic:
+        raise MobiusError("VERSION_MISMATCH", "Product-system provenance mismatch", 409)
+    boundary_problem = db.execute(
+        text("SELECT problem FROM mobius.boundary_violations(:version) LIMIT 1"),
+        {"version": row["dataset_version_id"]},
+    ).scalar_one_or_none()
+    if boundary_problem is not None:
+        raise MobiusError("BOUNDARY_MISMATCH", "Dataset has incompatible process boundaries", 409)
+    if scenario.full_chain:
+        raise MobiusError("BOUNDARY_MISMATCH", "Full-chain factors are not available", 422)
+    if scenario.battery_replacement:
+        raise MobiusError("SOURCE_REQUIRED", "Battery replacement inventory is unavailable", 409)
+    if scenario.cell_country != "IN":
+        raise MobiusError(
+            "SOURCE_REQUIRED", "Cell manufacturing country inventory is unavailable", 409
+        )
+    if scenario.occupancy != 1:
+        raise MobiusError("SOURCE_REQUIRED", "Occupancy scaling is unavailable", 409)
+    if not synthetic and row["powertrain_code"] == "ICE_PETROL" and scenario.blend != "E0":
+        raise MobiusError(
+            "SOURCE_REQUIRED", "Fuel-economy blend basis and E20 penalty are unverified", 409
+        )
+    if scenario.grid_scenario in {"switch_to_renewables", "high_ambition"}:
+        raise MobiusError(
+            "SOURCE_REQUIRED", "Evidence-backed annual grid trajectory is unavailable", 409
+        )
+    required = db.execute(
+        text("""
+            SELECT required_parameters FROM mobius.category_profile
+            WHERE subcategory_code = :sub AND powertrain_code = :powertrain
+        """),
+        {"sub": row["subcategory_code"], "powertrain": row["powertrain_code"]},
+    ).scalar_one_or_none()
+    if required is None:
+        raise MobiusError("SOURCE_REQUIRED", "Category parameter profile is missing", 409)
+    param_rows = (
+        db.execute(
+            text("""
+            SELECT p.code, p.description, p.unit_symbol, p.base_value,
+                   p.low_value, p.high_value, p.source_id, p.locator,
+                   p.reference_period, p.verification, p.publication_status,
+                   s.citation_key, s.title, s.publisher, s.edition,
+                   l.code AS licence_code
+            FROM mobius.parameter p
+            LEFT JOIN mobius.source s ON s.id = p.source_id
+            LEFT JOIN mobius.licence l ON l.id = s.licence_id
+            WHERE p.dataset_version_id = :version
+        """),
+            {"version": row["dataset_version_id"]},
+        )
+        .mappings()
+        .all()
+    )
+    try:
+        canonical_rows = [canonical_parameter(dict(item)) for item in param_rows]
+    except ValueError as exc:
+        raise MobiusError("SOURCE_REQUIRED", str(exc), 409) from exc
+    if len({item["code"] for item in canonical_rows}) != len(canonical_rows):
+        raise MobiusError("SOURCE_REQUIRED", "Ambiguous parameter aliases", 409)
+    indexed = {item["code"]: item for item in canonical_rows}
+    if "grid_ef" not in indexed:
+        grid_rows = (
+            db.execute(
+                text("""
+                    SELECT e.amount AS base_value, u.symbol AS mass_unit,
+                           ref_unit.symbol AS energy_unit, p.reference_period,
+                           es.source_id, es.locator, sd.sha256 AS document_sha256,
+                           s.citation_key, s.title, s.publisher, s.edition,
+                           l.code AS licence_code
+                    FROM mobius.process p
+                    JOIN mobius.exchange e ON e.process_id = p.id
+                      AND e.is_elementary AND e.flow_code = 'co2_fossil_air'
+                    JOIN mobius.unit u ON u.id = e.unit_id
+                    JOIN mobius.exchange ref ON ref.process_id = p.id AND ref.is_reference
+                    JOIN mobius.unit ref_unit ON ref_unit.id = ref.unit_id
+                    JOIN mobius.exchange_source es ON es.exchange_id = e.id AND es.role = 'primary'
+                    JOIN mobius.source s ON s.id = es.source_id
+                    JOIN mobius.licence l ON l.id = s.licence_id
+                    LEFT JOIN mobius.source_document sd ON sd.id = es.source_document_id
+                    WHERE p.dataset_version_id = :version
+                      AND p.code = 'grid-cea-v22-fy2025-26'
+                """),
+                {"version": row["dataset_version_id"]},
+            )
+            .mappings()
+            .all()
+        )
+        if len(grid_rows) == 1:
+            grid_row = dict(grid_rows[0])
+            if grid_row["mass_unit"] != "kg" or grid_row["energy_unit"] != "kWh":
+                raise MobiusError("SOURCE_REQUIRED", "Unsupported grid factor unit", 409)
+            indexed["grid_ef"] = {
+                **grid_row,
+                "code": "grid_ef",
+                "original_code": "grid-cea-v22-fy2025-26",
+                "description": "CEA FY2025-26 grid emission factor",
+                "unit_symbol": "kg CO2/kWh",
+                "low_value": None,
+                "high_value": None,
+            }
+    parameters = {code: float(item["base_value"]) for code, item in indexed.items()}
+    unknown = set(scenario.overrides) - (set(indexed) | set(required))
+    if unknown:
+        raise MobiusError(
+            "VALIDATION_ERROR", "Unknown parameter overrides", 422, {"codes": sorted(unknown)}
+        )
+    gaps = []
+    for code in required:
+        if code not in parameters and code not in scenario.user_assumptions:
+            gaps.append(code)
+    if gaps:
+        raise MobiusError(
+            "SOURCE_REQUIRED", "Required parameters are missing", 409, {"codes": sorted(gaps)}
+        )
+    for code, value in scenario.overrides.items():
+        item = indexed.get(code)
+        if item is not None:
+            low, high = item["low_value"], item["high_value"]
+            if (low is not None and value < low) or (high is not None and value > high):
+                raise MobiusError(
+                    "VALIDATION_ERROR", "Override outside source range", 422, {"code": code}
+                )
+        elif code not in scenario.user_assumptions:
+            raise MobiusError(
+                "SOURCE_REQUIRED", "Missing parameter needs user assumption", 409, {"code": code}
+            )
+        parameters[code] = value
+    for code, value in parameters.items():
+        if (
+            not isfinite(value)
+            or (code in {"eta_batt", "fe_test", "ncv", "density"} and value <= 0)
+            or (code in {"eta_chg", "k_rw"} and not 0 < value <= 1)
+            or (code == "lambda_td" and not 0 <= value < 1)
+            or (code in {"grid_ef", "battery_ef"} and value < 0)
+        ):
+            raise MobiusError(
+                "VALIDATION_ERROR", "Invalid effective parameter", 422, {"code": code}
+            )
+    specs = (
+        db.execute(
+            text("""
+            SELECT v.code, v.value, v.unit_symbol, v.quality, v.source_id, v.locator,
+                   s.citation_key, s.title, s.publisher, s.edition,
+                   l.code AS licence_code
+            FROM mobius.vehicle_specification v
+            LEFT JOIN mobius.source s ON s.id = v.source_id
+            LEFT JOIN mobius.licence l ON l.id = s.licence_id
+            WHERE v.variant_id = :id
+        """),
+            {"id": variant_id},
+        )
+        .mappings()
+        .all()
+    )
+    specifications = {item["code"]: float(item["value"]) for item in specs}
+    if any(not isfinite(value) for value in specifications.values()):
+        raise MobiusError("VALIDATION_ERROR", "Non-finite vehicle specification", 422)
+    if any(
+        (code == "battery_kwh" and value <= 0)
+        or (code == "eol_credit_kg_co2e" and value > 0)
+        or (code.endswith("kg_co2e") and code != "eol_credit_kg_co2e" and value < 0)
+        or (code == "maintenance_kg_per_km" and value < 0)
+        for code, value in specifications.items()
+    ):
+        raise MobiusError("VALIDATION_ERROR", "Invalid physical vehicle specification", 422)
+    if not specs:
+        raise MobiusError("SOURCE_REQUIRED", "Vehicle specifications are missing", 409)
+    if not synthetic and any(
+        item["source_id"] is None
+        or not item["locator"]
+        or not isinstance(item["quality"], dict)
+        or item["quality"].get("verification") != "verified"
+        for item in specs
+    ):
+        raise MobiusError("SOURCE_REQUIRED", "Vehicle specifications need verified sources", 409)
+    kerb = row["kerb_weight_kg"]
+    composition_mass = db.execute(
+        text("SELECT sum(mass_kg) FROM mobius.vehicle_composition WHERE variant_id = :id"),
+        {"id": variant_id},
+    ).scalar_one()
+    if kerb is None or composition_mass is None or abs(composition_mass - kerb) > 0.03 * kerb:
+        raise MobiusError("SOURCE_REQUIRED", "Vehicle composition fails mass balance", 409)
+    if not synthetic:
+        unlinked = db.execute(
+            text(
+                "SELECT count(*) FROM mobius.vehicle_composition "
+                "WHERE variant_id = :id AND (source_id IS NULL OR locator IS NULL)"
+            ),
+            {"id": variant_id},
+        ).scalar_one()
+        if unlinked:
+            raise MobiusError("SOURCE_REQUIRED", "Vehicle composition needs source links", 409)
+    composition_rows = (
+        db.execute(
+            text("""
+                SELECT c.component, c.material_process_id, p.code AS process_code,
+                       c.mass_kg, c.mass_low_kg, c.mass_high_kg, c.basis,
+                       c.origin, c.method_note, c.source_id, c.locator
+                FROM mobius.vehicle_composition c
+                JOIN mobius.process p ON p.id = c.material_process_id
+                WHERE c.variant_id = :id ORDER BY c.component, p.code
+            """),
+            {"id": variant_id},
+        )
+        .mappings()
+        .all()
+    )
+    if any(not isfinite(float(item["mass_kg"])) for item in composition_rows):
+        raise MobiusError("VALIDATION_ERROR", "Non-finite composition mass", 422)
+    composition = [
+        {
+            **dict(item),
+            "material_process_id": str(item["material_process_id"]),
+            "source_id": str(item["source_id"]) if item["source_id"] else None,
+        }
+        for item in composition_rows
+    ]
+    process_rows = (
+        db.execute(
+            text("""
+                SELECT p.id AS process_id, p.code AS process_code, p.stage,
+                       p.boundary, p.gas_basis, p.gwp_set, p.geography,
+                       p.reference_period, p.import_basis, p.source_type,
+                       p.verification, p.origin, p.transformation,
+                       p.estimation_basis, p.publication_status,
+                       x.id AS exchange_id, x.direction, x.flow_code,
+                       x.amount, u.symbol AS unit, x.provider_id,
+                       x.is_cutoff, x.required_boundary_tag,
+                       es.source_id, es.locator, sd.sha256 AS document_sha256
+                FROM mobius.process p
+                LEFT JOIN mobius.exchange x ON x.process_id = p.id
+                LEFT JOIN mobius.unit u ON u.id = x.unit_id
+                LEFT JOIN mobius.exchange_source es ON es.exchange_id = x.id
+                  AND es.role = 'primary'
+                LEFT JOIN mobius.source_document sd ON sd.id = es.source_document_id
+                WHERE p.id IN (
+                    SELECT material_process_id FROM mobius.vehicle_composition
+                    WHERE variant_id = :id
+                    UNION
+                    SELECT id FROM mobius.process
+                    WHERE dataset_version_id = :version
+                      AND code = 'grid-cea-v22-fy2025-26'
+                ) ORDER BY p.code, x.id
+            """),
+            {"id": variant_id, "version": row["dataset_version_id"]},
+        )
+        .mappings()
+        .all()
+    )
+    if any(
+        item["amount"] is not None and not isfinite(float(item["amount"])) for item in process_rows
+    ):
+        raise MobiusError("VALIDATION_ERROR", "Non-finite process exchange", 422)
+    process_inputs = [
+        {
+            **dict(item),
+            **{
+                field: str(item[field]) if item[field] is not None else None
+                for field in ("process_id", "exchange_id", "provider_id", "source_id")
+            },
+        }
+        for item in process_rows
+    ]
+    source_documents = (
+        db.execute(
+            text("""
+                SELECT sd.source_id, sd.sha256
+                FROM mobius.source_document sd
+                WHERE sd.source_id IN (
+                    SELECT source_id FROM mobius.vehicle_specification WHERE variant_id = :id
+                    UNION SELECT source_id FROM mobius.vehicle_composition WHERE variant_id = :id
+                    UNION SELECT source_id FROM mobius.parameter WHERE dataset_version_id = :version
+                    UNION SELECT es.source_id FROM mobius.exchange_source es
+                      JOIN mobius.exchange x ON x.id = es.exchange_id
+                      JOIN mobius.process p ON p.id = x.process_id
+                      WHERE p.dataset_version_id = :version
+                ) ORDER BY sd.source_id, sd.sha256
+            """),
+            {"id": variant_id, "version": row["dataset_version_id"]},
+        )
+        .mappings()
+        .all()
+    )
+    if not synthetic:
+        used_source_ids = {
+            item["source_id"] for item in indexed.values() if item["source_id"] is not None
+        }
+        used_source_ids.update(item["source_id"] for item in specs if item["source_id"] is not None)
+        used_source_ids.update(
+            item["source_id"] for item in composition_rows if item["source_id"] is not None
+        )
+        used_source_ids.update(
+            item["source_id"] for item in process_rows if item["source_id"] is not None
+        )
+        for source_id in used_source_ids:
+            permissions = (
+                db.execute(
+                    text("""
+                        SELECT l.may_store_values, l.may_transform_values,
+                               l.may_redistribute_values
+                        FROM mobius.source s JOIN mobius.licence l ON l.id = s.licence_id
+                        WHERE s.id = :source
+                    """),
+                    {"source": source_id},
+                )
+                .mappings()
+                .first()
+            )
+            if permissions is None or not all(permissions.values()):
+                raise MobiusError(
+                    "SOURCE_REQUIRED",
+                    "Source licence does not permit this calculation and display",
+                    409,
+                )
+    source_refs = {
+        code: {
+            "id": str(item["source_id"]),
+            "citation_key": item["citation_key"],
+            "title": item["title"],
+            "publisher": item["publisher"],
+            "edition": item["edition"],
+            "locator": item["locator"] or "",
+            "licence_code": item["licence_code"],
+        }
+        for code, item in indexed.items()
+        if item["source_id"] is not None
+    }
+    stage_spec_codes = {
+        "materials": "materials_kg_co2e",
+        "components": "components_kg_co2e",
+        "assembly": "assembly_kg_co2e",
+        "distribution": "distribution_kg_co2e",
+        "maintenance": "maintenance_kg_per_km",
+        "end_of_life": "eol_kg_co2e",
+    }
+    spec_index = {item["code"]: item for item in specs}
+    spec_sources = {
+        code: {
+            "id": str(item["source_id"]),
+            "citation_key": item["citation_key"],
+            "title": item["title"],
+            "publisher": item["publisher"],
+            "edition": item["edition"],
+            "locator": item["locator"] or "",
+            "licence_code": item["licence_code"],
+        }
+        for code, item in spec_index.items()
+        if item["source_id"] is not None
+    }
+    quality_by_stage = {
+        stage: spec_index[code]["quality"]
+        for stage, code in stage_spec_codes.items()
+        if code in spec_index
+    }
+    parameter_defs = {
+        code: {
+            "low": item["low_value"],
+            "high": item["high_value"],
+            "label": item["description"],
+            "unit": item["unit_symbol"],
+            "source_id": str(item["source_id"]) if item["source_id"] else None,
+            "locator": item["locator"],
+            "original_code": item["original_code"],
+            "reference_period": item["reference_period"],
+            "verification": item["verification"],
+            "publication_status": item["publication_status"],
+        }
+        for code, item in indexed.items()
+    }
+    snapshot = {
+        "dataset_version_id": str(row["dataset_version_id"]),
+        "dataset_version": row["label"],
+        "variant_id": str(variant_id),
+        "variant": {
+            "powertrain_code": row["powertrain_code"],
+            "subcategory_code": row["subcategory_code"],
+            "functional_unit": row["functional_unit"],
+            "model": row["model"],
+            "variant": row["variant"],
+            "make": row["make"],
+            "model_year": row["model_year"],
+            "sub_type": row["sub_type"],
+            "use_profile": row["use_profile"],
+            "kerb_weight_kg": row["kerb_weight_kg"],
+        },
+        "scenario": scenario.model_dump(mode="json"),
+        "parameters": parameters,
+        "specifications": specifications,
+        "specification_units": {item["code"]: item["unit_symbol"] for item in specs},
+        "composition": composition,
+        "process_inputs": process_inputs,
+        "source_documents": [
+            {"source_id": str(item["source_id"]), "sha256": item["sha256"]}
+            for item in source_documents
+        ],
+        "quality": quality_by_stage.get("assembly", specs[0]["quality"]),
+        "quality_by_stage": quality_by_stage,
+        "source_refs": source_refs,
+        "spec_sources": spec_sources,
+        "parameter_defs": parameter_defs,
+        "model_ref": row["model_ref"],
+        "model_content_sha256": row["model_content_sha256"],
+        "boundary": row["boundary"],
+        "characterisation": row["characterisation"],
+        "synthetic": synthetic,
+        "versions": {"mobius-api": __version__, "engine": adapter.version},
+    }
+    return row["dataset_version_id"], snapshot
+
+
+def build_payload(claim: Claim, calculated: Calculated) -> dict[str, Any]:
+    snapshot = claim.snapshot
+    result = calculated.engine_result
+    inputs = [
+        {**item, "share_of_total": item["value"] / result.total_kg_co2e}
+        for item in calculated.inputs
+    ]
+    shares = quality_shares(
+        inputs, result.total_kg_co2e, set(snapshot["scenario"]["user_assumptions"])
+    )
+    payload = RunResult.model_validate(
+        {
+            "run_id": claim.id,
+            "variant_id": snapshot["variant_id"],
+            "snapshot_hash": snapshot_hash(snapshot),
+            "dataset_version": snapshot["dataset_version"],
+            "engine": result.engine,
+            "mode": "live",
+            "illustrative": snapshot["synthetic"],
+            "functional_unit": snapshot["variant"]["functional_unit"],
+            "lifetime_km": snapshot["scenario"]["lifetime_km"],
+            "total_kg_co2e": result.total_kg_co2e,
+            "stages": [{"stage": stage, "kg_co2e": result.stages[stage]} for stage in STAGES],
+            "eol_credit_kg_co2e": result.eol_credit_kg_co2e,
+            "fixed_kg_co2e": calculated.fixed_kg_co2e,
+            "per_km_kg_co2e": calculated.per_km_kg_co2e,
+            "quality_shares": shares,
+            "inputs": inputs,
+            "scenario": snapshot["scenario"],
+            "versions": snapshot["versions"],
+            "annual_use_kg_co2e": calculated.annual_use_kg_co2e,
+        }
+    ).model_dump(mode="json")
+    return payload
+
+
+@dataclass
+class ExecutionService:
+    engine: Engine
+    adapter: CalculationAdapter
+    timeout_s: float = 120
+    poll_s: float = 0.1
+    max_attempts: int = 1
+    calculation_lock: Lock = field(default_factory=Lock)
+
+    @classmethod
+    def production(
+        cls, database_url: str, timeout_s: float = 120, engine_kind: str = "openlca"
+    ) -> "ExecutionService":
+        if engine_kind not in {"openlca", "numpy"}:
+            raise ValueError("unsupported engine setting")
+        kind = "openlca-ipc" if engine_kind == "openlca" else "numpy-fallback"
+        adapter = ProductionAdapter(kind=kind)
+        return cls(create_engine(database_url, pool_pre_ping=True), adapter, timeout_s)
+
+    @contextmanager
+    def db(self) -> Iterator[Connection]:
+        with self.engine.connect() as connection:
+            yield connection
+
+    @contextmanager
+    def calculation_guard(self) -> Iterator[None]:
+        """Serialize sensitivity with all workers using the same database."""
+        with self.engine.connect() as guard:
+            guard.execute(text("SELECT pg_advisory_lock(835329071)"))
+            try:
+                with self.calculation_lock:
+                    yield
+            finally:
+                guard.execute(text("SELECT pg_advisory_unlock(835329071)"))
+
+    def process_once(self) -> bool:
+        # One engine execution per database across API processes; the session
+        # advisory lock releases on crash or connection loss.
+        with self.engine.connect() as guard:
+            if not guard.execute(text("SELECT pg_try_advisory_lock(835329071) ")).scalar_one():
+                return False
+            try:
+                with self.calculation_lock:
+                    return self._process_once_locked()
+            finally:
+                guard.execute(text("SELECT pg_advisory_unlock(835329071)"))
+
+    def _process_once_locked(self) -> bool:
+        with self.engine.begin() as db:
+            recover_stale(db, self.max_attempts)
+            claim = claim_next(db, self.timeout_s + 10, self.adapter.kind, self.adapter.synthetic)
+        if claim is None:
+            return False
+        log.info(
+            "run claimed id=%s attempt=%s hash=%s engine=%s",
+            claim.id,
+            claim.attempt,
+            snapshot_hash(claim.snapshot),
+            self.adapter.kind,
+        )
+        try:
+            if bool(claim.snapshot.get("synthetic")) != self.adapter.synthetic:
+                raise CalculationError("VERSION_MISMATCH", "Pinned engine mode unavailable")
+            if claim.snapshot["versions"]["engine"] != self.adapter.version:
+                raise CalculationError("VERSION_MISMATCH", "Pinned engine version unavailable")
+            calculated = calculate_isolated(self.adapter, claim.snapshot, self.timeout_s)
+            payload = build_payload(claim, calculated)
+            with self.engine.begin() as db:
+                succeed(db, claim, calculated.engine_result, payload["quality_shares"], payload)
+            log.info("run succeeded id=%s", claim.id)
+        except CalculationError as exc:
+            with self.engine.begin() as db:
+                if exc.code == "ENGINE_TIMEOUT" and claim.attempt < self.max_attempts:
+                    retry(db, claim)
+                else:
+                    fail(db, claim, exc.code, exc.message)
+            log.warning("run failed id=%s code=%s", claim.id, exc.code)
+        except Exception:
+            with self.engine.begin() as db:
+                fail(db, claim, "ENGINE_ERROR", "Calculation or persistence failed")
+            log.exception("run failed id=%s code=ENGINE_ERROR", claim.id)
+        return True
+
+    async def loop(self, stop: asyncio.Event) -> None:
+        while not stop.is_set():
+            try:
+                worked = await asyncio.to_thread(self.process_once)
+                if not worked:
+                    await asyncio.wait_for(stop.wait(), timeout=self.poll_s)
+            except TimeoutError:
+                continue
+            except Exception:
+                log.exception("worker polling failed")
+                await asyncio.sleep(self.poll_s)
+
+
+def get_execution(request: Request) -> ExecutionService:
+    return cast(ExecutionService, request.app.state.execution)

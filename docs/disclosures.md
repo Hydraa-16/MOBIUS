@@ -8,4 +8,6 @@
 
 **Software.** openLCA, olca-ipc, olca-schema, PostgreSQL, FastAPI, React, Vite, Docker. See [`../NOTICE`](../NOTICE).
 
-**Synthetic data.** None. Estimated compositions are labelled ESTIMATED.
+**Track 3 AI assistance (5 December 2026).** Codex assisted with local code changes, document text extraction, source-file inventory, tests and this status report. It did not independently verify extracted research numbers or complete the curator source review required before a record is marked verified. No production vehicle values were added in this session.
+
+**Synthetic data.** The Track 3 API and numerical tests include a clearly labelled synthetic vehicle and synthetic contributions in a disposable test database. These are test fixtures, not production results. Estimated production compositions, when added, must be labelled ESTIMATED.
