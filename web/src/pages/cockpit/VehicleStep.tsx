@@ -70,12 +70,12 @@ export function VehicleStep() {
       {mode === "illustrative" && count === 0 && (
         <div className="vstep-starter">
           <img className="vstep-starter-img" src="/vehicles/nexon-ev-tile.webp" alt="" width={96} height={54} />
-          <p>
-            <strong>New here?</strong> Load the Nexon petrol vs Nexon.ev example to walk the whole flow. Its open inputs come pre-filled as
-            labelled assumptions.
-          </p>
+          <div className="vstep-starter-text">
+            <strong>New here? Try the Nexon petrol vs Nexon.ev example</strong>
+            <span>It walks the whole flow; open inputs come pre-filled as labelled assumptions.</span>
+          </div>
           <button className="btn btn-primary btn-sm" onClick={() => loadExample(EXAMPLES[0])}>
-            Load example
+            Load example <Icon name="arrowRight" />
           </button>
         </div>
       )}

@@ -10,7 +10,7 @@
    ================================================================== */
 
 /* ---------------------------------------------------------------- tokens */
-:root {
+body:has(.shell) {
   --bg: #f2f4f1;
   --bg-2: #f2f4f1;
   --surface: #ffffff;
@@ -45,7 +45,7 @@
   --stage-maintenance: #4f8f4a;
   --stage-end_of_life: #7468b5;
 }
-[data-theme="dark"] {
+[data-theme="dark"] body:has(.shell) {
   --bg: #0b100d;
   --bg-2: #0b100d;
   --surface: #111814;
@@ -97,12 +97,6 @@ body:has(.shell)::before {
 }
 body:has(.shell)::after {
   display: none;
-}
-/* Story pages keep their field, softened to a haze. */
-.ambient-field {
-  filter: blur(28px) saturate(0.85);
-  transform: scale(1.08);
-  opacity: 0.55;
 }
 
 /* ---------------------------------------------------------------- one material */
@@ -525,7 +519,7 @@ body:has(.shell)::after {
    Each hue means one thing everywhere: amber fuel and petrol, teal electricity and the EV,
    violet battery and user assumptions, blue lifetime and information, rose people and
    two-wheelers. Green stays the brand and the primary action. */
-:root {
+body:has(.shell) {
   --hue-fuel: #a8620f;
   --hue-elec: #0d8577;
   --hue-battery: #6a4ce2;
@@ -535,7 +529,7 @@ body:has(.shell)::after {
   --series-ice: #b0680f;
   --series-ev: #0d8577;
 }
-[data-theme="dark"] {
+[data-theme="dark"] body:has(.shell) {
   --hue-fuel: #e8b25c;
   --hue-elec: #5fd3c0;
   --hue-battery: #ab9df2;
@@ -607,7 +601,7 @@ body:has(.shell)::after {
   font-size: var(--t-12);
   color: var(--ink-3);
 }
-[data-theme="dark"] {
+[data-theme="dark"] body:has(.shell) {
   --seg-base: #111814;
   --seg-mix: 80%;
   --seg-ink: #f4f5f1;
@@ -624,15 +618,6 @@ body:has(.shell)::after {
   height: 100%;
 }
 
-/* ---------------------------------------------------------------- story pages: the same category colours */
-.tile-head[data-hue] .icon-chip {
-  color: var(--hue);
-  background: color-mix(in srgb, var(--hue) 15%, transparent);
-  border-color: color-mix(in srgb, var(--hue) 30%, transparent);
-}
-.dhero-stats li[data-hue] strong {
-  color: var(--hue);
-}
 
 /* Six result tabs never widen the page: the strip scrolls on its own at phone width. */
 .results {
@@ -649,4 +634,505 @@ body:has(.shell)::after {
 }
 .results-tabs .tab {
   white-space: nowrap;
+}
+
+/* ==================================================================
+   Monochrome ground (5 Dec 2026). Neutral black and white everywhere;
+   a faint dot grid is the only texture. Colour is kept for data and
+   state (the category hues, quality badges, warnings), never for chrome.
+   ================================================================== */
+body:has(.shell) {
+  --bg: #f4f4f2;
+  --bg-2: #f4f4f2;
+  --surface: #ffffff;
+  --surface-2: #fafaf9;
+  --panel: #ffffff;
+  --panel-solid: #ffffff;
+  --panel-raised: #ffffff;
+  --overlay: #ffffff;
+  --edge: rgba(0, 0, 0, 0.08);
+  --edge-strong: rgba(0, 0, 0, 0.16);
+  --ink: #111111;
+  --ink-2: #3d3d3d;
+  --ink-3: #6b6b6b;
+  --action-bg: #111111;
+  --action-ink: #ffffff;
+  --action-hover: #2a2a2a;
+  --accent: #111111;
+  --accent-fill: #3d3d3d;
+  --accent-wash: rgba(0, 0, 0, 0.05);
+  --accent-line: rgba(0, 0, 0, 0.25);
+  --selected-edge: #111111;
+  --selected-bg: rgba(0, 0, 0, 0.04);
+  --emph-bg: rgba(0, 0, 0, 0.035);
+  --emph-edge: rgba(0, 0, 0, 0.2);
+  --icon-badge: rgba(0, 0, 0, 0.05);
+  --control-bg: #ffffff;
+  --thead-bg: #f7f7f6;
+  --inset-bg: #f7f7f6;
+  --chart-surface: #ffffff;
+  --track: rgba(0, 0, 0, 0.1);
+  --focus: #111111;
+  --dot: rgba(0, 0, 0, 0.09);
+  --card-hover: 0 6px 20px -12px rgba(0, 0, 0, 0.25);
+}
+[data-theme="dark"] body:has(.shell) {
+  --bg: #050505;
+  --bg-2: #050505;
+  --surface: #0f0f0f;
+  --surface-2: #141414;
+  --panel: #0f0f0f;
+  --panel-solid: #0f0f0f;
+  --panel-raised: #161616;
+  --overlay: #141414;
+  --edge: rgba(255, 255, 255, 0.08);
+  --edge-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f2f2f0;
+  --ink-2: #c8c8c5;
+  --ink-3: #8f8f8c;
+  --action-bg: #f2f2f0;
+  --action-ink: #0a0a0a;
+  --action-hover: #ffffff;
+  --accent: #f2f2f0;
+  --accent-fill: #bdbdba;
+  --accent-wash: rgba(255, 255, 255, 0.06);
+  --accent-line: rgba(255, 255, 255, 0.28);
+  --selected-edge: #f2f2f0;
+  --selected-bg: rgba(255, 255, 255, 0.05);
+  --emph-bg: rgba(255, 255, 255, 0.04);
+  --emph-edge: rgba(255, 255, 255, 0.2);
+  --icon-badge: rgba(255, 255, 255, 0.06);
+  --control-bg: #0a0a0a;
+  --control-bg-hover: rgba(255, 255, 255, 0.05);
+  --control-edge: rgba(255, 255, 255, 0.14);
+  --thead-bg: #131313;
+  --inset-bg: #0a0a0a;
+  --row-hover: rgba(255, 255, 255, 0.04);
+  --chart-surface: #0f0f0f;
+  --grid: rgba(255, 255, 255, 0.07);
+  --axis: rgba(255, 255, 255, 0.22);
+  --track: rgba(255, 255, 255, 0.12);
+  --focus: #f2f2f0;
+  --seg-base: #0f0f0f;
+  --b-neutral-bg: rgba(255, 255, 255, 0.06);
+  --dot: rgba(255, 255, 255, 0.075);
+  --card-hover: 0 10px 28px -16px rgba(0, 0, 0, 0.9);
+}
+
+/* The ground: plain colour and a faint dot grid, on every page. */
+body:has(.shell)::before {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: -11px -11px;
+}
+body:has(.shell)::after {
+  display: none;
+}
+
+/* Primary actions: solid ink, not green. */
+.shell .btn-primary {
+  background: var(--action-bg);
+  color: var(--action-ink);
+  border-color: var(--action-bg);
+}
+.shell .btn-primary:hover {
+  background: var(--action-hover);
+}
+.step-kicker {
+  color: var(--ink-3);
+}
+.coverage-bar .c-sourced {
+  background: var(--good);
+}
+
+/* ---------------------------------------------------------------- setup cards, reworked
+   One card shape for every choice: icon badge, title and radio on top, the
+   drawing straight on the card (no box inside a box), the sentence, then
+   the source tag pinned to the bottom so a row of cards lines up. */
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: none;
+  text-align: left;
+  transition:
+    border-color 160ms var(--ease),
+    transform 160ms var(--ease),
+    box-shadow 160ms var(--ease),
+    background 160ms var(--ease);
+}
+.choice-card:hover {
+  border-color: var(--edge-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--card-hover);
+}
+.choice-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-14);
+}
+.choice-top > svg {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 7px;
+  border-radius: 9px;
+  color: var(--hue, var(--ink-2));
+  background: color-mix(in srgb, var(--hue, var(--ink)) 12%, transparent);
+}
+.choice-top strong {
+  font-weight: 650;
+  line-height: 1.25;
+}
+.choice-visual,
+.choice-card[aria-checked="true"] .choice-visual {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.choice-text {
+  flex: 1;
+  font-size: var(--t-13);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.choice-tag {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+}
+.choice-card .radio-dot {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--edge-strong);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+.choice-card[aria-checked="true"] {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--hue, var(--ink)) 9%, transparent), transparent 70%),
+    var(--surface);
+  border-color: color-mix(in srgb, var(--hue, var(--ink)) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--hue, var(--ink)) 60%, transparent);
+}
+.choice-card[aria-checked="true"] .radio-dot {
+  border-color: var(--hue, var(--ink));
+  background: radial-gradient(circle, var(--hue, var(--ink)) 0 4px, transparent 4.5px);
+}
+.choice-card[aria-checked="true"] .choice-text {
+  color: var(--ink-2);
+}
+
+/* Switches and parameter rows share the card surface. */
+.toggle-list {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+.prow {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.prow[data-filled="true"] {
+  background: var(--surface);
+}
+.prow + .prow {
+  margin-top: 8px;
+}
+.prow[data-required="true"]:not([data-filled="true"]) {
+  background: var(--warn-card-bg);
+  border-color: var(--warn-card-edge);
+}
+
+/* Vehicle cards: a calm photo frame, a clear selected ring in the vehicle's hue. */
+.vcard {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  overflow: hidden;
+  transition:
+    border-color 160ms var(--ease),
+    transform 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+.vcard:hover {
+  border-color: var(--edge-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--card-hover);
+}
+
+/* Section panels inside a step sit flat on the step card. */
+.decision {
+  padding-top: 28px;
+}
+.decision + .decision {
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-card,
+  .vcard {
+    transition: none;
+  }
+  .choice-card:hover,
+  .vcard:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- a little green, kept quiet
+   Black and neutral greys carry the page; a muted sage marks where you are
+   (active step, active nav, kickers, links) and a faint green haze lifts
+   the top of the ground. Data hues stay as they are. */
+body:has(.shell) {
+  --sage: #2f6b48;
+  --sage-wash: rgba(47, 107, 72, 0.08);
+  --sage-line: rgba(47, 107, 72, 0.35);
+  --dot: rgba(30, 70, 45, 0.11);
+  --haze: rgba(70, 140, 95, 0.1);
+}
+[data-theme="dark"] body:has(.shell) {
+  --bg: #050706;
+  --sage: #9fd0ae;
+  --sage-wash: rgba(120, 190, 145, 0.09);
+  --sage-line: rgba(120, 190, 145, 0.35);
+  --dot: rgba(170, 220, 185, 0.075);
+  --haze: rgba(70, 150, 100, 0.11);
+}
+body:has(.shell)::before {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(70vw 45vh at 18% -8%, var(--haze), transparent 70%),
+    radial-gradient(50vw 40vh at 95% 105%, color-mix(in srgb, var(--haze) 55%, transparent), transparent 70%),
+    radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    22px 22px;
+  background-position:
+    0 0,
+    0 0,
+    -11px -11px;
+}
+.step-kicker,
+.hero-kicker,
+.results-kicker {
+  color: var(--sage);
+}
+.shell .nav-link.active {
+  color: var(--ink);
+  background: var(--sage-wash);
+  box-shadow: inset 2px 0 0 var(--sage);
+}
+.shell .nav-link.active svg {
+  color: var(--sage);
+}
+.results-tabs .tab[aria-selected="true"] {
+  box-shadow: inset 0 -2px 0 var(--sage);
+}
+.shell .view-all,
+.shell .link-btn {
+  color: var(--sage);
+}
+.hero-line em,
+.hero-line .hl,
+.hero-line strong {
+  color: var(--sage);
+}
+.coverage-bar .c-sourced {
+  background: var(--sage);
+}
+/* Step indicator: the current step rings in sage; finished steps get a sage tick. */
+.stepper [aria-current="step"] .step-dot,
+.stepper [aria-current="step"] .step-num {
+  background: var(--sage);
+  color: var(--bg);
+  border-color: var(--sage);
+  box-shadow: 0 0 0 4px var(--sage-wash);
+}
+.stepper .step-line[data-done="true"],
+.stepper [data-state="done"] + .step-line {
+  background: var(--sage-line);
+}
+
+/* card fixes */
+.choice-card .choice-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.choice-card .radio-dot {
+  justify-self: end;
+  margin: 0;
+}
+.choice-tag {
+  font-family: var(--font);
+  font-size: var(--t-11);
+  letter-spacing: 0;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- soft dashboard shapes
+   Rounder cards, a pill step bar, round header buttons and larger figures. */
+.shell .glass,
+.shell .panel {
+  border-radius: 20px;
+}
+.shell .panel-head h2 {
+  font-size: var(--t-16, 1rem);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+/* Step bar: one pill track; each step is a pill, the current one lifted in sage. */
+.shell .step-tabs {
+  gap: 6px;
+  padding: 5px;
+  margin: 10px 0 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+}
+.shell .step-tab {
+  flex: 1 1 0;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--ink-3);
+  transition:
+    background 160ms var(--ease),
+    color 160ms var(--ease);
+}
+.shell .step-tab:last-child {
+  flex: 1 1 0;
+}
+.shell .step-tab:not(:last-child)::after {
+  display: none;
+}
+.shell .step-tab:hover:not([aria-disabled="true"]) {
+  color: var(--ink);
+  background: var(--control-bg-hover, rgba(127, 127, 127, 0.08));
+}
+.shell .step-tab[aria-current="step"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--sage-line),
+    0 4px 14px -8px rgba(0, 0, 0, 0.5);
+}
+.shell .step-tab .step-tab-num {
+  width: 24px;
+  height: 24px;
+  font-size: var(--t-12);
+  border: 1px solid var(--edge-strong);
+  background: transparent;
+  color: var(--ink-3);
+  box-shadow: none;
+}
+.shell .step-tab[aria-current="step"] .step-tab-num {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: var(--bg);
+  box-shadow: none;
+}
+.shell .step-tab[data-state="done"]:not([aria-current="step"]) .step-tab-num {
+  background: var(--sage-wash);
+  border-color: var(--sage-line);
+  color: var(--sage);
+}
+.shell .step-tab[data-state="done"]:not([aria-current="step"]) {
+  color: var(--ink-2);
+}
+/* Round buttons in card headers, like icon chips. */
+.shell .panel-head .btn,
+.shell .panel-head .chart-toggle,
+.shell .panel-head button:not(.link-btn) {
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--surface-2);
+  padding: 5px 11px;
+  font-size: var(--t-12);
+}
+/* Bigger figures on the result cards. */
+.shell .hero-metric .value {
+  font-size: 2.25rem;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+.shell .hero-metric .value.value-text {
+  font-size: var(--t-18);
+}
+.shell .hero-metric {
+  border-radius: 18px;
+  padding: 18px;
+}
+.shell .choice-card {
+  border-radius: 16px;
+}
+.shell .vcard {
+  border-radius: 18px;
+}
+.shell .hero-delta {
+  color: var(--sage);
+}
+.choice-card .choice-top {
+  align-self: stretch;
+  width: 100%;
+}
+
+/* Starter: thumbnail, two short lines beside it, one button. */
+.shell .vstep-starter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  background: var(--surface-2);
+}
+.shell .vstep-starter-img {
+  width: 72px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.vstep-starter-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.shell .vstep-starter-text strong {
+  font-size: var(--t-14);
+  font-weight: 650;
+  color: var(--ink);
+}
+.vstep-starter-text span {
+  font-size: var(--t-12);
+  color: var(--ink-3);
+}
+@media (max-width: 640px) {
+  .shell .vstep-starter {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .shell .vstep-starter .btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }

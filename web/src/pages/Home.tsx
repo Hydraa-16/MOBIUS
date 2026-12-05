@@ -58,19 +58,19 @@ function Hero() {
           </Link>
         </Reveal>
         <Reveal onMount delay={0.52} as="ul" className="dhero-stats" aria-label="What a run covers">
-          <li data-hue="green">
+          <li>
             <strong>
               <CountingNumber value={STAGES.length} />
             </strong>
             lifecycle stages
           </li>
-          <li data-hue="life">
+          <li>
             <strong>
               <CountingNumber value={150000} />
             </strong>
             km study distance
           </li>
-          <li data-hue="fuel">
+          <li>
             <strong>
               <CountingNumber value={gaps.length} />
             </strong>

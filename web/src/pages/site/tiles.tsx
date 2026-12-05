@@ -14,9 +14,9 @@ export function IconChip({ name, tone = "ink" }: { name: IconName; tone?: "ink" 
   );
 }
 
-export function TileHead({ icon, title, tone, hue }: { icon: IconName; title: string; tone?: "ink" | "accent"; hue?: string }) {
+export function TileHead({ icon, title, tone }: { icon: IconName; title: string; tone?: "ink" | "accent" }) {
   return (
-    <div className="tile-head" data-hue={hue}>
+    <div className="tile-head">
       <IconChip name={icon} tone={tone} />
       <span>{title}</span>
     </div>
@@ -26,7 +26,7 @@ export function TileHead({ icon, title, tone, hue }: { icon: IconName; title: st
 export function GridTile() {
   return (
     <>
-      <TileHead icon="grid" title="Grid emission factor" hue="elec" />
+      <TileHead icon="grid" title="Grid emission factor" />
       <span className="tile-figure num">
         {grid.base} <small>{grid.unit}</small>
       </span>
@@ -53,7 +53,7 @@ export function GapTile() {
 export function RibbonTile() {
   return (
     <>
-      <TileHead icon="layers" title="Lifecycle ribbon" hue="battery" />
+      <TileHead icon="layers" title="Lifecycle ribbon" />
       <div className="tile-bars">
         {ribbon.map(({ v, b, total, name }) => (
           <div key={v.id} className="tile-bars-row">
@@ -76,7 +76,7 @@ export function HashTile() {
   const run = useEvRunHash();
   return (
     <>
-      <TileHead icon="hash" title="Run snapshot" hue="life" />
+      <TileHead icon="hash" title="Run snapshot" />
       <span className="tile-hash-value mono">{run ? `sha256 ${shortHash(run.hash)}` : "sha256 …"}</span>
       <span className="tile-note">{run ? run.id : "computing"} · reproduces in openLCA</span>
     </>
