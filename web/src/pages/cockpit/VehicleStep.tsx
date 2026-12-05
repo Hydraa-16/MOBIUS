@@ -169,20 +169,26 @@ export function VehicleStep() {
                     >
                       <span className="vcard-photo">
                         <VehicleThumb v={v} alt={`${v.make} ${displayName(v)} reference photo`} />
+                        <span className="vcard-type">{POWERTRAIN_SHORT[v.powertrain_code]}</span>
+                        <span className="tick vcard-check" aria-hidden="true">
+                          {on && <Icon name="check" />}
+                        </span>
+                        {on && <span className="vcard-slot">Vehicle {state.variantIds.indexOf(v.id) + 1}</span>}
                       </span>
                       <span className="vcard-body">
-                        <span className="vcard-top">
-                          <span className="vcard-type">{POWERTRAIN_SHORT[v.powertrain_code]}</span>
-                          <span className="tick vcard-check" aria-hidden="true">
-                            {on && <Icon name="check" />}
-                          </span>
-                        </span>
                         <strong className="vcard-name">
                           {v.make} {displayName(v)}
                         </strong>
                         <span className="vcard-spec">{v.variant}</span>
                         <span className="vcard-meta">
-                          <span>Kerb {v.kerb_weight_kg ? `${v.kerb_weight_kg.toLocaleString("en-GB")} kg` : "to confirm"}</span>
+                          <span>
+                            <i>Kerb weight</i>
+                            {v.kerb_weight_kg ? `${v.kerb_weight_kg.toLocaleString("en-GB")} kg` : "To confirm"}
+                          </span>
+                          <span>
+                            <i>Model year</i>
+                            {v.model_year ?? "To confirm"}
+                          </span>
                         </span>
                       </span>
                     </button>

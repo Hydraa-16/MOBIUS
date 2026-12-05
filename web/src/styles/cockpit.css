@@ -1834,111 +1834,187 @@
 /* Variants: compact horizontal cards, one photo frame size at every width. */
 .vcard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
 }
 .vcard {
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 14px;
-  padding: 8px;
+  --c: var(--accent);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
   border: 1px solid var(--control-edge);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   background: var(--panel-solid);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 .vcard:hover {
   border-color: var(--edge-strong);
   box-shadow: var(--shadow);
+  transform: translateY(-2px);
 }
 .vcard[aria-checked="true"] {
-  border-color: var(--selected-edge);
-  box-shadow: inset 0 0 0 1px var(--selected-edge);
+  border-color: var(--c);
+  box-shadow: 0 0 0 1px var(--c), var(--shadow);
 }
 .vcard:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
+/* The photo sits on a stage tinted with the powertrain colour, so two unrelated photographs read as one set. */
 .vcard-photo {
+  position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: 9px;
-  background: var(--inset-bg);
+  aspect-ratio: 16 / 8;
+  max-height: 250px;
+  width: 100%;
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in oklab, var(--c) 28%, transparent), transparent 70%), var(--inset-bg);
 }
 .vcard-photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 62%;
+  filter: saturate(0.88) contrast(1.04);
+  transition: transform 600ms var(--ease);
+}
+.vcard:hover .vcard-photo img {
+  transform: scale(1.035);
+}
+.vcard-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.28), transparent 32%),
+    linear-gradient(0deg, color-mix(in oklab, var(--panel-solid) 45%, transparent), transparent 30%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 .vcard-photo .vehicle-photo-fallback {
   display: grid;
   place-items: center;
   height: 100%;
 }
-.vcard-body {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  padding: 2px 4px 2px 0;
-}
-.vcard-top {
-  display: flex;
+.vcard-type,
+.vcard-slot {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2px;
-}
-.vcard-type {
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
   font-family: var(--mono);
   font-size: var(--t-11);
   letter-spacing: 0.04em;
-  color: var(--ink-3);
+  backdrop-filter: blur(8px);
+}
+.vcard-type,
+.vcard-slot {
+  background: rgb(10 14 12 / 0.72);
+  color: #f2f4f1;
+}
+.vcard-type {
+  left: 12px;
+}
+.vcard-type::before,
+.vcard-slot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25);
+}
+.vcard-slot {
+  left: 12px;
+  top: auto;
+  bottom: 12px;
 }
 .vcard-check {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--control-edge);
-  border-radius: 6px;
-  background: var(--panel-solid);
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  border-radius: 8px;
+  background: rgb(10 14 12 / 0.35);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
 .vcard-check svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
 }
 .vcard[aria-checked="true"] .vcard-check {
-  border-color: var(--action-bg);
-  background: var(--action-bg);
-  color: var(--action-ink);
+  border-color: var(--c);
+  background: var(--c);
+}
+.vcard-body {
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px 16px;
 }
 .vcard-name {
-  font-size: var(--t-16);
+  font-size: var(--t-18);
   font-weight: 650;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .vcard-spec {
-  font-size: var(--t-12);
+  font-size: var(--t-13);
   line-height: 1.4;
   color: var(--ink-2);
 }
 .vcard-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 6px;
-  font-size: var(--t-12);
-  color: var(--ink-3);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+  font-size: var(--t-13);
+  font-weight: 600;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+.vcard-meta span {
+  display: grid;
+  gap: 2px;
+}
+.vcard-meta i {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vcard,
+  .vcard-photo img {
+    transition: none;
+  }
+  .vcard:hover,
+  .vcard:hover .vcard-photo img {
+    transform: none;
+  }
 }
 .vstep-credit {
   margin: 0;
@@ -1997,8 +2073,8 @@
     flex-direction: column;
     align-items: flex-start;
   }
-  .vcard {
-    grid-template-columns: 120px minmax(0, 1fr);
+  .vcard-photo {
+    max-height: 200px;
   }
 }
 
@@ -2006,18 +2082,10 @@
    Cards take colour from what they mean: a vehicle's series colour, red where input is needed,
    amber when a run is blocked or out of date, green when ready, violet for illustrative help. */
 .vcard[aria-checked="true"] {
-  border-color: var(--c);
-  background: color-mix(in srgb, var(--c) 7%, var(--panel-solid));
-  box-shadow: inset 0 0 0 1px var(--c);
+  background: color-mix(in srgb, var(--c) 6%, var(--panel-solid));
 }
 .vcard[aria-checked="true"] .vcard-check {
-  border-color: var(--c);
-  background: var(--c);
   color: var(--ink-inverse);
-}
-.vcard[aria-checked="true"] .vcard-type {
-  color: var(--c);
-  font-weight: 650;
 }
 .vstep-starter {
   border: 1px solid color-mix(in srgb, var(--mode-illustrative) 22%, transparent);
