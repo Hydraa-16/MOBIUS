@@ -9,7 +9,7 @@ import { displayName } from "../../lib/names";
 import { ResultsCanvas } from "./ResultsCanvas";
 import { DataTab, ParametersTab, ScenarioTab, VehiclesTab } from "./tabs";
 import { TABS, useSimulation, type Simulation, type TabId } from "./useSimulation";
-import { SwapPanel } from "../../components/animate/primitives";
+import { AutoHeight, SwapPanel } from "../../components/animate/primitives";
 
 /** What each step decides, in plain words, and what it hands on to. */
 const GUIDE: Record<Exclude<TabId, "results">, { does: string; next: string }> = {
@@ -24,26 +24,31 @@ const GUIDE: Record<Exclude<TabId, "results">, { does: string; next: string }> =
  * visitor always sees where they are, what this screen decides and what comes next.
  */
 function StepGuide({ sim, active }: { sim: Simulation; active: Exclude<TabId, "results"> }) {
-  const t = TABS.find((x) => x.id === active)!;
+  const i = TABS.findIndex((x) => x.id === active);
+  const t = TABS[i];
+  const next = TABS[i + 1];
   const done = TABS.filter((x) => sim.tabState[x.id] === "done").length;
-  const g = GUIDE[active];
   const C = 2 * Math.PI * 21;
   return (
-    <div className="step-guide dither-dots">
+    <div className="step-guide">
       <span className="step-guide-loop" aria-hidden="true">
         <svg viewBox="0 0 48 48">
           <circle cx="24" cy="24" r="21" className="track" />
           <circle cx="24" cy="24" r="21" className="fill" strokeDasharray={C} strokeDashoffset={C * (1 - done / TABS.length)} />
         </svg>
-        <img src="/brand/mark-64.png" alt="" width={28} height={28} />
+        <img src="/brand/mark-64.png" alt="" width={22} height={22} />
       </span>
-      <span className="step-guide-text">
-        <span className="step-guide-kicker">
-          Step {t.n} of {TABS.length} · {done} of {TABS.length} ready
+      <span className="step-guide-kicker">
+        Step {t.n} of {TABS.length} · {t.label}
+      </span>
+      <span className="step-guide-progress">
+        {done} of {TABS.length} ready
+      </span>
+      {next && (
+        <span className="step-guide-next">
+          Next, {next.label.toLowerCase()}: {GUIDE[active].next.replace(/^Then /, "").replace(/\.$/, "")}
         </span>
-        <span className="step-guide-does">{g.does}</span>
-        <span className="step-guide-next">{g.next}</span>
-      </span>
+      )}
     </div>
   );
 }
@@ -294,12 +299,14 @@ export function Cockpit() {
               <div className="sim-layout">
                 <div className="glass sim-main" role="tabpanel" aria-label={TABS[idx].label}>
                   <StepGuide sim={sim} active={active} />
-                  <SwapPanel id={active} dir={dir === "fwd" ? 1 : -1}>
-                    {active === "vehicles" && <VehiclesTab />}
-                    {active === "scenario" && <ScenarioTab sim={sim} />}
-                    {active === "data" && <DataTab sim={sim} />}
-                    {active === "parameters" && <ParametersTab sim={sim} />}
-                  </SwapPanel>
+                  <AutoHeight>
+                    <SwapPanel id={active} dir={dir === "fwd" ? 1 : -1}>
+                      {active === "vehicles" && <VehiclesTab />}
+                      {active === "scenario" && <ScenarioTab sim={sim} />}
+                      {active === "data" && <DataTab sim={sim} />}
+                      {active === "parameters" && <ParametersTab sim={sim} />}
+                    </SwapPanel>
+                  </AutoHeight>
                   <div className="step-nav">
                     {prev ? (
                       <button className="btn btn-glass" onClick={() => go(prev.id)}>
@@ -315,6 +322,10 @@ export function Cockpit() {
                     ) : sim.tabState.results !== "locked" ? (
                       <button className="btn btn-glass" onClick={() => go("results")}>
                         View results <Icon name="arrowRight" />
+                      </button>
+                    ) : sim.canRun ? (
+                      <button className="btn btn-primary" onClick={onRun} disabled={sim.running} aria-busy={sim.running}>
+                        {sim.running ? <span className="spinner" /> : <Icon name="play" />} Run scenario
                       </button>
                     ) : (
                       <span className="small ink-3">

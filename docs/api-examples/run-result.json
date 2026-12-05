@@ -1,14 +1,14 @@
 {
   "run_id": "ill-0002-bev",
   "variant_id": "var-nexon-ev-45",
-  "snapshot_hash": "4f59e5055b0582898a0f79592a0723f0a26ceb5b873262555d8a003cf2bc66b0",
+  "snapshot_hash": "906b83fa1f1efe3f6c68f468ce156e3f1df28f059c17b727edad4a76b35632fa",
   "dataset_version": "seed-v0.1 (draft)",
   "engine": "illustrative-model",
   "mode": "illustrative",
   "illustrative": true,
   "functional_unit": "vehicle_km",
   "lifetime_km": 150000,
-  "total_kg_co2e": 32630.647338,
+  "total_kg_co2e": 33235.607591,
   "stages": [
     {
       "stage": "materials",
@@ -28,7 +28,7 @@
     },
     {
       "stage": "use",
-      "kg_co2e": 18400.647338
+      "kg_co2e": 19005.607591
     },
     {
       "stage": "maintenance",
@@ -41,36 +41,37 @@
   ],
   "eol_credit_kg_co2e": -1500,
   "fixed_kg_co2e": 13630,
-  "per_km_kg_co2e": 0.126671,
+  "per_km_kg_co2e": 0.130704,
   "quality_shares": {
     "by_field": {
       "source_type": {
-        "team": 0.243023,
-        "peer_reviewed": 0.19307,
-        "government": 0.537649,
-        "manufacturer": 0.026258
+        "team": 0.2386,
+        "peer_reviewed": 0.189556,
+        "government": 0.546065,
+        "manufacturer": 0.02578
       },
       "verification": {
-        "unverified": 1
+        "unverified": 0.453935,
+        "verified": 0.546065
       },
       "origin": {
-        "foreign_or_generic": 0.436093,
-        "india": 0.563907
+        "foreign_or_generic": 0.428155,
+        "india": 0.571845
       },
       "transformation": {
         "none": 1
       },
       "estimation_basis": {
-        "estimated": 0.269281,
-        "measured": 0.730719
+        "estimated": 0.264379,
+        "measured": 0.735621
       },
       "publication_status": {
         "draft": 1
       }
     },
-    "proxy": 0.436093,
+    "proxy": 0.428155,
     "adapted": 0,
-    "estimated": 0.269281,
+    "estimated": 0.264379,
     "user_assumption": 0
   },
   "inputs": [
@@ -89,7 +90,7 @@
         "estimation_basis": "estimated",
         "publication_status": "draft"
       },
-      "share_of_total": 0.155682
+      "share_of_total": 0.152848
     },
     {
       "code": "other_components",
@@ -106,7 +107,7 @@
         "estimation_basis": "estimated",
         "publication_status": "draft"
       },
-      "share_of_total": 0.036775
+      "share_of_total": 0.036106
     },
     {
       "code": "battery_ef",
@@ -130,13 +131,13 @@
         "estimation_basis": "measured",
         "publication_status": "draft"
       },
-      "share_of_total": 0.19307
+      "share_of_total": 0.189556
     },
     {
       "code": "grid_ef",
       "label": "Charging electricity (grid factor × energy)",
       "stage": "use",
-      "value": 17543.847338,
+      "value": 18148.807591,
       "unit": "kg CO2",
       "source": {
         "id": "src-cea-v22",
@@ -149,13 +150,13 @@
       },
       "quality": {
         "source_type": "government",
-        "verification": "unverified",
+        "verification": "verified",
         "origin": "india",
         "transformation": "none",
         "estimation_basis": "measured",
         "publication_status": "draft"
       },
-      "share_of_total": 0.537649
+      "share_of_total": 0.546065
     },
     {
       "code": "refrigerant",
@@ -180,7 +181,7 @@
         "estimation_basis": "estimated",
         "publication_status": "draft"
       },
-      "share_of_total": 0.026258
+      "share_of_total": 0.02578
     },
     {
       "code": "assembly",
@@ -197,7 +198,7 @@
         "estimation_basis": "estimated",
         "publication_status": "draft"
       },
-      "share_of_total": 0.018388
+      "share_of_total": 0.018053
     },
     {
       "code": "distribution",
@@ -214,7 +215,7 @@
         "estimation_basis": "estimated",
         "publication_status": "draft"
       },
-      "share_of_total": 0.004597
+      "share_of_total": 0.004513
     },
     {
       "code": "maintenance",
@@ -231,7 +232,7 @@
         "estimation_basis": "estimated",
         "publication_status": "draft"
       },
-      "share_of_total": 0.018388
+      "share_of_total": 0.018053
     },
     {
       "code": "eol",
@@ -248,7 +249,7 @@
         "estimation_basis": "estimated",
         "publication_status": "draft"
       },
-      "share_of_total": 0.009194
+      "share_of_total": 0.009026
     }
   ],
   "scenario": {
@@ -262,13 +263,11 @@
     "battery_replacement": 0,
     "cell_country": "IN",
     "overrides": {
-      "eta_chg": 0.9,
       "k_rw": 0.85,
       "kerb_weight_kg": 1250,
       "refrigerant_charge": 500
     },
     "user_assumptions": [
-      "eta_chg",
       "k_rw",
       "kerb_weight_kg",
       "refrigerant_charge"

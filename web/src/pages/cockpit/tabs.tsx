@@ -1,4 +1,6 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { AutoHeight } from "../../components/animate/primitives";
 import type { GridScenario, ParameterDef } from "../../api/types";
 import { Icon, type IconName } from "../../components/Icon";
 import { Banner, ErrorState, Loading, Range, Switch } from "../../components/ui";
@@ -273,6 +275,7 @@ export function ParametersTab({ sim }: { sim: Simulation }) {
   const groups = GROUPS.map((g) => ({ ...g, params: g.codes.map((c) => byCode.get(c)).filter((p): p is ParameterDef => !!p && p.status !== "source_required") })).filter((g) => g.params.length);
   const [active, setActive] = useState(groups[0]?.id ?? "life");
   const [onlyAdjusted, setOnlyAdjusted] = useState(false);
+  const pill = useId();
   const grp = groups.find((g) => g.id === active) ?? groups[0];
   const isChanged = (p: ParameterDef) => (p.code === "lifetime_km" ? s.lifetime_km !== DEFAULT_SCENARIO.lifetime_km : p.code in s.overrides);
   const changedIn = (g: (typeof groups)[number]) => g.params.filter(isChanged).length;
@@ -305,15 +308,26 @@ export function ParametersTab({ sim }: { sim: Simulation }) {
             const c = changedIn(g);
             return (
               <button key={g.id} type="button" aria-current={g.id === active ? "true" : undefined} onClick={() => setActive(g.id)}>
+                {g.id === active && <motion.span layoutId={`${pill}-pill`} className="param-nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
                 <span>{g.title}</span>
                 <span className="ink-3 small">{c ? `${c} of ${g.params.length}` : `${g.params.length}`}</span>
               </button>
             );
           })}
         </nav>
-        <div className="param-list" aria-label={grp?.title}>
+        <AutoHeight>
+        <motion.div
+          key={`${active}-${onlyAdjusted}`}
+          className="param-list"
+          aria-label={grp?.title}
+          initial="hide"
+          animate="show"
+          variants={{ show: { transition: { staggerChildren: 0.04 } } }}
+        >
           {shown.map((p) => (
-            <ParamRow key={p.code} p={p} />
+            <motion.div key={p.code} variants={{ hide: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.28 } } }}>
+              <ParamRow p={p} />
+            </motion.div>
           ))}
           {shown.length === 0 && (
             <p className="param-empty">
@@ -323,7 +337,8 @@ export function ParametersTab({ sim }: { sim: Simulation }) {
               </button>
             </p>
           )}
-        </div>
+        </motion.div>
+        </AutoHeight>
       </div>
     </section>
   );

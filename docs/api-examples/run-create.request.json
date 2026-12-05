@@ -11,13 +11,11 @@
     "battery_replacement": 0,
     "cell_country": "IN",
     "overrides": {
-      "eta_chg": 0.9,
       "k_rw": 0.85,
       "kerb_weight_kg": 1250,
       "refrigerant_charge": 500
     },
     "user_assumptions": [
-      "eta_chg",
       "k_rw",
       "kerb_weight_kg",
       "refrigerant_charge"

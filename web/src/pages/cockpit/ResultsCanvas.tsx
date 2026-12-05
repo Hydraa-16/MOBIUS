@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import type { QualityFields, RunResult } from "../../api/types";
 import { Breakeven, outcomeText } from "../../components/charts/Breakeven";
 import { LifecycleRibbon } from "../../components/charts/LifecycleRibbon";
-import { StageBars } from "../../components/charts/StageBars";
 import { Tornado } from "../../components/charts/Tornado";
 import { Icon } from "../../components/Icon";
 import { Banner, Empty, ErrorState, Loading, Panel, QualityBadges, Tabs } from "../../components/ui";
@@ -15,7 +14,8 @@ import { km, mass, num, pct, shortHash, tonnes } from "../../lib/format";
 import { GRID_LABEL, STAGE_LABEL } from "../../lib/labels";
 import { FIELD_LABEL, VALUE_LABEL } from "../../lib/quality";
 import { useRunBundle, type RunBundle } from "../results/useRunBundle";
-import { CountingNumber, Reveal, SwapPanel } from "../../components/animate/primitives";
+import { GapPanel, KeyFigures, ProvenanceTable, QualityBanner, pairOf } from "./ResultsOverview";
+import { AutoHeight, CountingNumber, Reveal, SwapPanel } from "../../components/animate/primitives";
 
 type Tab = "overview" | "sensitivity" | "inputs" | "assumptions";
 const TABS: { value: Tab; label: string }[] = [
@@ -24,6 +24,8 @@ const TABS: { value: Tab; label: string }[] = [
   { value: "inputs", label: "Inputs & sources" },
   { value: "assumptions", label: "Assumptions" },
 ];
+
+const ENGINE_LABEL: Record<string, string> = { "openlca-ipc": "openLCA (IPC)", "numpy-fallback": "NumPy fallback", "illustrative-model": "Illustrative model" };
 
 // ------------------------------------------------------------------ run context
 /** What these results rest on, in one line, so assumptions never disappear after Run. */
@@ -48,6 +50,8 @@ function RunContext({ b, onEdit }: { b: RunBundle; onEdit?: (tab: "scenario" | "
         <span>Full chain {s.full_chain ? "on" : "off"}</span>
         <span>{s.battery_replacement ? "One battery replacement" : "No battery replacement"}</span>
         <span>{km(s.lifetime_km)}</span>
+        <span className="hash">{b.results[0].dataset_version}</span>
+        <span className="hash">{ENGINE_LABEL[b.results[0].engine] ?? b.results[0].engine}</span>
         {adjusted > 0 && <span>{adjusted} adjusted</span>}
       </span>
       {onEdit && (
@@ -98,8 +102,8 @@ function Verdict({ b }: { b: RunBundle }) {
         ? <>Over {km0}, the {b.names[ev.id]} and the {b.names[ice.id]} emit about the same.</>
         : (
           <>
-            Over {km0}, the <strong>{b.names[lower.id]}</strong> emits{" "}
-            <strong className="num">{tonnes(Math.abs(d))} t CO2e less</strong> than the {b.names[higher.id]}.
+            In this scenario, over {km0}, the <strong>{b.names[lower.id]}</strong> comes out{" "}
+            <strong className="num">{tonnes(Math.abs(d))} t CO2e lower</strong> than the {b.names[higher.id]}.
           </>
         );
   }
@@ -110,7 +114,7 @@ function Verdict({ b }: { b: RunBundle }) {
         <span className="verdict-kicker">What this run says</span>
         <p className="verdict-line">{headline}</p>
         <p className="verdict-sub">
-          {c?.comparable && <>{outcomeText(c.breakeven)}. </>}
+          {c?.comparable && <>{outcomeText(c.breakeven)}. The answer is conditional on grid factor, efficiency, battery factor and lifetime. </>}
           {assumed > 0
             ? `${assumed} input${assumed === 1 ? " is" : "s are"} your own assumption${assumed === 1 ? "" : "s"}, so this is an exploratory answer.`
             : "Every input has a source on record."}
@@ -229,7 +233,7 @@ const Q_ROWS: { key: "verified" | "proxy" | "adapted" | "estimated" | "user_assu
 function QualityPanel({ b }: { b: RunBundle }) {
   return (
     <Panel title="How much rests on what" sub="Shares of each lifecycle total (credits excluded). Labels overlap, so each is reported on its own. Neutral fills: solid verified, hatched proxy or adapted, dotted estimated, outlined user assumption.">
-      <div className="stack-lg">
+      <div className="qual-grid">
         {b.results.map((r) => {
           const q = r.quality_shares;
           const val = (k: (typeof Q_ROWS)[number]["key"]) => (k === "verified" ? (q.by_field.verification.verified ?? 0) : q[k]);
@@ -267,14 +271,34 @@ function QualityPanel({ b }: { b: RunBundle }) {
 // ------------------------------------------------------------------ tabs
 function Overview({ b, stale, onSensitivity }: { b: RunBundle; stale: boolean; onSensitivity: () => void }) {
   const series = b.results.map((r) => ({ run: r, name: b.names[r.variant_id], color: b.colors[r.variant_id] }));
+  const pair = pairOf(b);
   return (
     <div className="chart-grid">
-      <LifecycleRibbon series={series} stale={stale} />
-      <StageBars series={series} colors={series.map((s) => s.color)} />
-      <QualityPanel b={b} />
-      {b.comparison && (
+      <div className="span-2">
+        <LifecycleRibbon series={series} stale={stale} />
+      </div>
+      {pair ? <GapPanel b={b} /> : <QualityPanel b={b} />}
+      <KeyFigures b={b} />
+      {pair && b.comparison && b.tornado && (
+        <>
+          <Tornado data={b.tornado} />
+          <Breakeven data={b.comparison} names={b.names} colors={b.colors} lifetimeKm={b.results[0].lifetime_km} />
+        </>
+      )}
+      <div className="span-2">
+        <ProvenanceTable b={b} limit={pair ? 4 : 6} />
+      </div>
+      <div className="span-2">
+        <QualityBanner b={b} />
+      </div>
+      {pair && (
+        <div className="span-2">
+          <QualityPanel b={b} />
+        </div>
+      )}
+      {pair && (
         <p className="small ink-2 span-2">
-          What moves the difference, and where the curves cross:{" "}
+          Full-width tornado and breakeven, with the method note:{" "}
           <button type="button" className="link-btn" onClick={onSensitivity}>
             open Sensitivity
           </button>
@@ -559,7 +583,10 @@ export function ResultsCanvas({ onRun, canRun, running, hasVehicles, onEdit }: {
           <Verdict b={b} />
           <RunContext b={b} onEdit={onEdit} />
           <Ledger b={b} stale={stale} />
-          <Tabs label="Result views" value={tab} onChange={setTab} items={TABS} />
+          <div className="glass results-tabs">
+            <Tabs label="Result views" value={tab} onChange={setTab} items={TABS} />
+          </div>
+          <AutoHeight className="results-panel-wrap">
           <div role="tabpanel" aria-label={TABS.find((t) => t.value === tab)?.label}>
             <SwapPanel id={tab} dir={TABS.findIndex((t) => t.value === tab) >= prevTab.current ? 1 : -1}>
               {tab === "overview" && <Overview b={b} stale={stale} onSensitivity={() => setTab("sensitivity")} />}
@@ -568,6 +595,7 @@ export function ResultsCanvas({ onRun, canRun, running, hasVehicles, onEdit }: {
               {tab === "assumptions" && <Assumptions b={b} />}
             </SwapPanel>
           </div>
+          </AutoHeight>
         </>
       )}
     </div>

@@ -54,7 +54,7 @@ export function VehicleStep() {
       {mode === "illustrative" && count === 0 && (
         <div className="vstep-starter">
           <p>
-            <strong>New here?</strong> Load the Nexon petrol vs Nexon.ev example. It fills the pair and its four open inputs with labelled
+            <strong>New here?</strong> Load the Nexon petrol vs Nexon.ev example. It fills the pair and its three open inputs with labelled
             assumptions, so you can walk the whole flow at once.
           </p>
           <button className="btn btn-primary btn-sm" onClick={() => loadExample(EXAMPLES[0])}>

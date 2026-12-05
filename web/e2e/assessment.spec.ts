@@ -47,18 +47,17 @@ test("full Nexon petrol vs Nexon.ev simulation", async ({ page }) => {
   // Coverage gaps block the run until each is sourced or explicitly assumed.
   const run = page.getByRole("button", { name: /Run scenario/ }).first();
   await expect(run).toBeDisabled();
-  await expect(page.getByText(/4 inputs in Missing data still need a source/)).toBeVisible();
-  await page.getByLabel("Charging efficiency", { exact: true }).fill("0.9");
+  await expect(page.getByText(/3 inputs in Missing data still need a source/)).toBeVisible();
   await page.getByLabel("Real-world-to-test ratio (petrol)").fill("0.85");
   await page.getByLabel("Assumption for Petrol kerb weight").fill("1250");
   await page.getByLabel("Assumption for Petrol AC refrigerant charge").fill("500");
   await expect(page.getByText("Coverage complete.")).toBeVisible();
-  await expect(page.getByText("Complete · 4 assumed")).toBeVisible();
+  await expect(page.getByText("Complete · 3 assumed")).toBeVisible();
 
   // Validation sits next to the field.
-  await page.getByLabel("Charging efficiency", { exact: true }).fill("1.4");
-  await expect(page.getByText("Must be between 0 and 1 fraction.")).toBeVisible();
-  await page.getByLabel("Charging efficiency", { exact: true }).fill("0.9");
+  await page.getByLabel("Assumption for Petrol kerb weight").fill("50");
+  await expect(page.getByText("Must be between 300 and 4,000 kg.")).toBeVisible();
+  await page.getByLabel("Assumption for Petrol kerb weight").fill("1250");
   await shot(page, "03-scenario");
 
   await run.click();
@@ -122,7 +121,7 @@ test("full-chain scenario cannot be assumed away", async ({ page }) => {
 test("example loader runs the Nexon pair in two clicks", async ({ page }) => {
   await fresh(page);
   await page.getByRole("button", { name: /Load example/ }).click();
-  await expect(page.getByText("Complete · 4 assumed")).toBeVisible();
+  await expect(page.getByText("Complete · 3 assumed")).toBeVisible();
   await page.getByRole("complementary", { name: "Simulation summary" }).getByRole("button", { name: /Run scenario/ }).click();
   await expect(ledger(page).getByText("EV − petrol", { exact: true })).toBeVisible();
   await expect(page).toHaveTitle(/Simulation · MOBIUS/);
@@ -150,7 +149,8 @@ test("database explorer filters by quality label", async ({ page }) => {
   await expect(page.getByRole("row", { name: /Battery production factor/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Grid emission factor/ })).toHaveCount(0);
   await page.getByRole("radio", { name: "SOURCE REQUIRED" }).click();
-  await expect(page.getByRole("row", { name: /Charging efficiency/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Real-world-to-test ratio/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Charging efficiency/ })).toHaveCount(0);
   await shot(page, "07-database");
   // The curated seed records from data/records sit beside the simulation inputs.
   await page.getByRole("tab", { name: /Seed records/ }).click();

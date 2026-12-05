@@ -401,11 +401,22 @@
 .param-nav button:hover {
   background: var(--control-bg-hover);
 }
+.param-nav button {
+  position: relative;
+  isolation: isolate;
+}
 .param-nav button[aria-current="true"] {
-  background: var(--panel-solid);
-  border-color: var(--edge);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(17, 22, 19, 0.05);
+}
+/* The selected group's card glides between items instead of jumping. */
+.param-nav-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--edge);
+  border-radius: inherit;
+  background: var(--panel-solid);
+  box-shadow: 0 1px 2px rgba(17, 22, 19, 0.06);
 }
 .param-list {
   display: grid;
@@ -2151,21 +2162,20 @@
    The MOBIUS mark inside a ring that fills as steps are done; one line on what this step decides. */
 .step-guide {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  margin: var(--s-6) var(--s-6) 0;
-  padding: 10px 14px 10px 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-md);
-  background: var(--accent-wash);
+  gap: 6px 12px;
+  margin: 0 var(--s-6);
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--edge);
 }
 .step-guide-loop {
   position: relative;
   flex: none;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 34px;
+  height: 34px;
 }
 .step-guide-loop svg {
   position: absolute;
@@ -2174,7 +2184,7 @@
 }
 .step-guide-loop circle {
   fill: none;
-  stroke-width: 3;
+  stroke-width: 3.5;
 }
 .step-guide-loop .track {
   stroke: var(--track);
@@ -2185,18 +2195,7 @@
   transition: stroke-dashoffset 700ms var(--ease);
 }
 .step-guide-loop img {
-  border-radius: 8px;
-  animation: loop-breathe 6s ease-in-out infinite;
-}
-@keyframes loop-breathe {
-  50% {
-    transform: rotate(-8deg) scale(0.94);
-  }
-}
-.step-guide-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
+  border-radius: 6px;
 }
 .step-guide-kicker {
   font-family: var(--mono);
@@ -2205,14 +2204,24 @@
   text-transform: uppercase;
   color: var(--accent);
 }
-.step-guide-does {
-  font-size: var(--t-14);
+.step-guide-progress {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  font-size: var(--t-11);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--accent);
 }
 .step-guide-next {
-  font-size: var(--t-13);
+  margin-left: auto;
+  font-size: var(--t-12);
   color: var(--ink-3);
+}
+@media (max-width: 760px) {
+  .step-guide-next {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
 }
 
 /* ---------------------------------------------------------------- verdict
@@ -2287,5 +2296,203 @@
 @media (prefers-reduced-motion: reduce) {
   .step-guide-loop img {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- results, abstract Fig. 7b */
+.results-tabs {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px 0;
+  border-radius: var(--r-lg);
+}
+.results-tabs .tabs {
+  border-bottom: 0;
+}
+
+/* Where the difference comes from: one diverging axis, EV minus petrol. */
+.gap-read {
+  margin: 0 0 14px;
+  font-size: var(--t-14);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.gap-read strong {
+  color: var(--ink);
+}
+.gap-chart {
+  display: grid;
+  gap: 2px;
+}
+.gap-axis,
+.gap-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.9fr) minmax(0, 2fr) 72px;
+  align-items: center;
+  gap: 12px;
+}
+.gap-axis {
+  padding-bottom: 4px;
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.gap-axis-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.qual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 22px 40px;
+}
+.gap-row {
+  min-height: 30px;
+  border-radius: 6px;
+  transition: opacity var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.gap-row.lit {
+  background: var(--control-bg-hover);
+}
+.gap-row.dim {
+  opacity: 0.45;
+}
+.gap-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-13);
+  color: var(--ink-2);
+}
+.gap-label i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.gap-track {
+  position: relative;
+  height: 14px;
+}
+.gap-track::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: 50%;
+  width: 1px;
+  background: var(--edge-strong);
+}
+.gap-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--w);
+  border-radius: 4px;
+  transition: width 600ms var(--ease);
+}
+.gap-bar[data-dir="up"] {
+  left: 50%;
+  background: var(--series-ev);
+}
+.gap-bar[data-dir="down"] {
+  right: 50%;
+  background: var(--series-ice);
+}
+.gap-val {
+  font-size: var(--t-13);
+  font-weight: 600;
+  text-align: right;
+}
+.gap-total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+}
+.gap-total .gap-label {
+  font-weight: 650;
+  color: var(--ink);
+}
+.gap-credit .gap-bar {
+  background: repeating-linear-gradient(135deg, var(--ink-3) 0 3px, transparent 3px 6px);
+}
+.gap-credit .gap-label,
+.gap-credit .gap-val {
+  color: var(--ink-3);
+}
+
+/* Key figures and provenance tables */
+.keyfig th[scope="row"],
+.prov-table th[scope="row"] {
+  font-weight: 600;
+}
+.keyfig-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-11);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.keyfig-name,
+.prov-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.keyfig-name i,
+.prov-name i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.keyfig td {
+  font-size: var(--t-14);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Quality banner: PROXY and ESTIMATED share, plus the study's exclusions beside every result. */
+.quality-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  border-color: color-mix(in srgb, var(--b-est, var(--warn)) 30%, var(--edge));
+}
+.quality-banner > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--warn);
+}
+.quality-banner-text {
+  font-size: var(--t-14);
+  color: var(--ink-2);
+}
+.quality-banner-text strong {
+  color: var(--ink);
+}
+.quality-banner-scope {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: var(--t-11);
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+@media (max-width: 760px) {
+  .gap-axis,
+  .gap-row {
+    grid-template-columns: minmax(96px, 1fr) minmax(0, 1.4fr) 60px;
+    gap: 8px;
+  }
+  .quality-banner-scope {
+    margin-left: 0;
   }
 }

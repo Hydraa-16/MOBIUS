@@ -4,22 +4,30 @@
     "label": "Lifetime distance",
     "unit": "km",
     "base": 150000,
-    "low": 100000,
-    "high": 250000,
+    "low": 150000,
+    "high": 200000,
     "step": 5000,
     "applies_to": [],
-    "status": "assumption",
+    "status": "sourced",
     "why": "Lifetime distance is one of the strongest drivers of per-km results; taxi use differs sharply from private use.",
-    "source": null,
+    "source": {
+      "id": "src-teri-2026-lca-rating",
+      "citation_key": "teri-2026-lca-rating",
+      "title": "Life Cycle Assessment Based Rating Framework for Four-Wheeler Passenger Vehicles",
+      "publisher": "The Energy and Resources Institute (TERI)",
+      "edition": "2026",
+      "locator": "Maintenance assumptions: lifetime of 150,000 km or 15 years; PDF page 59",
+      "licence_code": "TERI-PUBLICATION"
+    },
     "quality": {
-      "source_type": "team",
-      "verification": "unverified",
+      "source_type": "industry",
+      "verification": "verified",
       "origin": "india",
       "transformation": "none",
       "estimation_basis": "estimated",
       "publication_status": "draft"
     },
-    "note": "Base case convention of the Round 1 methodology."
+    "note": "Team decision (Track 1 record lifetime_km): 150,000 km over 15 years; sensitivity cases up to 200,000 km."
   },
   {
     "code": "grid_ef",
@@ -45,7 +53,7 @@
     },
     "quality": {
       "source_type": "government",
-      "verification": "unverified",
+      "verification": "verified",
       "origin": "india",
       "transformation": "none",
       "estimation_basis": "measured",
@@ -76,7 +84,7 @@
     },
     "quality": {
       "source_type": "government",
-      "verification": "unverified",
+      "verification": "verified",
       "origin": "india",
       "transformation": "none",
       "estimation_basis": "measured",
@@ -120,17 +128,33 @@
     "code": "eta_chg",
     "label": "Charging efficiency",
     "unit": "fraction",
-    "base": null,
-    "low": null,
-    "high": null,
-    "step": 0.01,
+    "base": 0.87,
+    "low": 0.8,
+    "high": 0.95,
+    "step": 0.005,
     "applies_to": [
       "BEV"
     ],
-    "status": "source_required",
-    "why": "Wall-side energy = battery-side energy ÷ charging efficiency. It must be sourced separately from the road test.",
-    "source": null,
-    "quality": null
+    "status": "sourced",
+    "why": "Wall-side energy = battery-side energy ÷ charging efficiency. It is sourced separately from the road test.",
+    "source": {
+      "id": "src-icct-bieker-2021",
+      "citation_key": "icct-bieker-2021-global-lca",
+      "title": "A global comparison of the life-cycle greenhouse gas emissions of combustion engine and electric passenger cars",
+      "publisher": "International Council on Clean Transportation (ICCT)",
+      "edition": "White paper, July 2021",
+      "locator": "India appendix, additional charging losses of 15%; PDF page 76",
+      "licence_code": "ICCT-PUBLICATION"
+    },
+    "quality": {
+      "source_type": "industry",
+      "verification": "verified",
+      "origin": "india",
+      "transformation": "derived",
+      "estimation_basis": "estimated",
+      "publication_status": "draft"
+    },
+    "note": "Team decision (Track 1 record charging_efficiency): 15% charging losses, so 1 ÷ 1.15 ≈ 0.87."
   },
   {
     "code": "fe_test",
@@ -183,40 +207,40 @@
     "code": "density",
     "label": "Petrol density",
     "unit": "kg/L",
-    "base": 0.752,
+    "base": 0.7475,
     "low": 0.72,
     "high": 0.775,
-    "step": 0.001,
+    "step": 0.0005,
     "applies_to": [
       "ICE_PETROL"
     ],
     "status": "sourced",
     "why": "Tailpipe CO2 is derived: EF × NCV × density × petrol share.",
     "source": {
-      "id": "src-ppac-petrol",
-      "citation_key": "ppac-petrol-spec",
-      "title": "Petrol specifications",
-      "publisher": "Petroleum Planning and Analysis Cell",
-      "locator": "Density 720–775 kg/m³",
-      "licence_code": "GOI-PUBLICATION"
+      "id": "src-bpcl-is2796-2017",
+      "citation_key": "bpcl-ms-is2796-2017",
+      "title": "MS IS 2796: 2017 Requirements",
+      "publisher": "Bharat Petroleum Corporation Limited (BPCL)",
+      "locator": "Sl. No. 3, Density @ 15°C, 720–775 kg/m³; page 1",
+      "licence_code": "OMC-PRODUCT-SPEC"
     },
     "quality": {
-      "source_type": "government",
-      "verification": "unverified",
+      "source_type": "industry",
+      "verification": "verified",
       "origin": "india",
-      "transformation": "none",
-      "estimation_basis": "measured",
+      "transformation": "derived",
+      "estimation_basis": "estimated",
       "publication_status": "draft"
     },
-    "note": "Base 0.752 kg/L reproduces the commonly quoted 2.31 kg CO2/L for E0."
+    "note": "Team decision (Track 1 record petrol_density): 747.5 kg/m³, the midpoint of the IS 2796 range 720–775."
   },
   {
     "code": "ef_fuel",
     "label": "Petrol CO2 emission factor",
     "unit": "kg CO2/GJ",
     "base": 69.3,
-    "low": null,
-    "high": null,
+    "low": 67.5,
+    "high": 73,
     "step": 0.1,
     "applies_to": [
       "ICE_PETROL"
@@ -233,7 +257,7 @@
     },
     "quality": {
       "source_type": "government",
-      "verification": "unverified",
+      "verification": "verified",
       "origin": "foreign_or_generic",
       "transformation": "none",
       "estimation_basis": "measured",
@@ -245,8 +269,8 @@
     "label": "Petrol net calorific value",
     "unit": "MJ/kg",
     "base": 44.3,
-    "low": null,
-    "high": null,
+    "low": 42.5,
+    "high": 44.8,
     "step": 0.1,
     "applies_to": [
       "ICE_PETROL"
@@ -263,7 +287,7 @@
     },
     "quality": {
       "source_type": "government",
-      "verification": "unverified",
+      "verification": "verified",
       "origin": "foreign_or_generic",
       "transformation": "none",
       "estimation_basis": "measured",
