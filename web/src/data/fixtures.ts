@@ -13,6 +13,7 @@ import type {
   SourceRef,
   Variant,
 } from "../api/types";
+import seed from "./seedRecords.generated.json";
 
 export const DATASET_VERSION = "seed-v0.1 (draft)";
 
@@ -81,7 +82,7 @@ export const SOURCES: Record<string, SourceRef> = {
   },
   ipcc_2006: {
     id: "src-ipcc-2006-v2",
-    citation_key: "ipcc-2006-v2",
+    citation_key: "ipcc-2006-v2-ch1",
     title: "2006 IPCC Guidelines for National Greenhouse Gas Inventories, Vol. 2: Energy",
     publisher: "IPCC",
     locator: "Motor gasoline: 69.3 kg CO2/GJ; NCV 44.3 MJ/kg",
@@ -113,14 +114,6 @@ export const SOURCES: Record<string, SourceRef> = {
     locator: "Maintenance assumptions: lifetime of 150,000 km or 15 years; PDF page 59",
     licence_code: "TERI-PUBLICATION",
   },
-  ppac: {
-    id: "src-ppac-petrol",
-    citation_key: "ppac-petrol-spec",
-    title: "Petrol specifications",
-    publisher: "Petroleum Planning and Analysis Cell",
-    locator: "Density 720–775 kg/m³",
-    licence_code: "GOI-PUBLICATION",
-  },
   kim_2016: {
     id: "src-kim-2016",
     citation_key: "kim-2016-est",
@@ -129,9 +122,18 @@ export const SOURCES: Record<string, SourceRef> = {
     locator: "24 kWh commercial pack, 140 kg CO2e/kWh",
     licence_code: "CITED-VALUE",
   },
+  niti_ethanol: {
+    id: "src-niti-ethanol-roadmap-2021",
+    citation_key: "niti-ethanol-roadmap-2021",
+    title: "Roadmap for Ethanol Blending in India 2020-25 (Report of the Expert Committee)",
+    publisher: "NITI Aayog",
+    edition: "2021",
+    locator: "Section on vehicle compatibility, sentence beginning 'When using E20'; PDF page 12",
+    licence_code: "GOI-PUBLICATION",
+  },
   mopng: {
     id: "src-mopng-so860",
-    citation_key: "mopng-2026-so860e",
+    citation_key: "gazette-so-860e-2026",
     title: "Notification S.O. 860(E): ethanol-blended petrol up to E20",
     publisher: "Ministry of Petroleum and Natural Gas",
     edition: "17 February 2026",
@@ -139,6 +141,16 @@ export const SOURCES: Record<string, SourceRef> = {
     licence_code: "GOI-PUBLICATION",
   },
 };
+
+/** Source URLs come from Track 1's registry (data/records/sources.yaml), never typed here. */
+const REGISTRY = new Map(seed.sources.map((s) => [s.citation_key, s]));
+for (const s of Object.values(SOURCES)) s.url = REGISTRY.get(s.citation_key)?.url ?? null;
+
+/** Fixture sources that have no entry in sources.yaml yet (Track 1 to add). */
+export const UNREGISTERED_SOURCES = Object.values(SOURCES)
+  .filter((s) => !REGISTRY.has(s.citation_key))
+  .map((s) => s.citation_key)
+  .sort();
 
 export const SEGMENTS: Segment[] = [
   {
@@ -207,7 +219,23 @@ export const POWERTRAINS: Powertrain[] = [
   ["FCEV", "Fuel cell (hydrogen)"],
 ].map(([code, name]) => ({ code, name }));
 
-export const PAIRS: Pair[] = [
+/**
+ * Required use-phase parameters by segment, from the Round 1 abstract §5.3 (category profiles).
+ * Every Tier B/C pair also lacks sourced emission data, a composition template and a pinned variant.
+ * The API serves these from category_profile.required_parameters once that table is seeded.
+ */
+const SEGMENT_INPUTS: Record<string, string[]> = {
+  "2W": ["Lifetime km", "Real-world economy", "Charging efficiency"],
+  "3W": ["High daily distance", "Occupancy or payload"],
+  CAR: ["Lifetime by use profile", "Real-world adjustment"],
+  BUS: ["Load factor", "Route duty cycle", "Depot charging losses"],
+  LGV: ["Payload", "Utilisation", "Empty running"],
+  MHGV: ["GVW class", "Payload", "Empty running", "Highway share"],
+};
+const PENDING_COMMON = ["Sourced emission data", "Composition template", "Pinned variant"];
+const segmentOf = (sub: string) => sub.split("_")[0];
+
+const BASE_PAIRS: Pair[] = [
   { subcategory_code: "CAR_COMPACT_SUV", powertrain_code: "ICE_PETROL", tier: "A", status: "planned_mvp" },
   { subcategory_code: "CAR_COMPACT_SUV", powertrain_code: "BEV", tier: "A", status: "planned_mvp" },
   { subcategory_code: "2W_SCOOTER", powertrain_code: "ICE_PETROL", tier: "B", status: "stretch_goal" },
@@ -228,6 +256,10 @@ export const PAIRS: Pair[] = [
     pts.map((pt): Pair => ({ subcategory_code: sub, powertrain_code: pt, tier: "C", status: "data_pending" })),
   ),
 ];
+
+export const PAIRS: Pair[] = BASE_PAIRS.map((p) =>
+  p.tier === "A" ? p : { ...p, required_inputs: [...PENDING_COMMON, ...(SEGMENT_INPUTS[segmentOf(p.subcategory_code)] ?? [])] },
+);
 
 export const VARIANTS: Variant[] = [
   {
@@ -405,6 +437,21 @@ export const PARAMETERS: ParameterDef[] = [
     why: "Energy content per kg of the petrol component.",
     source: SOURCES.ipcc_2006,
     quality: q({ source_type: "government", verification: "verified", origin: "foreign_or_generic", transformation: "none" }),
+  },
+  {
+    code: "e20_fe_penalty_e20_tuned",
+    label: "E20 fuel-economy loss",
+    unit: "fraction",
+    base: 0.015,
+    low: 0.01,
+    high: 0.02,
+    step: 0.001,
+    applies_to: ["ICE_PETROL"],
+    status: "sourced",
+    why: "Ethanol carries less energy per litre, so E20 burns more litres per km. Applied only in the E20 scenario.",
+    source: SOURCES.niti_ethanol,
+    quality: q({ verification: "verified", transformation: "derived", estimation_basis: "estimated" }),
+    note: "Track 1 record e20_fe_penalty_e20_tuned: midpoint of NITI's 1-2% for cars calibrated for E20. A car tuned for E10 loses 6-7% (record e20_fe_penalty_e10_tuned). The theoretical energy-content step waits for sourced ethanol density and NCV.",
   },
   {
     code: "battery_kwh",

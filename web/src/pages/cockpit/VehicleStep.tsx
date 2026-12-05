@@ -245,7 +245,10 @@ export function VehicleStep() {
                 {unavailable.map((p) => (
                   <li key={p.powertrain_code}>
                     <span>{ptName(p.powertrain_code)}</span>
-                    <span className="ink-3">{p.tier === "B" ? "After the Nexon pair passes V1–V18" : "Framework ready"}</span>
+                    <span className="ink-3">{p.tier === "B" ? "Stretch goal · after the Nexon pair passes V1–V18" : "Framework ready, data pending"}</span>
+                    {p.required_inputs && p.required_inputs.length > 0 && (
+                      <span className="vstep-pending-needs small ink-3">Missing: {p.required_inputs.join(" · ")}</span>
+                    )}
                   </li>
                 ))}
               </ul>

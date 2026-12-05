@@ -89,7 +89,7 @@ export function QualityBadges({ quality, userAssumption }: { quality: QualityFie
         </span>
       ))}
       {quality.verification === "unverified" && (
-        <span className="badge" title="Not yet read from the primary source by two members">
+        <span className="badge" title="Not yet read from the primary source by a curator">
           UNVERIFIED
         </span>
       )}

@@ -3,7 +3,7 @@
   "scenario": {
     "dataset_version": "seed-v0.1 (draft)",
     "lifetime_km": 150000,
-    "years": 10,
+    "years": 15,
     "grid_scenario": "constant",
     "blend": "E20",
     "full_chain": false,

@@ -1710,5 +1710,187 @@
       "notes": "Range needed for OAT sensitivity.",
       "file": "data/records/parameters/tyre_sets_lifetime.yaml"
     }
+  ],
+  "sources": [
+    {
+      "citation_key": "bpcl-ms-is2796-2017",
+      "title": "MS IS 2796: 2017 Requirements (Motor Gasoline Requirements - MS IS 2796: 2017)",
+      "publisher": "Bharat Petroleum Corporation Limited (BPCL)",
+      "url": "https://www.bharatpetroleum.in/images/files/motor%20gasoline.pdf"
+    },
+    {
+      "citation_key": "cea-co2-v20",
+      "title": "CO2 Baseline Database for the Indian Power Sector, User Guide, Version 20.0",
+      "publisher": "Central Electricity Authority (CEA), Ministry of Power, Government of India",
+      "url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/76"
+    },
+    {
+      "citation_key": "cea-co2-v22",
+      "title": "CO2 Baseline Database for the Indian Power Sector, User Guide, Version 22.0",
+      "publisher": "Central Electricity Authority (CEA), Ministry of Power, Government of India",
+      "url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+    },
+    {
+      "citation_key": "cea-general-review-2025",
+      "title": "All India Electricity Statistics – General Review 2025 (data for FY 2023-24)",
+      "publisher": "Central Electricity Authority (CEA), Ministry of Power, Government of India",
+      "url": null
+    },
+    {
+      "citation_key": "cea-growth-book-1947-2025",
+      "title": "Growth of Electricity Sector in India from 1947-2025",
+      "publisher": "Central Electricity Authority (CEA)",
+      "url": null
+    },
+    {
+      "citation_key": "epd-amns-crca",
+      "title": "EPD: Average CRCA / CR Full Hard Steel from ArcelorMittal Nippon Steel India (EPD-IES-0012009 / S-P-12009)",
+      "publisher": "AM/NS India; The International EPD System",
+      "url": null
+    },
+    {
+      "citation_key": "epd-amns-hrc",
+      "title": "EPD: Steel Hot Rolled Coils from ArcelorMittal Nippon Steel India (EPD-IES-0012007 / S-P-12007)",
+      "publisher": "AM/NS India; The International EPD System",
+      "url": null
+    },
+    {
+      "citation_key": "epd-amns-hrpo",
+      "title": "EPD: Average Hot Rolled Pickled & Oiled Steel from AM/NS India (EPD-IES-0012008 / S-P-12008)",
+      "publisher": "AM/NS India; The International EPD System",
+      "url": null
+    },
+    {
+      "citation_key": "epd-jsw-crca",
+      "title": "EPD: Cold Rolled Closed Annealed Coils from JSW Steel Limited (EPD-IES-0025435)",
+      "publisher": "JSW Steel Limited; The International EPD System (EPD India)",
+      "url": null
+    },
+    {
+      "citation_key": "epd-jsw-hrc",
+      "title": "EPD: Hot Rolled Coils from JSW Steel Limited (EPD-IES-0005172)",
+      "publisher": "JSW Steel Limited; The International EPD System (EPD India)",
+      "url": null
+    },
+    {
+      "citation_key": "epd-sg-planilux-5mm",
+      "title": "EPD: SGG PLANILUX 5 mm (clear float glass) from Saint-Gobain India (EPD-IES-0005280, v2)",
+      "publisher": "Saint-Gobain India Pvt Ltd - Glass Business; The International EPD System",
+      "url": null
+    },
+    {
+      "citation_key": "epd-tata-gi-wire",
+      "title": "EPD: Galvanized Iron (GI) Wire from Tata Steel Limited (EPD-IES-0021820)",
+      "publisher": "Tata Steel Limited; The International EPD System (EPD India)",
+      "url": null
+    },
+    {
+      "citation_key": "epd-tata-hrc",
+      "title": "EPD: Steel Hot Rolled Coil from Tata Steel Limited (S-P-06474)",
+      "publisher": "Tata Steel Limited; The International EPD System",
+      "url": null
+    },
+    {
+      "citation_key": "epd-tata-steel-crca",
+      "title": "EPD: Average CRCA from Tata Steel Limited (EPD-IES-0021267, v2)",
+      "publisher": "Tata Steel Limited; The International EPD System (EPD India)",
+      "url": null
+    },
+    {
+      "citation_key": "epd-tata-steel-slab",
+      "title": "EPD: Average Steel Slab from Tata Steel Limited (EPD-IES-0021266)",
+      "publisher": "Tata Steel Limited; The International EPD System (EPD India)",
+      "url": null
+    },
+    {
+      "citation_key": "epd-vedanta-restora",
+      "title": "EPD: Restora (low-carbon aluminium) from Vedanta Aluminium (EPD-IES-0017334, v5)",
+      "publisher": "Vedanta Aluminium; The International EPD System (EPD India)",
+      "url": null
+    },
+    {
+      "citation_key": "garg-2013-petroleum-lca",
+      "title": "Life cycle greenhouse gas emission assessment of major petroleum oil products for transport and household sectors in India",
+      "publisher": "Energy Policy 58 (2013) 38-48; Garg, Vishwanathan, Avashia",
+      "url": null
+    },
+    {
+      "citation_key": "gazette-so-860e-2026",
+      "title": "Notification S.O. 860(E), Ministry of Petroleum and Natural Gas (ethanol blended motor spirit up to 20 per cent, RON 95)",
+      "publisher": "Gazette of India, Extraordinary, Part II Sec. 3(ii), No. 820; ID CG-DL-E-18022026-270265",
+      "url": null
+    },
+    {
+      "citation_key": "hpcl-ms-hsd-bs6-specs",
+      "title": "MS-BS-VI Specifications (MS_HSD_BS-VI_SPECS)",
+      "publisher": "Hindustan Petroleum Corporation Limited (HPCL)",
+      "url": "https://www.hindustanpetroleum.com/images/pdf/MS_HSD_BS-VI_SPECS.pdf"
+    },
+    {
+      "citation_key": "ica-copper-2023",
+      "title": "Copper Environmental Profile, global summary (ICA LCI 2023)",
+      "publisher": "International Copper Association",
+      "url": null
+    },
+    {
+      "citation_key": "icct-bieker-2021-global-lca",
+      "title": "A global comparison of the life-cycle greenhouse gas emissions of combustion engine and electric passenger cars",
+      "publisher": "International Council on Clean Transportation (ICCT); author Georg Bieker",
+      "url": null
+    },
+    {
+      "citation_key": "icct-iitr-2025-india-lca-review",
+      "title": "Review of greenhouse gas life-cycle assessments of passenger cars in India (ID-364)",
+      "publisher": "ICCT and IIT Roorkee (S. Anup, H. K. Suman et al.)",
+      "url": null
+    },
+    {
+      "citation_key": "ipcc-2006-v2-ch1",
+      "title": "2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 2: Energy, Chapter 1: Introduction",
+      "publisher": "Intergovernmental Panel on Climate Change (IPCC), National Greenhouse Gas Inventories Programme",
+      "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf"
+    },
+    {
+      "citation_key": "mallapragada-2018-coal-lca",
+      "title": "Life cycle greenhouse gas impacts of coal and imported gas-based power generation in the Indian context",
+      "publisher": "Environmental Science & Technology (Just Accepted Manuscript, 29 Nov 2018); cite the final published version",
+      "url": null
+    },
+    {
+      "citation_key": "moefcc-bwm-rules-2022",
+      "title": "Battery Waste Management Rules, 2022",
+      "publisher": "Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India",
+      "url": null
+    },
+    {
+      "citation_key": "moefcc-elv-rules-2025",
+      "title": "Environment Protection (End-of-Life Vehicles) Rules, 2025",
+      "publisher": "Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India",
+      "url": null
+    },
+    {
+      "citation_key": "niti-aluminium-roadmap",
+      "title": "Roadmap for Aluminium Sector Decarbonisation",
+      "publisher": "NITI Aayog, Government of India",
+      "url": null
+    },
+    {
+      "citation_key": "niti-ethanol-roadmap-2021",
+      "title": "Roadmap for Ethanol Blending in India 2020-25 (Report of the Expert Committee)",
+      "publisher": "NITI Aayog and Ministry of Petroleum and Natural Gas, Government of India",
+      "url": null
+    },
+    {
+      "citation_key": "rbi-hsis-2025-table148",
+      "title": "Handbook of Statistics on Indian States 2024-25, Table 148: State-wise Electricity Transmission & Distribution Losses",
+      "publisher": "Reserve Bank of India (RBI); data source stated in the table: Central Electricity Authority, Ministry of Power",
+      "url": "https://www.rbi.org.in/scripts/PublicationsView.aspx?id=23597"
+    },
+    {
+      "citation_key": "teri-2026-lca-rating",
+      "title": "Life Cycle Assessment Based Rating Framework for Four-Wheeler Passenger Vehicles",
+      "publisher": "The Energy and Resources Institute (TERI), New Delhi",
+      "url": null
+    }
   ]
 }

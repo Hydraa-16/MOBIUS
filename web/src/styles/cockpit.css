@@ -2066,6 +2066,14 @@
 .vstep-pending li span:last-child {
   font-size: var(--t-12);
 }
+.vstep-pending li:has(.vstep-pending-needs) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.vstep-pending .vstep-pending-needs {
+  flex-basis: 100%;
+  line-height: 1.45;
+}
 
 @media (max-width: 760px) {
   .seg-list {

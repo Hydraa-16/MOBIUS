@@ -1,5 +1,5 @@
 {
-  "baseline_difference": 5794.103071,
+  "baseline_difference": 5557.112139,
   "bars": [
     {
       "code": "fe_test",
@@ -7,7 +7,7 @@
       "unit": "km/L",
       "low_value": 13,
       "high_value": 17.44,
-      "low_difference": -6344.590774,
+      "low_difference": -6441.208908,
       "high_difference": 0
     },
     {
@@ -34,8 +34,8 @@
       "unit": "kg CO2/GJ",
       "low_value": 67.5,
       "high_value": 73,
-      "low_difference": 482.506611,
-      "high_difference": -991.819145
+      "low_difference": 489.854427,
+      "high_difference": -1006.922989
     },
     {
       "code": "grid_ef",
@@ -52,8 +52,8 @@
       "unit": "kg/L",
       "low_value": 0.72,
       "high_value": 0.775,
-      "low_difference": 683.416554,
-      "high_difference": -683.416554
+      "low_difference": 693.823913,
+      "high_difference": -693.823913
     },
     {
       "code": "ncv",
@@ -61,8 +61,8 @@
       "unit": "MJ/kg",
       "low_value": 42.5,
       "high_value": 44.8,
-      "low_difference": 754.801538,
-      "high_difference": -209.667094
+      "low_difference": 766.295978,
+      "high_difference": -212.859994
     },
     {
       "code": "eta_batt",
@@ -80,7 +80,16 @@
       "low_value": 150000,
       "high_value": 200000,
       "low_difference": 0,
-      "high_difference": -242.565643
+      "high_difference": -336.86262
+    },
+    {
+      "code": "e20_fe_penalty_e20_tuned",
+      "label": "E20 fuel-economy loss",
+      "unit": "fraction",
+      "low_value": 0.01,
+      "high_value": 0.02,
+      "low_difference": 95.249472,
+      "high_difference": -96.221405
     }
   ],
   "illustrative": true

@@ -53,6 +53,8 @@ export interface Pair {
   powertrain_code: string;
   tier: Tier;
   status: PairStatus;
+  /** category_profile.required_parameters: what a Tier B/C pair still needs before it can run. */
+  required_inputs?: string[];
 }
 
 // ---------------------------------------------------------------- provenance
@@ -74,6 +76,8 @@ export interface SourceRef {
   edition?: string;
   locator: string;
   licence_code?: string;
+  /** Where the source document can be opened; null until the curator records it. */
+  url?: string | null;
 }
 
 // ---------------------------------------------------------------- variants & parameters
