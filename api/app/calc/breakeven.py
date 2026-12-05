@@ -104,5 +104,7 @@ def numerical_breakeven(
         if sign_changes > 1:
             outcome = Outcome.MULTIPLE_CROSSOVERS
         return Breakeven(outcome, first, True, tuple(crossings))
-    outcome = Outcome.EV_NEVER_LOWER if first_nonzero > 0 else Outcome.EV_LOWER_FROM_START
-    return Breakeven(outcome, 0.0 if first_nonzero < 0 else None, first_nonzero < 0)
+    # Same reading as the analytical form: no crossing distance, no lifetime claim.
+    if first_nonzero > 0:
+        return Breakeven(Outcome.EV_NEVER_LOWER, None, None)
+    return Breakeven(Outcome.EV_LOWER_FROM_START, 0.0, True)
