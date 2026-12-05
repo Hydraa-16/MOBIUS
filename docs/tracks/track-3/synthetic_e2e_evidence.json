@@ -1,0 +1,38 @@
+{
+  "mode": "synthetic",
+  "official_scientific_validation": false,
+  "dataset_label": "synthetic-track3-01cadf7d-7a20-4fc1-91c8-a5fb3f6e70e6",
+  "dataset_version_id": "f930d4ef-6c96-5b4f-a744-391eadede54c",
+  "engine": "numpy-fallback",
+  "engine_version": "synthetic-matrix-v1",
+  "run_ids": [
+    "5059ec54-3474-4136-8347-ccc9b33d153a",
+    "960c4dd9-a040-46f3-b159-4707fa20b509",
+    "66aa24a6-466e-4f45-9a9b-8ccf3f47cbd2"
+  ],
+  "snapshot_hash_reproduced": true,
+  "ev_total_kg_co2e": 14333.333333333334,
+  "ice_total_kg_co2e": 15300.0,
+  "difference_ev_minus_ice_kg_co2e": -966.6666666666661,
+  "breakeven_km": 59154.92957746478,
+  "sensitivity_bar_count": 11,
+  "rerun_total_equal": true,
+  "new_default_changed_total": true,
+  "invalid_scenario_error": "BOUNDARY_MISMATCH",
+  "workflow": [
+    "seed",
+    "catalogue",
+    "parameters",
+    "coverage",
+    "enqueue",
+    "worker",
+    "results",
+    "snapshot",
+    "comparison",
+    "breakeven",
+    "tornado",
+    "rerun",
+    "historical_defaults",
+    "validation_error"
+  ]
+}

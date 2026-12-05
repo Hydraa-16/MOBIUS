@@ -1,10 +1,12 @@
 import { defineConfig } from "@playwright/test";
 
-// E2E runs the app in ILLUSTRATIVE mode (no API needed). CHROMIUM_PATH lets developers use a
-// system Chromium instead of `npx playwright install chromium`.
+// Default E2E uses ILLUSTRATIVE mode. The opt-in synthetic suite uses a
+// disposable PostgreSQL API started separately by tests.synthetic_server.
 const port = 5180;
+const synthetic = process.env.MOBIUS_SYNTHETIC_BROWSER === "1";
 export default defineConfig({
   testDir: "e2e",
+  testMatch: synthetic ? "live.synthetic.spec.ts" : "assessment.spec.ts",
   timeout: 30_000,
   fullyParallel: false,
   reporter: process.env.CI ? "github" : "list",
@@ -17,6 +19,6 @@ export default defineConfig({
     command: `npx vite --port ${port} --strictPort`,
     port,
     reuseExistingServer: !process.env.CI,
-    env: { VITE_DATA_MODE: "mock" },
+    env: { VITE_DATA_MODE: synthetic ? "live" : "mock" },
   },
 });

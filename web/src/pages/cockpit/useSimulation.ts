@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Variant } from "../../api/types";
 import { DEFAULT_SCENARIO, useAssessment } from "../../context/AssessmentContext";
 import { useCatalog } from "../../context/CatalogContext";
@@ -24,13 +24,22 @@ export function useSimulation() {
   const { mode } = useData();
   const catalog = useCatalog();
   const a = useAssessment();
-  const { state, setRuns, stale } = a;
+  const { state, setRuns, updateScenario, stale } = a;
   const coverage = useCoverage(state.variantIds);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<(Error & { code?: string }) | null>(null);
 
   const s = state.scenario;
   const variants: Variant[] = (catalog.data?.variants ?? []).filter((v) => state.variantIds.includes(v.id));
+  const selectedVersion =
+    variants.length > 0 && variants.every((v) => v.dataset_version === variants[0].dataset_version)
+      ? variants[0].dataset_version
+      : null;
+  useEffect(() => {
+    if (mode === "live" && selectedVersion && state.scenario.dataset_version !== selectedVersion) {
+      updateScenario({ dataset_version: selectedVersion });
+    }
+  }, [mode, selectedVersion, state.scenario.dataset_version, updateScenario]);
   const names = namesById(variants);
   const pts = new Set(variants.map((v) => v.powertrain_code));
   const gaps = uniqueGaps(coverage.data).map((x) => ({ ...x, variant: x.scope === "scenario" ? "Both vehicles" : (names[x.variantId] ?? "") }));
