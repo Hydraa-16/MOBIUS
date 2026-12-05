@@ -68,6 +68,8 @@ def test_result_stages_and_credits_follow_the_method() -> None:
     assert sum(s["kg_co2e"] for s in r["stages"]) == pytest.approx(r["total_kg_co2e"], rel=1e-6)
 
 
-@pytest.mark.skip(reason="Track 3: enable once Pydantic response models exist")
+@pytest.mark.skip(
+    reason="Illustrative example IDs and engine are intentionally outside the live UUID contract"
+)
 def test_examples_validate_against_models() -> None:
     """e.g. RunResult.model_validate_json((EXAMPLES / 'run-result.json').read_text())"""

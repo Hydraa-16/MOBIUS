@@ -10,7 +10,9 @@ from app.calc.breakeven import Outcome, breakeven
         (5_000, 0.10, 6_000, 0.16, Outcome.EV_LOWER_FROM_START, 0.0),
         (5_000, 0.20, 6_000, 0.16, Outcome.EV_LOWER_UNTIL, 25_000),
         (7_000, 0.20, 6_000, 0.16, Outcome.EV_NEVER_LOWER, None),
-        (7_000, 0.16, 6_000, 0.16, Outcome.NO_CROSSOVER, None),
+        (7_000, 0.16, 6_000, 0.16, Outcome.EV_NEVER_LOWER, None),
+        (5_000, 0.16, 6_000, 0.16, Outcome.EV_LOWER_FROM_START, 0.0),
+        (6_000, 0.16, 6_000, 0.16, Outcome.NO_CROSSOVER, None),
     ],
 )
 def test_sign_table(
