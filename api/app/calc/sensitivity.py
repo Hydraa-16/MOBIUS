@@ -31,7 +31,7 @@ def tornado(
     difference_at: Callable[[str, float], float],
     baseline_difference: float | None = None,
 ) -> tuple[float, list[TornadoBar]]:
-    """Evaluate low/base/high for each parameter and sort by largest absolute effect.
+    """Evaluate low/base/high and rank by total EV-minus-ICE impact span.
 
     `difference_at` must rerun both vehicles whenever a parameter is shared. It returns
     EV minus ICE in kg CO2e under the same functional unit and boundary.
@@ -63,10 +63,5 @@ def tornado(
         if not isfinite(low) or not isfinite(high):
             raise ValueError("sensitivity difference must be finite")
         bars.append(TornadoBar(item.code, item.label, item.unit, item.low, item.high, low, high))
-    bars.sort(
-        key=lambda bar: (
-            -max(abs(bar.low_difference - baseline), abs(bar.high_difference - baseline)),
-            bar.code,
-        )
-    )
+    bars.sort(key=lambda bar: (-abs(bar.high_difference - bar.low_difference), bar.code))
     return baseline, bars

@@ -121,7 +121,8 @@ def test_quality_shares_each_field_sums_to_one_and_flags_overlap() -> None:
     )
     for field in FIELDS:
         assert sum(result["by_field"][field].values()) == pytest.approx(1)
-    assert result["proxy"] == result["adapted"] == result["estimated"] == 0.2
+    assert result["proxy"] == 0
+    assert result["adapted"] == result["estimated"] == 0.2
     assert result["user_assumption"] == 0.2
     with pytest.raises(ValueError, match="do not sum"):
         quality_shares([{"code": "x", "value": 80, "quality": base}], 100, set())
@@ -189,6 +190,20 @@ def test_tornado_ranks_by_largest_effect_and_perturbs_shared_input() -> None:
     assert bars[1].high_difference == pytest.approx(47.5)
     with pytest.raises(ValueError, match="baselines"):
         tornado(ranges, lambda code, value: value + (1 if code == "shared" else 0))
+
+
+def test_quality_foreign_adapted_is_not_proxy() -> None:
+    quality = {
+        "source_type": "peer_reviewed",
+        "verification": "unverified",
+        "origin": "foreign_or_generic",
+        "transformation": "adapted",
+        "estimation_basis": "measured",
+        "publication_status": "draft",
+    }
+    result = quality_shares([{"code": "x", "value": 10, "quality": quality}], 10, set())
+    assert result["proxy"] == 0
+    assert result["adapted"] == 1
 
 
 def test_lifetime_perturbation_reaches_both_scenarios_without_mutation() -> None:

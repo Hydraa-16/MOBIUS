@@ -1,0 +1,34 @@
+code: steel-wire-rod-jsw-2021
+name: Average JSW finished wire rod, Indian FY2019-20 production, per kg
+group: metals
+stage: materials
+value: 2.59
+unit: kg CO2e/kg
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: EN 15804+A2 GWP-total
+geography: IN
+reference_year: null
+reference_period: FY2019-20
+source:
+  citation_key: epd-jsw-finished-long-2021
+  locator: "PDF p. 16, Table 15, Wire Rod GWP-total A1-A3 = 2.59E+03 kg CO2e per tonne; PDF p. 4, primary-data reference FY2019-20; PDF p. 5, wire-rod grades"
+  document_sha256: 6d2d1e77901b8b2a6426e4eff0d6b492a9ee9ed821f84dde6d5dd8a0ae4eeed4
+  licence: EPD-INTERNATIONAL
+quality:
+  source_type: manufacturer
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2020
+  transformation: derived
+  transformation_note: "2.59E+03 kg CO2e/tonne divided by 1,000 kg/tonne = 2.59 kg CO2e/kg"
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "Historical average of finished wire-rod products and grades, not automotive sheet steel. EPD validity expired 20 October 2026; use only as a historical draft factor pending source and applicability review. Module D recycling credit excluded."

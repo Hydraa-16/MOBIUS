@@ -15,6 +15,9 @@ def test_health_reports_degraded_without_services() -> None:
     body = r.json()
     assert body["status"] in {"ok", "degraded"}
     assert body["engine"] in {"openlca-ipc", "numpy-fallback"}
+    assert body["production_executable"] is False
+    assert body["synthetic_executable"] is False
+    assert body["adapter_available"] is False
 
 
 @pytest.mark.db
