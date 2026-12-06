@@ -29,13 +29,16 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const state = useAsync<Catalog>(async () => {
     if (!source) throw new Error("Data source not ready");
     const missing: string[] = [];
-    const [segments, powertrains, pairs, variants, parameters] = await Promise.all([
+    const [segments, powertrains, pairs, variants] = await Promise.all([
       source.segments(),
       source.powertrains(),
       source.pairs(),
       settle(source.variants(), [] as Variant[], "variants", missing),
-      settle(source.parameters(), [] as ParameterDef[], "parameters", missing),
     ]);
+    const version = variants.length > 0 && variants.every((v) => v.dataset_version === variants[0].dataset_version)
+      ? variants[0].dataset_version
+      : undefined;
+    const parameters = await settle(source.parameters(version), [] as ParameterDef[], "parameters", missing);
     return { segments, powertrains, pairs, variants, parameters, missing };
   }, [source]);
   return <Ctx.Provider value={state}>{children}</Ctx.Provider>;

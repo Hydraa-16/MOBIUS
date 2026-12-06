@@ -68,6 +68,11 @@ def test_result_stages_and_credits_follow_the_method() -> None:
     assert sum(s["kg_co2e"] for s in r["stages"]) == pytest.approx(r["total_kg_co2e"], rel=1e-6)
 
 
-@pytest.mark.skip(reason="Track 3: enable once Pydantic response models exist")
-def test_examples_validate_against_models() -> None:
-    """e.g. RunResult.model_validate_json((EXAMPLES / 'run-result.json').read_text())"""
+@pytest.mark.parametrize("name", ["run", "run-result", "comparison", "tornado"])
+def test_live_shaped_contract_fixtures_validate(name: str) -> None:
+    """Separate UUID-based LIVE fixtures; values come from synthetic integration."""
+    from app.schemas import Comparison, Run, RunResult, Tornado
+
+    models = {"run": Run, "run-result": RunResult, "comparison": Comparison, "tornado": Tornado}
+    path = Path(__file__).parent / "fixtures" / "live_contracts" / f"{name}.json"
+    models[name].model_validate_json(path.read_text())

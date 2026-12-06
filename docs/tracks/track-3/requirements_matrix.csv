@@ -1,0 +1,13 @@
+id,source,implementation,gap,evidence,status,dependency_owner
+T3-01,docs/api-contract.md,api/app/schemas.py,None,api/tests/test_track3.py and synthetic_e2e_evidence.json,implemented,Track 3
+T3-02,docs/api-contract.md,api/app/routers/catalog.py,Production vehicle records absent,api/tests/validation/test_track3_e2e.py,implemented_synthetic,Track 3
+T3-03,docs/api-contract.md,api/app/execution.py and api/app/routers/catalog.py,Production product system absent,api/tests/validation/test_track3_e2e.py,implemented_synthetic,Tracks 2 and 3
+T3-04,docs/architecture.md,api/app/run_store.py and api/app/execution.py,None,api/tests/test_track3_resilience.py,implemented,Track 3
+T3-05,docs/architecture.md,api/app/routers/analysis.py,None,api/tests/validation/test_track3_e2e.py V9,implemented_synthetic,Track 3
+T3-06,docs/methodology.md,api/app/calc/breakeven.py and api/app/routers/analysis.py,Production curve validation,api/tests/test_breakeven.py and synthetic_e2e_evidence.json,implemented_synthetic,Track 3
+T3-07,docs/data-quality.md,api/app/calc/quality.py and api/app/execution.py,Production process quality review,api/tests/validation/test_track3_e2e.py V11,implemented_synthetic,Tracks 2 and 3
+T3-08,docs/validation.md,api/tests/validation/test_acceptance.py,Production scientific V10 V14 V18 remain open,api/tests/validation/test_acceptance.py,algorithm_and_synthetic,Track 3
+T3-09,docs/api-contract.md,api/app/routers/analysis.py,Production parameter bounds absent,api/tests/validation/test_track3_e2e.py,implemented_synthetic,Track 3
+T3-10,docs/methodology.md,docs/tracks/track-3/vehicle_evidence_candidates.csv,Matched vehicle composition and product systems absent,TRACK3_DATA_EVIDENCE.md,partial_evidence,Tracks 1 and 3
+T3-11,docs/api-contract.md,api/app/vehicle_ingest.py,Human evidence review before production publishing,api/tests/synthetic_fixture.py,implemented_synthetic,Track 3
+T3-12,web/src/api/types.ts,web/src/pages/cockpit/useSimulation.ts and web/e2e/live.synthetic.spec.ts,None,1 live synthetic Playwright pass,implemented_synthetic,Tracks 3 and 4

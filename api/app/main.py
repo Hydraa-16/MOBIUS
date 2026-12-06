@@ -1,21 +1,43 @@
 """MOBIUS API entry point."""
 
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.config import get_settings
 from app.errors import install_handlers
-from app.routers import health, taxonomy
+from app.execution import ExecutionService
+from app.routers import analysis, catalog, health, taxonomy
 
 
-def create_app() -> FastAPI:
+def create_app(execution: ExecutionService | None = None) -> FastAPI:
     settings = get_settings()
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        stop = asyncio.Event()
+        worker = asyncio.create_task(application.state.execution.loop(stop))
+        try:
+            yield
+        finally:
+            stop.set()
+            await worker
+
     app = FastAPI(
         title="MOBIUS API",
         version=__version__,
         description="Provenance-first, India-specific automotive LCA. See docs/api-contract.md",
+        lifespan=lifespan,
     )
+    app.state.execution = execution or ExecutionService.production(
+        settings.database_url, settings.engine_timeout_s, settings.engine
+    )
+    if execution is None:
+        app.state.execution.max_attempts = settings.engine_retries + 1
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -25,6 +47,8 @@ def create_app() -> FastAPI:
     install_handlers(app)
     app.include_router(health.router)
     app.include_router(taxonomy.router, prefix="/api/v1")
+    app.include_router(catalog.router, prefix="/api/v1")
+    app.include_router(analysis.router, prefix="/api/v1")
     return app
 
 

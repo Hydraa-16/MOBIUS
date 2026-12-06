@@ -1,0 +1,44 @@
+{
+  "run_ids": [
+    "d0b9a00c-cd8e-4de1-8ca5-01a26483399a",
+    "eea99d32-74bd-4765-93d4-03e09d392bad"
+  ],
+  "comparable": true,
+  "reasons": [],
+  "difference_kg_co2e": 0.0,
+  "breakeven": {
+    "outcome": "no_crossover",
+    "d_star_km": null,
+    "within_lifetime": null,
+    "crossovers_km": []
+  },
+  "cumulative": [
+    {
+      "variant_id": "f62f7d46-e4d7-50d6-9e4f-6aeb4ca70c07",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          100.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "variant_id": "f62f7d46-e4d7-50d6-9e4f-6aeb4ca70c07",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          100.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "illustrative": true
+}
