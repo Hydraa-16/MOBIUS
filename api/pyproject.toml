@@ -63,3 +63,6 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # allow Greek letters and typographic s
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+[[tool.mypy.overrides]]
+module = ["olca_schema", "olca_schema.*"]
+ignore_missing_imports = true
