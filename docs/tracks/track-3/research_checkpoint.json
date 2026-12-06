@@ -234,6 +234,32 @@
       "candidate_values_extracted": 3,
       "accepted_draft_records": 0,
       "note": "Peshin SI p.2-6 reports 13 MJ/kg vehicle assembly and 109 kgCO2e/kWh LFP battery, but both are modeled secondary values (GREET/Hao 2017), not Indian factory or Nexon measurements; 109 includes battery constituents and cannot be paired with them. CEEW report is sector scenarios; other sources lack matching variant or inventory boundary."
+    },
+    {
+      "name": "remaining-context-and-archive-screen-20261206",
+      "screened_counts": {
+        "root_pdf": 25,
+        "grid_csv": 4,
+        "glass_epd": 46,
+        "pollutant_workbook": 7,
+        "archive_wrapper": 5,
+        "pollutant_code": 7,
+        "supplement_workbook": 9
+      },
+      "accepted_draft_records": 0,
+      "note": "Individually reviewed opening pages of construction-glass EPD archive members; sampled PCR identifies building flat glass. Reviewed first pages/sections of contextual papers, workbook sheet/header structures and CSV headers. No numerical factors copied. One image-only 324-page PDF remains unreadable without OCR. Screening is not full numerical verification."
+    },
+    {
+      "name": "final-inventory-metadata-screen-20261206",
+      "documents": [
+        "EV/67b42e623b87e1739861602.pdf",
+        "EV/Collection_Saint-Gobain Glass _ India ORA__.zip",
+        "EV/Collection_Saint-Gobain Glass _ India.zip",
+        "drive-download-20261201T200635Z-1-001.zip!/MOBIUS Abstract.docx",
+        "drive-download-20261201T200635Z-1-001.zip!/References/MOBIUS References.docx"
+      ],
+      "accepted_draft_records": 0,
+      "note": "Ministry of Mines annual report cover visually reviewed; its 324 image-only pages lack machine-readable text, so numerical contents remain unverified. Archive member lists and DOCX opening text reviewed."
     }
   ],
   "null_record_codes": [
@@ -285,16 +311,7 @@
     "repeated_load_stable": true,
     "process_code_id_digest_before_after_reload": "f87dc4bd66218d6ba21a18a7ebb2f790"
   },
-  "next_batch": [
-    "EV/14_chapter4.pdf",
-    "EV/246080.pdf",
-    "EV/67b42e623b87e1739861602.pdf",
-    "EV/A multidimensional spectrum of passenger travel in Indian cities.pdf",
-    "EV/CHETNA_Power_Plants_daily.csv",
-    "EV/CHETNA_Power_Plants_inventory.csv",
-    "EV/Corp Soc Responsibility Env - 2026 - Kirupanandan - Environment Friendly Sustainable End‐Of‐Life Solutions for Plastic.pdf",
-    "EV/EF_COPERT_Reconstructed.xlsx"
-  ],
-  "remaining_inventory_entries_to_inspect": 108,
-  "last_completed_document": "EV/es1c07718_si_001.pdf"
+  "next_batch": [],
+  "remaining_inventory_entries_to_inspect": 0,
+  "last_completed_document": "EV/67b42e623b87e1739861602.pdf"
 }
