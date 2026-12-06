@@ -358,9 +358,9 @@
   title: "Battery Waste Management Rules, 2022"
   publisher: "Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India"
   source_type: government
-  edition: "Original 2022 text (later amendments not checked)"
-  url: null
-  accessed_on: null
+  edition: "Original 2022 text (later amendments not checked, except Second Amendment 2024 for Rule 4(14))"
+  url: "https://thc.nic.in/Central%20Governmental%20Rules/Battery%20Waste%20Management%20Rules,%202022.pdf"
+  accessed_on: 2026-12-06
   file: null
   sha256: 28445c9568feffb27e9b35e1dec16588adc2cf280f5ba81d4ac5ec938b1df6fc
   licence: GOI-PUBLICATION
@@ -370,8 +370,8 @@
   publisher: "Ministry of Environment, Forest and Climate Change (MoEFCC), Government of India"
   source_type: government
   edition: "As notified 6 Jan 2025, S.O. 98(E) (later amendments not checked)"
-  url: null
-  accessed_on: null
+  url: "https://thc.nic.in/Central%20Governmental%20Rules/Environment%20Protection%20(End%20of%20Life%20Vehicles)%20Rules,%202025.pdf"
+  accessed_on: 2026-12-06
   file: null
   sha256: 13774bfd2c3d67f6b8fe727981447da6f604c7ca7b34c9593e58f0b3c3425b0d
   licence: GOI-PUBLICATION
