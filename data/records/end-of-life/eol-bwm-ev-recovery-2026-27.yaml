@@ -3,8 +3,8 @@ name: "BWM Rules 2022: minimum recovery target, EV batteries, 2026-27 onwards"
 group: end-of-life
 record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
-value: 90
-unit: "% of battery dry weight"
+value: 0.90
+unit: fraction                   # of battery dry weight; source prints 90%
 boundary: end_of_life
 gas_basis: null
 gwp_set: null
@@ -24,7 +24,7 @@ quality:
   origin_geography: IN
   origin_year: 2022
   transformation: none
-  transformation_note: null
+  transformation_note: "Per cent converted to a fraction (90 / 100 = 0.90), Track 1 convention for shares"
   estimation_basis: measured
   estimation_method: null
   publication_status: draft

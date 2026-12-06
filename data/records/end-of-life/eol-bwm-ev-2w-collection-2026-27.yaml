@@ -3,8 +3,8 @@ name: "BWM Rules 2022: minimum collection target, EV two-wheeler batteries, from
 group: end-of-life
 record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
-value: 70
-unit: "% of batteries placed in the market in 2022-23"
+value: 0.70
+unit: fraction                   # of batteries placed in the market in 2022-23; source prints 70%
 boundary: end_of_life
 gas_basis: null
 gwp_set: null
@@ -24,7 +24,7 @@ quality:
   origin_geography: IN
   origin_year: 2022
   transformation: none
-  transformation_note: null
+  transformation_note: "Per cent converted to a fraction (70 / 100 = 0.70), Track 1 convention for shares"
   estimation_basis: measured
   estimation_method: null
   publication_status: draft

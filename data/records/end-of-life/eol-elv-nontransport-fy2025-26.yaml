@@ -4,8 +4,8 @@ name: "ELV Rules 2025: minimum steel scrapping target, non-transport vehicles, F
 group: end-of-life
 record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
-value: 8
-unit: "%"                            # of the steel used in vehicles of 2005-06, see notes
+value: 0.08
+unit: fraction                   # of the steel used in non-transport vehicles in 2005-06; source prints 8%
 boundary: end_of_life
 gas_basis: null                      # not an emission value
 gwp_set: null
@@ -25,7 +25,7 @@ quality:
   origin_geography: IN
   origin_year: 2025
   transformation: none
-  transformation_note: null
+  transformation_note: "Per cent converted to a fraction (8 / 100 = 0.08), Track 1 convention for shares"
   estimation_basis: measured            # value taken as printed in the legal text (not estimated)
   estimation_method: null
   publication_status: draft

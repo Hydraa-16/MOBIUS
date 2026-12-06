@@ -3,8 +3,8 @@ name: "BWM Rules 2022: minimum recycled content in new EV batteries, 2030-31 onw
 group: end-of-life
 record_type: parameter   # a policy target, not an emission factor: loads as a parameter
 stage: end_of_life
-value: 20
-unit: "% of battery dry weight"
+value: 0.20
+unit: fraction                   # of battery dry weight; source prints 20%
 boundary: end_of_life
 gas_basis: null
 gwp_set: null
@@ -24,7 +24,7 @@ quality:
   origin_geography: IN
   origin_year: 2022
   transformation: none
-  transformation_note: null
+  transformation_note: "Per cent converted to a fraction (20 / 100 = 0.20), Track 1 convention for shares"
   estimation_basis: measured
   estimation_method: null
   publication_status: draft
