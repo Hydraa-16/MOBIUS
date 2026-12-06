@@ -1,6 +1,7 @@
 """Stored results, immutable reruns, comparison and sensitivity endpoints."""
 
 from copy import deepcopy
+from math import isfinite
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -32,6 +33,58 @@ def _applies(snapshot: dict[str, Any], code: str) -> bool:
     if snapshot["synthetic"]:
         return code in SYNTHETIC_INPUTS.get(snapshot["variant"]["powertrain_code"], set())
     return code in snapshot["parameters"]
+
+
+def _supported_range(
+    code: str, ev: dict[str, Any], ice: dict[str, Any]
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Resolve a sourced range for the solver inputs that consume this code."""
+    active = [s for s in (ev, ice) if _applies(s, code)]
+    definitions = [s.get("parameter_defs", {}).get(code) for s in active]
+    if not active or any(d is None for d in definitions):
+        return None, "No sourced range for an applicable vehicle"
+    defs = [d for d in definitions if d is not None]
+    if any(d.get("low") is None or d.get("high") is None for d in defs):
+        return None, "No distinct sourced range"
+    try:
+        bounds = [(float(d["low"]), float(d["high"])) for d in defs]
+    except (TypeError, ValueError):
+        return None, "Invalid sourced range"
+    if any(not isfinite(lo) or not isfinite(hi) for lo, hi in bounds):
+        return None, "Non-finite sourced range"
+    if any(lo >= hi for lo, hi in bounds):
+        return None, "No distinct sourced range"
+    if len(defs) == 2:
+        if defs[0]["unit"] != defs[1]["unit"]:
+            return None, "Shared parameter units differ"
+        if defs[0].get("measurement_basis") != defs[1].get("measurement_basis"):
+            return None, "Shared parameter measurement bases differ"
+    for snapshot, definition in zip(active, defs, strict=True):
+        if not snapshot["synthetic"]:
+            if definition.get("source_id") is None:
+                return None, "No source linked for an applicable vehicle"
+            permissions = definition.get("source_permissions") or {}
+            if not all(permissions.get(name) is True for name in ("store", "transform", "display")):
+                return None, "Source permission unavailable for an applicable vehicle"
+    try:
+        baselines = [
+            float(s["scenario"]["lifetime_km"] if code == "lifetime_km" else s["parameters"][code])
+            for s in active
+        ]
+    except (KeyError, TypeError, ValueError):
+        return None, "No valid effective baseline"
+    if any(not isfinite(base) for base in baselines):
+        return None, "Non-finite effective baseline"
+    if len(baselines) == 2 and not abs(baselines[0] - baselines[1]) <= 1e-9 * max(
+        1, *map(abs, baselines)
+    ):
+        return None, "Shared effective baselines differ"
+    low, high = max(lo for lo, _ in bounds), min(hi for _, hi in bounds)
+    if low >= high:
+        return None, "Sourced ranges do not overlap"
+    if not low <= baselines[0] <= high:
+        return None, "Effective base is outside sourced range"
+    return {**defs[0], "low": low, "high": high, "base": baselines[0]}, None
 
 
 def perturb_snapshots(
@@ -285,32 +338,25 @@ def sensitivity(body: PairOfRuns, execution: Execution) -> dict[str, Any]:
         raise MobiusError("VERSION_MISMATCH", "Pinned engine unavailable", 409)
     ranges = []
     excluded = []
-    for code, definition in sorted(a["parameter_defs"].items()):
-        low, high = definition["low"], definition["high"]
-        if low is None or high is None or low == high:
-            excluded.append({"code": code, "reason": "No distinct sourced range"})
-            continue
-        if not a["synthetic"] and definition["source_id"] is None:
-            excluded.append({"code": code, "reason": "No source linked"})
-            continue
-        if code in a["scenario"]["user_assumptions"]:
+    definitions = {**b.get("parameter_defs", {}), **a.get("parameter_defs", {})}
+    for code in sorted(definitions):
+        if code in set(a["scenario"].get("user_assumptions", [])) | set(
+            b["scenario"].get("user_assumptions", [])
+        ):
             excluded.append({"code": code, "reason": "User assumption"})
             continue
-        if not (_applies(a, code) or _applies(b, code)):
-            excluded.append({"code": code, "reason": "No engine input for either vehicle"})
-            continue
-        base = a["scenario"]["lifetime_km"] if code == "lifetime_km" else a["parameters"][code]
-        if not low <= base <= high:
-            excluded.append({"code": code, "reason": "Effective base is outside sourced range"})
+        definition, reason = _supported_range(code, a, b)
+        if definition is None:
+            excluded.append({"code": code, "reason": reason})
             continue
         ranges.append(
             ParameterRange(
                 code,
                 definition["label"],
                 definition["unit"],
-                base,
-                low,
-                high,
+                definition["base"],
+                definition["low"],
+                definition["high"],
             )
         )
     if not ranges:

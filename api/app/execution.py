@@ -152,7 +152,8 @@ def resolve_snapshot(
                    p.low_value, p.high_value, p.source_id, p.locator,
                    p.reference_period, p.verification, p.publication_status,
                    s.citation_key, s.title, s.publisher, s.edition,
-                   l.code AS licence_code
+                   l.code AS licence_code, l.may_store_values,
+                   l.may_transform_values, l.may_redistribute_values
             FROM mobius.parameter p
             LEFT JOIN mobius.source s ON s.id = p.source_id
             LEFT JOIN mobius.licence l ON l.id = s.licence_id
@@ -178,7 +179,8 @@ def resolve_snapshot(
                            ref_unit.symbol AS energy_unit, p.reference_period,
                            es.source_id, es.locator, sd.sha256 AS document_sha256,
                            s.citation_key, s.title, s.publisher, s.edition,
-                           l.code AS licence_code
+                           l.code AS licence_code, l.may_store_values,
+                           l.may_transform_values, l.may_redistribute_values
                     FROM mobius.process p
                     JOIN mobius.exchange e ON e.process_id = p.id
                       AND e.is_elementary AND e.flow_code = 'co2_fossil_air'
@@ -476,6 +478,11 @@ def resolve_snapshot(
             "reference_period": item["reference_period"],
             "verification": item["verification"],
             "publication_status": item["publication_status"],
+            "source_permissions": {
+                "store": item.get("may_store_values"),
+                "transform": item.get("may_transform_values"),
+                "display": item.get("may_redistribute_values"),
+            },
         }
         for code, item in indexed.items()
     }

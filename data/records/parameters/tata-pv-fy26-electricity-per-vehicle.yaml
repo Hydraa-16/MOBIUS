@@ -1,0 +1,32 @@
+code: tata-pv-fy26-electricity-per-vehicle
+name: Tata passenger vehicle company-average operational electricity per vehicle produced FY2025-26
+group: parameters
+stage: assembly
+value: 361.111111
+unit: kWh/vehicle
+boundary: gate_to_gate
+geography: IN
+reference_year: null
+reference_period: FY2025-26
+source:
+  citation_key: tata-pv-annual-report-fy26
+  locator: "PDF p. 77 (printed p. 72), Specific energy consumption, FY26 indirect 1.30 GJ/vehicle; energy consumption 834579 GJ electricity; PDF p. 571, vehicle production 640286 (but see conflicting electricity breakout there)"
+  document_sha256: 88bf67991efaa3f1e5330c67fffde7c2232465f5c7af1478098babbea2af9778
+  licence: TATA-ANNUAL-REPORT
+quality:
+  source_type: manufacturer
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2026
+  transformation: derived
+  transformation_note: "1.30 GJ/vehicle x 277.777778 kWh/GJ = 361.111111 kWh/vehicle"
+  estimation_basis: measured
+  estimation_method: "Reported company-average operational electricity allocated per vehicle produced"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "TMPVL company average, not a Nexon plant or variant allocation. Electricity includes renewable share and must use a matching supply emission factor; do not blindly multiply by national grid factor. PDF p. 571 electricity breakdown conflicts with p. 77 total; curator must reconcile."

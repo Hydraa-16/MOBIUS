@@ -40,6 +40,16 @@ class Calculated:
     annual_use_kg_co2e: list[float]
 
 
+@dataclass(frozen=True)
+class EngineReadiness:
+    transport_reachable: bool
+    adapter_available: bool
+    version_compatible: bool
+    product_system_available: bool
+    production_executable: bool
+    synthetic_executable: bool
+
+
 class CalculationAdapter(Protocol):
     @property
     def kind(self) -> str: ...
@@ -52,6 +62,8 @@ class CalculationAdapter(Protocol):
 
     def calculate(self, snapshot: dict[str, Any]) -> Calculated: ...
 
+    def readiness(self) -> EngineReadiness: ...
+
 
 @dataclass(frozen=True)
 class ProductionAdapter:
@@ -60,6 +72,9 @@ class ProductionAdapter:
     kind: str = "openlca-ipc"
     version: str = "unconfigured"
     synthetic: bool = False
+
+    def readiness(self) -> EngineReadiness:
+        return EngineReadiness(False, False, False, False, False, False)
 
     def calculate(self, snapshot: dict[str, Any]) -> Calculated:
         raise CalculationError(
@@ -74,6 +89,9 @@ class SyntheticMatrixAdapter:
     kind: str = "numpy-fallback"
     version: str = "synthetic-matrix-v1"
     synthetic: bool = True
+
+    def readiness(self) -> EngineReadiness:
+        return EngineReadiness(True, True, True, True, False, True)
 
     def calculate(self, snapshot: dict[str, Any]) -> Calculated:
         if snapshot.get("model_ref") != "synthetic-seven-stage-v1":

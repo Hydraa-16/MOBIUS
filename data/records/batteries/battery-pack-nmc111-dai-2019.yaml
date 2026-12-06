@@ -1,0 +1,34 @@
+code: battery-pack-nmc111-dai-2019
+name: Modeled NMC111 automotive battery pack, cradle to gate, per gross kWh
+group: batteries
+stage: components
+value: 72.9
+unit: kg CO2e/kWh
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: IPCC-AR5-GWP100
+geography: GLOBAL
+reference_year: 2019
+reference_period: "2019"
+source:
+  citation_key: dai-nmc111-pack-2019
+  locator: "PDF p. 5, Figure 2, GHG column total 72.9 kg CO2e for 1 kWh; PDF p. 3, reference pack 23.5 gross kWh, 165 kg, NMC111, scope to factory gate, AR5 100-year GWP"
+  document_sha256: db4575e609540bd05b2c6c258291cc4bda8f752a6a69c405933a8a288a8ecee8
+  licence: MDPI-CC-BY-4.0
+quality:
+  source_type: peer_reviewed
+  verification: unverified
+  origin: foreign_or_generic
+  origin_geography: GLOBAL
+  origin_year: 2019
+  transformation: none
+  transformation_note: null
+  estimation_basis: estimated
+  estimation_method: "GREET model with industry data and BatPaC pack BOM; module/pack assembly energy assumed zero"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "Complete NMC111 pack factor includes raw materials, cell production, module and pack materials, electronics, and modeled energy. Reference specific energy 143 Wh/kg pack and 197 Wh/kg cell. Do not add constituent material factors or cell-manufacturing energy again. Not applicable to a Nexon.ev LFP pack without an explicit adapted model."

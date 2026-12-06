@@ -3,6 +3,33 @@
 dataset_status: draft
 source_permission_status: unreviewed
 vehicles:
+  - key: tata_nexon_gasoline_1_2l_historical_2020
+    make: Tata
+    model: Nexon gasoline 1.2 L
+    model_year: 2020
+    powertrain: ICE_PETROL
+    applicability: historical study vehicle, manufacturer website data from 2020; not the 2026 matched trim
+    specifications:
+      kerb_weight_kg: { value: 1237, unit: kg, source: abdul_manan_2022, locator: "PDF p. 3, Table 1, Tata Nexon Gasoline 1.2 L row" }
+      fuel_consumption_l_per_100km: { value: 5.6, unit: L/100 km, source: abdul_manan_2022, locator: "PDF p. 3, Table 1, ARAI-certified MIDC; Tata Nexon Gasoline 1.2 L row" }
+      wheelbase_mm: { value: 2498, unit: mm, source: abdul_manan_2022, locator: "PDF p. 3, Table 1" }
+    composition: SOURCE_REQUIRED
+    product_system: SOURCE_REQUIRED
+    human_verification: pending
+  - key: tata_nexon_electric_historical_2020
+    make: Tata
+    model: Nexon electric
+    model_year: 2020
+    powertrain: BEV
+    applicability: historical study vehicle, manufacturer website data from 2020; not Nexon.ev 45
+    specifications:
+      kerb_weight_kg: { value: 1400, unit: kg, source: abdul_manan_2022, locator: "PDF p. 3, Table 1, Tata Nexon Electric row" }
+      battery_size_kwh: { value: 30.2, unit: kWh, basis: study does not specify usable versus nominal, source: abdul_manan_2022, locator: "PDF p. 3, Table 1" }
+      certified_midc_range_km: { value: 312, unit: km, source: abdul_manan_2022, locator: "PDF p. 3, Table 1" }
+      certified_midc_energy_wh_per_km: { value: 100, unit: Wh/km, basis: study does not specify wall versus battery side, source: abdul_manan_2022, locator: "PDF p. 3, Table 1" }
+    composition: SOURCE_REQUIRED
+    product_system: SOURCE_REQUIRED
+    human_verification: pending
   - key: tata_nexon_ev_45_edition_2026
     make: Tata
     model: Nexon.ev 45
@@ -64,7 +91,8 @@ vehicles:
       known_material_classes: [steel_body, LFP_battery]
       material_masses_kg: SOURCE_REQUIRED
       battery_pack_mass_kg: SOURCE_REQUIRED
-      template_status: SOURCE_REQUIRED
+      template_status: donor_identified_but_not_scaled
+      donor_candidate: itf_greet2_2018_suv_conventional_bev
     use_phase:
       battery_side_efficiency: SOURCE_REQUIRED
       wall_side_efficiency: SOURCE_REQUIRED
@@ -76,11 +104,41 @@ vehicles:
     model_year: null
     persona: null
     powertrain: ICE_PETROL
-    specifications: SOURCE_REQUIRED
+    specifications:
+      kerb_weight_kg: SOURCE_REQUIRED
+      fuel_economy_candidate_manual_km_per_l:
+        value: 17.44
+        unit: km/L
+        measurement_basis: ARAI certified as reported by Autocar India; model-family petrol manual, not a confirmed persona
+        source: autocar_nexon_mileage_2026
+        locator: 9 November 2026 update, paragraph beginning As per ARAI
+        uncertainty: gearbox and persona matching to Nexon.ev 45 remain open; not a real-world measurement
+      refrigerant_type_and_charge: SOURCE_REQUIRED
     composition: SOURCE_REQUIRED
     product_system: SOURCE_REQUIRED
     human_verification: pending
 sources:
+  autocar_nexon_mileage_2026:
+    url: https://www.autocarindia.com/cars/tata/nexon/mileage/
+    publisher: Autocar India
+    accessed_on: 2026-12-06
+    licence: webpage reuse terms unreviewed; factual candidate only
+    applicability: 2026 model-family petrol manual certified fuel economy; exact persona unconfirmed
+  abdul_manan_2022:
+    file: EV/s41467-022-29620-x.pdf
+    sha256: 83d7f69a72e0354c03a71822fc47d14db009197981bc6a091f6c941a38672aa4
+    title: Electrifying passenger road transport in India requires near-term electricity grid decarbonisation
+    doi: 10.1038/s41467-022-29620-x
+    licence: CC-BY-4.0, PDF p. 13
+    locator: PDF p. 3, Table 1; footnote says manufacturers websites in 2020
+    applicability: historical 2020 specifications, not 2026 Nexon trim
+  itf_freight_tool:
+    file: EV/life-cycle_assessment_tool_for_india_freight_v2.0beta.xlsx
+    sha256: e8db568f7eb049d93aebc4abea0f86454dc611e8a169d6982d1324f006ad9944
+    edition: ITF India LCA Tool v2.0 BETA, June 2024
+    locator: Vehi_Comp_Sum_SUV sheet, B9:J17 and B20:J25
+    licence: unreviewed
+    applicability: generic GREET2 2018 SUV donor only; not Nexon-specific
   brochure:
     file: EV/nexon-ev-brochure.pdf
     sha256: 5dd25e65c4b66d440be509631c1166ae6197e2b14fcdcafd186e5f205e9fb8d0

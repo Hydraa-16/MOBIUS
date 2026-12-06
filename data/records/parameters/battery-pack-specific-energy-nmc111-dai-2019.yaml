@@ -1,0 +1,32 @@
+code: battery-pack-specific-energy-nmc111-dai-2019
+name: Reference NMC111 automotive pack gross specific energy
+group: parameters
+stage: components
+value: 143
+unit: Wh/kg
+boundary: gate_to_gate
+geography: GLOBAL
+reference_year: 2019
+reference_period: "2019"
+source:
+  citation_key: dai-nmc111-pack-2019
+  locator: "PDF p. 3, first paragraph, gross pack energy 23.5 kWh, pack mass 165 kg, pack specific energy stated 143 Wh/kg"
+  document_sha256: db4575e609540bd05b2c6c258291cc4bda8f752a6a69c405933a8a288a8ecee8
+  licence: MDPI-CC-BY-4.0
+quality:
+  source_type: peer_reviewed
+  verification: unverified
+  origin: foreign_or_generic
+  origin_geography: GLOBAL
+  origin_year: 2019
+  transformation: none
+  transformation_note: null
+  estimation_basis: estimated
+  estimation_method: "BatPaC reference 23.5 kWh gross NMC111 pack weighing 165 kg"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "NMC111 reference pack only; do not infer current Nexon.ev LFP pack mass from this value."
