@@ -6,6 +6,46 @@
 # and TERI values that come from ecoinvent (licensed database; kept only as notes).
 # Citation is not permission (docs/data-strategy.md).
 
+- code: ZENODO-CC-BY-4.0
+  original_licence: "Creative Commons Attribution 4.0 International, stated on Zenodo record 19690476 for the Patil et al. supplementary dataset."
+  may_store_values: true
+  may_transform_values: true
+  may_redistribute_values: true
+  may_redistribute_documents: true
+  attribution: "Patil, Sarma, Verma and Madabattula (2026), supplementary information, doi:10.5281/zenodo.19690476, CC BY 4.0"
+  reviewed_on: 2026-12-06
+  notes: "The manufacturing energy table cites Llamas-Orozco et al. (2023); retain this upstream attribution and do not present the values as measured in India."
+
+- code: MDPI-CC-BY-4.0
+  original_licence: "Creative Commons Attribution 4.0 International, stated on Dai et al. (2019), Batteries 5(2), 48, PDF p. 15."
+  may_store_values: true
+  may_transform_values: true
+  may_redistribute_values: true
+  may_redistribute_documents: true
+  attribution: "Dai, Kelly, Gaines and Wang (2019), Batteries 5(2), 48, doi:10.3390/batteries5020048, CC BY 4.0"
+  reviewed_on: 2026-12-06
+  notes: "Cite chemistry and mixed supply-chain model; do not relabel this NMC111 pack as a Nexon LFP pack."
+
+- code: TATA-ANNUAL-REPORT
+  original_licence: "Tata Motors Passenger Vehicles Limited Integrated Annual Report 2025-26, publicly filed on NSE; no explicit Creative Commons licence or dataset redistribution terms identified."
+  may_store_values: true
+  may_transform_values: true
+  may_redistribute_values: false
+  may_redistribute_documents: false
+  attribution: "Tata Motors Passenger Vehicles Limited, 81st Integrated Annual Report 2025-26, FY26 energy management, p. 72"
+  reviewed_on: 2026-12-06
+  notes: "Private draft use of isolated factual reported intensities with citation. Numerical redistribution is held pending an explicit rights review; do not redistribute the report PDF."
+
+- code: GIZ-FREIGHT-REPORT
+  original_licence: "GIZ India Freight Greenhouse Gas Calculator User Instruction Guide, published June 2022 with TERI analysis; no numerical redistribution grant identified in the supplied report."
+  may_store_values: true
+  may_transform_values: true
+  may_redistribute_values: false
+  may_redistribute_documents: false
+  attribution: "GIZ India and TERI (2022), Freight Greenhouse Gas Calculator User Instruction Guide, p. 10, Table 4"
+  reviewed_on: 2026-12-06
+  notes: "Private draft use of an isolated reported factor; hold public redistribution pending rights review."
+
 - code: GOI-PUBLICATION
   original_licence: >-
     Government of India publication on cea.nic.in. Site footer reads

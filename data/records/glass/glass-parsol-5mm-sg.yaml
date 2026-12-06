@@ -1,0 +1,34 @@
+code: glass-parsol-5mm-sg
+name: Body-tinted PARSOL 5 mm float glass, Saint-Gobain Chennai, per kg
+group: glass
+stage: materials
+value: 1.48
+unit: kg CO2e/kg
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: EN 15804+A2 GWP-total
+geography: IN
+reference_year: 2022
+reference_period: "2022"
+source:
+  citation_key: epd-sg-parsol-5mm
+  locator: "PDF p. 15, Environmental Impacts, Climate Change - total, A1/A2/A3 = 18.5 kg CO2e/m2; PDF p. 6, quantity of glass = 12.5 kg/m2; PDF p. 7, product and system boundaries"
+  document_sha256: fed4b23287d811c0f30a5ac2ccd879e4c14a1b22208073c49438b6e957b1a224
+  licence: EPD-INTERNATIONAL
+quality:
+  source_type: manufacturer
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2022
+  transformation: derived
+  transformation_note: "18.5 kg CO2e/m2 divided by 12.5 kg/m2 = 1.48 kg CO2e/kg"
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "Plant data cover Aug 2021–Aug 2022. Building body-tinted float glass. Not a finished automotive windscreen; lamination, tempering, shaping and vehicle-specific composition are excluded."

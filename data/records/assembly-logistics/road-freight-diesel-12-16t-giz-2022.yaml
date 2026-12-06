@@ -1,0 +1,34 @@
+code: road-freight-diesel-12-16t-giz-2022
+name: Indian 12–16 tonne diesel truck freight CO2 per payload tonne-km
+group: assembly-logistics
+stage: distribution
+value: 0.05
+unit: kg CO2/tonne-km
+boundary: combustion_only
+gas_basis: co2
+gwp_set: null
+geography: IN
+reference_year: 2022
+reference_period: "2022"
+source:
+  citation_key: giz-teri-freight-calculator-2022
+  locator: "PDF p. 26 (printed p. 10), Tables 3–4: diesel 2.6444 kg CO2/L; 12–16 t truck average payload 10 t, mileage 5.10 km/L, reported factor 0.05 kg CO2/tkm"
+  document_sha256: 1ce1b46d8080eba234fd697d3b40b4a9bc9dc3e6d2e4091bd0db3781a33f13fa
+  licence: GIZ-FREIGHT-REPORT
+quality:
+  source_type: industry
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2022
+  transformation: none
+  transformation_note: null
+  estimation_basis: estimated
+  estimation_method: "TERI calculator model using 10 t average payload and 5.10 km/L diesel mileage; factor rounded by source"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "This isolated Table 4 value is tailpipe CO2 only despite the calculator's broad WTW description. The 2.6444 kg CO2/L and vehicle mileage yield about 0.05185 kg CO2/tkm; the reported factor rounds to 0.05. Add an appropriate upstream diesel factor separately for WTW and account for empty backhaul only if modeled. Not the null WTW CO2e logistics-road-freight-factor."

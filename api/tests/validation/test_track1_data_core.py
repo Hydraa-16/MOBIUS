@@ -321,6 +321,44 @@ def test_v05_unverified_rows_block_publication(conn) -> None:
 
 
 @pytest.mark.check("V5")
+def test_v05_unverified_modeled_process_blocks_publication(conn) -> None:
+    """A modeled factor still needs a curator check before publication."""
+    lic = make_licence(conn, "TEST-MODEL-LICENCE")
+    src = make_source(conn, "test-model-source", lic)
+    ver = make_version(conn, "test-model-version")
+    unit = make_unit(conn, ver)
+    pid, _ = make_reviewed_process(
+        conn, "test-model-version", ver, unit, src, verified=False, reviewed=False
+    )
+    q(
+        conn,
+        "UPDATE process SET estimation_basis = 'estimated', "
+        "estimation_method = 'test model' WHERE id = :p",
+        p=pid,
+    )
+    assert blockers(conn, ver) == {"NOT_VERIFIED"}
+    with expect_error(conn, "PUBLISH_BLOCKED", sqlstate="MB002"):
+        publish(conn, ver)
+
+
+@pytest.mark.check("V12")
+def test_v12_nonredistributable_source_blocks_publication(conn) -> None:
+    lic = make_licence(conn, "TEST-NO-REDISTRIBUTION")
+    q(
+        conn,
+        "UPDATE licence SET may_redistribute_values = false WHERE id = :lic",
+        lic=lic,
+    )
+    src = make_source(conn, "test-no-redistribution-source", lic)
+    ver = make_version(conn, "test-no-redistribution-version")
+    unit = make_unit(conn, ver)
+    make_reviewed_process(conn, "test-no-redistribution-version", ver, unit, src)
+    assert blockers(conn, ver) == {"LICENCE_FORBIDS_REDISTRIBUTE"}
+    with expect_error(conn, "PUBLISH_BLOCKED", sqlstate="MB002"):
+        publish(conn, ver)
+
+
+@pytest.mark.check("V5")
 def test_v05_empty_version_cannot_be_published(conn) -> None:
     ver = make_version(conn, "test-empty")
     assert blockers(conn, ver) == {"EMPTY_VERSION"}

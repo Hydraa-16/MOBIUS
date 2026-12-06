@@ -1,0 +1,300 @@
+{
+  "date": "2026-12-06",
+  "starting_commit": "5f691bcd87ea5a375dfb54f862e9a8eba8b01102",
+  "working_branch": "track3/backend-sensitivity",
+  "research_inventory_entries_at_start": 194,
+  "local_ev_directory_files": 156,
+  "completed_batches": [
+    {
+      "name": "cea-v22-historical-grid",
+      "documents": [
+        "EV/1._Baseline_Carbon_Dioxide_Emission_Database_Version_22.0.xlsx"
+      ],
+      "sheets_and_cells": [
+        "Results!C12:AA23"
+      ],
+      "candidate_values_extracted": 18,
+      "accepted_draft_records": 18,
+      "rejected": 0,
+      "pending_human_verification": 18,
+      "loadable_records": 18,
+      "database_loaded": 18
+    },
+    {
+      "name": "itf-greet-suv-donor",
+      "documents": [
+        "EV/life-cycle_assessment_tool_for_india_freight_v2.0beta.xlsx"
+      ],
+      "sheets_and_cells": [
+        "Vehi_Comp_Sum_SUV!A1:K107"
+      ],
+      "candidate_values_extracted": 2,
+      "accepted_draft_records": 0,
+      "pending_licence_review": true,
+      "private_extraction": "/tmp/mobius-track3-research/greet2-suv-private.json",
+      "note": "Generic ICE and EV conventional SUV donor variants extracted privately with component mass balance 1.0. ICE component mass 1680.49 kg and EV component mass 1559.69 kg exclude battery, fluids and fuel. No vehicle-specific Nexon data inferred or loadable records created."
+    },
+    {
+      "name": "nexon-logistics-battery-pdf-review",
+      "documents": [
+        "EV/nexon-ev-brochure.pdf",
+        "EV/nexon-ev-new-owners-manual.pdf",
+        "EV/Road Transport Technical Paper.pdf",
+        "EV/Rail Transport Emission.pdf",
+        "EV/Inputs_To_LCA_supplementary.pdf"
+      ],
+      "pages_inspected_pdf_one_based": {
+        "nexon-ev-brochure.pdf": [
+          38,
+          39,
+          40
+        ],
+        "nexon-ev-new-owners-manual.pdf": [
+          301
+        ],
+        "Road Transport Technical Paper.pdf": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "Rail Transport Emission.pdf": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "Inputs_To_LCA_supplementary.pdf": [
+          1,
+          6,
+          9
+        ]
+      },
+      "candidate_values_extracted": 9,
+      "accepted_draft_records": 0,
+      "rejected_for_required_boundary": 5,
+      "pending_variant_match_and_permission": 4,
+      "loadable_records": 0,
+      "note": "Road freight figures are kg CO2 per vehicle-km, not the required tonne-km; rail and battery numerical reuse permissions need review; Nexon brochure specifications are trim-specific."
+    },
+    {
+      "name": "saint-gobain-parsol-epd",
+      "documents": [
+        "EV/EPD document EPD-IES-0023983_001 en.pdf"
+      ],
+      "pages_inspected_pdf_one_based": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        15,
+        18
+      ],
+      "candidate_values_extracted": 1,
+      "accepted_draft_records": 1,
+      "pending_human_verification": 1,
+      "loadable_records": 1,
+      "database_loaded": 1
+    },
+    {
+      "name": "india-battery-chemistry-paper",
+      "documents": [
+        "EV/Env Prog and Sustain Energy - 2026 - Rathore - Environmental impacts of NMC811 and LFP lithium-ion batteries in India s.pdf"
+      ],
+      "pages_inspected_pdf_one_based": [
+        1,
+        2,
+        5,
+        6,
+        11
+      ],
+      "candidate_values_extracted": 4,
+      "accepted_draft_records": 0,
+      "pending_licence_and_model_review": 4,
+      "loadable_records": 0,
+      "note": "Table 6 compares modeled battery chemistries, but its inputs rely on ecoinvent 3.9.1/3.9.3. Hold numerical inventories for licence and boundary review."
+    },
+    {
+      "name": "metals-survival-recycling-batch",
+      "documents": [
+        "EV/ICA-LCI-GlobalSummary-202305-F.pdf",
+        "EV/Roadmap_for_Aluminium_Sector_Decarbonisation.pdf",
+        "EV/Final EPD Long Finished Steel products JSW Steel.pdf",
+        "EV/sustainability-16-06298-v2.pdf",
+        "EV/Advancing-Circular-Economy-of-Waste-Electronic-and-Electrical-Equipment-Ewaste-and-Lithium-Ion-Batteries-in-India.pdf"
+      ],
+      "candidate_values_extracted": 1,
+      "accepted_draft_records": 1,
+      "pending_human_verification": 1,
+      "loadable_records": 1,
+      "database_loaded": 1,
+      "note": "JSW historical wire-rod EPD factor added. ICA copper factor already exists; aluminium roadmap gives sector aggregate, recycling report gives sector flows, survival paper gives method."
+    },
+    {
+      "name": "ethanol-real-world-use-batch",
+      "documents": [
+        "EV/Roadmap-For-Ethanol-Blending-In-India-2020-25.pdf",
+        "EV/PV-in-use-emissions-testing-India_ICCT-consultant-report_20170329.pdf",
+        "EV/assessment-of-motor-vehicle-use-characteristics-in-three-indian-cities.pdf",
+        "EV/ceew-research-transport-energy-use-carbon-emissions-decarbonisation.pdf",
+        "EV/ID-123-–-PEMS-India_wp_final.pdf"
+      ],
+      "candidate_values_extracted": 0,
+      "loadable_records": 0,
+      "note": "E20 fuel-economy penalty already represented in baseline; other test fleets and scenario projections lack Nexon variant or required lifecycle boundary."
+    },
+    {
+      "name": "parsol-thickness-epds",
+      "documents": [
+        "EV/EPD document S-P-09222 en.pdf",
+        "EV/EPD document_EPD-IES-0009223_004 (S-P-09223)_en.pdf"
+      ],
+      "candidate_values_extracted": 2,
+      "accepted_draft_records": 2,
+      "pending_human_verification": 2,
+      "loadable_records": 2,
+      "database_loaded": 2
+    },
+    {
+      "name": "battery-models-batch",
+      "documents": [
+        "EV/ssrn-5914285.pdf",
+        "EV/s41467-024-54634-y.pdf",
+        "EV/s11027-019-09869-2.pdf"
+      ],
+      "candidate_values_extracted": 6,
+      "accepted_draft_records": 0,
+      "pending_licence_and_model_review": 6,
+      "loadable_records": 0,
+      "note": "India NMC811 paper uses ecoinvent providers; global distributions use ecoinvent and proprietary mine-cost data; GREET NMC111 is foreign and different chemistry. None is a Nexon LFP pack factor."
+    },
+    {
+      "name": "battery-and-nexon-continuation-20261206",
+      "documents": [
+        "EV/Inputs_To_LCA_supplementary (1).pdf",
+        "EV/f8b7149345a7927c6ca9e54049ad5539cf26.pdf",
+        "EV/j-of-industrial-ecology-2024-degen-comparative-life-cycle-assessment-of-lithium-ion-sodium-ion-and-solid-state.pdf",
+        "EV/RAZ_Chauhan_Rajat_2024.pdf",
+        "EV/s41467-022-29620-x.pdf",
+        "EV/2022-01-0749.pdf",
+        "EV/TH-3660_216151006.pdf",
+        "EV/d7.0260.pdf",
+        "EV/lithium-ion-battery-waste-recycling.pdf"
+      ],
+      "duplicate_entries_by_hash": [
+        "EV/Inputs_To_LCA_supplementary (1).pdf",
+        "EV/SuplementaryInfomation_Vinit2025_lca.zip!/SuplementaryInfomation_Vinit2025_lca/Inputs_To_LCA_supplementary.pdf"
+      ],
+      "new_loaded_processes": 1,
+      "new_loaded_parameters": 3,
+      "new_vehicle_evidence_candidates": 2,
+      "new_loaded_vehicle_variants": 0,
+      "note": "NMC111 generic pack 72.9 kg CO2e per gross kWh; pack specific energy 143 Wh/kg; NMC811 cell manufacturing electricity 20.11 and gas 21.38 kWh per kWh cell capacity. Historical 2020 Nexon petrol and EV pair is candidate only. LFP pack remains unresolved."
+    },
+    {
+      "name": "assembly-freight-and-existing-epd-continuation-20261206",
+      "documents": [
+        "EV/AR_29395_TMPV_2025_2026_A_21445169_15062026215933.pdf",
+        "EV/GHG_Calculator_Report_23Aug2022.pdf",
+        "EV/ID-364-–-high-Systematic-LCA-working-paper-A4-70148-DIGITAL.pdf",
+        "EV/EPD document EPD-IES-0012007_001 (S-P-12007) en.pdf",
+        "EV/EPD document EPD-IES-0012008_001 (S-P-12008) en.pdf",
+        "EV/EPD document EPD-IES-0012009_001 (S-P-12009) en.pdf",
+        "EV/EPD document EPD-IES-0021266_001 en.pdf",
+        "EV/EPD document EPD-IES-0021267_002 en.pdf"
+      ],
+      "archive_duplicate_epds_by_hash": 3,
+      "already_loaded_epds_by_hash": 5,
+      "new_loaded_processes": 1,
+      "new_loaded_parameters": 2,
+      "note": "Tata FY26 company-average electricity/fuel per produced vehicle and GIZ/TERI combustion-only road freight CO2 factor loaded as draft. Neither fills plant-specific or WTW nulls. Annual report contains verified Nexon LCA aggregate but not underlying inventories."
+    },
+    {
+      "name": "registered-sources-and-methods-deduplication-20261206",
+      "already_loaded_root_epds_by_hash": 5,
+      "already_registered_other_sources_by_hash": 7,
+      "additional_methodology_or_irrelevant_pdfs_classified": 12,
+      "note": "Exact hashes linked unread inventory entries to already registered factors. Abstracts and opening pages of method papers were screened; no new values were loaded from them."
+    },
+    {
+      "name": "mobility-manufacturing-supplement-screen-20261206",
+      "documents": [
+        "EV/1-s2.0-S2212827121000500-main.pdf",
+        "EV/1-s2.0-S2213138825001584-main.pdf",
+        "EV/1-s2.0-S2590174526002515-main.pdf",
+        "EV/net-zero-strategy-for-low-carbon-automobile-sector-and-transport-decarbonisation.pdf",
+        "EV/ssrn-4960137.pdf",
+        "EV/s41598-023-30964-7.pdf",
+        "EV/es1c07500.pdf",
+        "EV/es1c07718_si_001.pdf"
+      ],
+      "candidate_values_extracted": 3,
+      "accepted_draft_records": 0,
+      "note": "Peshin SI p.2-6 reports 13 MJ/kg vehicle assembly and 109 kgCO2e/kWh LFP battery, but both are modeled secondary values (GREET/Hao 2017), not Indian factory or Nexon measurements; 109 includes battery constituents and cannot be paired with them. CEEW report is sector scenarios; other sources lack matching variant or inventory boundary."
+    }
+  ],
+  "null_record_codes": [
+    "assembly-electricity-nexon-plant",
+    "assembly-thermal-nexon-plant",
+    "logistics-rail-freight-factor",
+    "logistics-road-freight-factor",
+    "maintenance-fluids",
+    "maintenance-tyres",
+    "distribution_distance_km",
+    "service_interval_km",
+    "tyre_sets_lifetime"
+  ],
+  "null_records_resolved": 0,
+  "database": {
+    "baseline_version": "baseline-20261206",
+    "expanded_version": "expanded-cea-v22-20261206",
+    "baseline_processes": 17,
+    "expanded_processes": 39,
+    "baseline_parameters": 20,
+    "expanded_parameters": 20,
+    "baseline_exchanges": 34,
+    "expanded_exchanges": 78,
+    "baseline_publication_blockers": 6,
+    "expanded_publication_blockers": 28,
+    "sources_after_loading": 35,
+    "source_documents_after_loading": 35,
+    "boundary_violations": 0,
+    "repeated_load_stable": true,
+    "process_code_id_digest_before_after_reload": "4c9bd986951c18ecef613dea9c1319fe"
+  },
+  "continuation_database": {
+    "version": "battery-energy-20261206",
+    "processes": 41,
+    "parameters": 25,
+    "exchanges": 82,
+    "vehicle_variants": 0,
+    "vehicle_specifications": 0,
+    "vehicle_composition_rows": 0,
+    "sources": 39,
+    "source_documents": 39,
+    "publication_blockers": 37,
+    "publication_blocker_breakdown": {
+      "NOT_VERIFIED": 35,
+      "LICENCE_FORBIDS_REDISTRIBUTE": 2
+    },
+    "boundary_violations": 0,
+    "duplicate_process_codes": 0,
+    "repeated_load_stable": true,
+    "process_code_id_digest_before_after_reload": "f87dc4bd66218d6ba21a18a7ebb2f790"
+  },
+  "next_batch": [
+    "EV/14_chapter4.pdf",
+    "EV/246080.pdf",
+    "EV/67b42e623b87e1739861602.pdf",
+    "EV/A multidimensional spectrum of passenger travel in Indian cities.pdf",
+    "EV/CHETNA_Power_Plants_daily.csv",
+    "EV/CHETNA_Power_Plants_inventory.csv",
+    "EV/Corp Soc Responsibility Env - 2026 - Kirupanandan - Environment Friendly Sustainable End‐Of‐Life Solutions for Plastic.pdf",
+    "EV/EF_COPERT_Reconstructed.xlsx"
+  ],
+  "remaining_inventory_entries_to_inspect": 108,
+  "last_completed_document": "EV/es1c07718_si_001.pdf"
+}

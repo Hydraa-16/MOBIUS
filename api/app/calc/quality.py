@@ -35,7 +35,7 @@ def quality_shares(
             by_field[field][label] = by_field[field].get(label, 0.0) + share
         if quality["origin"] == "foreign_or_generic" and quality["transformation"] == "none":
             flags["proxy"] += share
-        if quality["transformation"] == "adapted":
+        if quality["origin"] == "foreign_or_generic" and quality["transformation"] == "adapted":
             flags["adapted"] += share
         if quality["estimation_basis"] == "estimated":
             flags["estimated"] += share

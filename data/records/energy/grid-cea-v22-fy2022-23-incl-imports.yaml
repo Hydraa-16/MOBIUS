@@ -1,0 +1,41 @@
+code: grid-cea-v22-fy2022-23-incl-imports
+name: Electricity, all-India weighted average incl. RES and captive, incl imports,
+  FY 2022-23
+group: energy
+stage: use
+value: 0.716003
+unit: kg CO2/kWh
+boundary: combustion_only
+gas_basis: co2
+gwp_set: null
+geography: IN
+reference_year: null
+reference_period: FY2022-23
+import_basis: incl_imports
+source:
+  citation_key: cea-co2-v22-workbook
+  locator: Results!X14; year Results!X12; row 14 weighted average incl. RES and captive;
+    unit Results!C12/Q12 tCO2/MWh
+  document_sha256: f2341efe03d2fce4177a4a7090b8a946a5ac5ae32b41d784882d0226f2eb4860
+  licence: GOI-PUBLICATION
+quality:
+  source_type: government
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2022
+  transformation: none
+  transformation_note: 'Unit relabel: 1 tCO2/MWh = 1 kg CO2/kWh; rounded to six decimals.'
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range:
+  low: null
+  high: null
+  distribution: null
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: Historical CEA workbook factor. Excludes upstream and transmission/distribution
+  losses. Human verification pending.

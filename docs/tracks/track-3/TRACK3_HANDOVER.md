@@ -1,5 +1,9 @@
 # Track 3 handover
 
+## December 2026 scientific draft
+
+The current separate draft integration label is `battery-energy-20261206`. Load `data/records` with `PYTHONPATH=api api/.venv/bin/python -m app.provenance.loader --database-url <disposable-postgres-url> --version battery-energy-20261206 --records data/records` after applying migrations `0001` through `0007` and taxonomy seeds. The bundle contains 41 processes and 25 parameters. See `TRACK3_STATUS.md`, `scientific_catalogue.csv`, `NULL_RECORD_RESOLUTION.md` and `research_checkpoint.json`. Keep this dataset draft: new records are AI extracted and have not received human verification. The Tata and GIZ numerical redistribution conditions remain unresolved and are blocked by migration `0007`. A production engine adapter should implement `readiness()` in addition to the existing calculation interface.
+
 ## Implementation map
 
 | Responsibility | Local file |
@@ -31,7 +35,7 @@ Workers and tornado calculations use a PostgreSQL advisory lock across API proce
 
 ## Reproduce locally
 
-Use a disposable PostgreSQL 16 database, not the shared Compose database. Apply `db/migrations/0001` through `0006` and then `db/seeds/*.sql` in filename order. Set `MOBIUS_TEST_DATABASE_URL` to that disposable database.
+Use a disposable PostgreSQL 16 database, not the shared Compose database. Apply `db/migrations/0001` through `0007` and then `db/seeds/*.sql` in filename order. Set `MOBIUS_TEST_DATABASE_URL` to that disposable database.
 
 ```bash
 cd api

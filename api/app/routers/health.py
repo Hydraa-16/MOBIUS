@@ -19,6 +19,12 @@ class Health(BaseModel):
     database: bool
     engine: str
     engine_reachable: bool
+    engine_transport_reachable: bool = False
+    adapter_available: bool = False
+    engine_version_compatible: bool = False
+    product_system_available: bool = False
+    production_executable: bool = False
+    synthetic_executable: bool = False
 
 
 def _db_ok(url: str) -> bool:
@@ -35,12 +41,18 @@ def _db_ok(url: str) -> bool:
 def health(execution: Annotated[ExecutionService, Depends(get_execution)]) -> Health:
     settings = get_settings()
     db = _db_ok(settings.database_url)
-    # IPC reachability alone does not establish an executable product system.
-    reachable = execution.adapter.synthetic
+    readiness = execution.adapter.readiness()
+    reachable = readiness.synthetic_executable or readiness.production_executable
     return Health(
         status="ok" if db and reachable else "degraded",
         version=__version__,
         database=db,
         engine=execution.adapter.kind,
         engine_reachable=reachable,
+        engine_transport_reachable=readiness.transport_reachable,
+        adapter_available=readiness.adapter_available,
+        engine_version_compatible=readiness.version_compatible,
+        product_system_available=readiness.product_system_available,
+        production_executable=readiness.production_executable,
+        synthetic_executable=readiness.synthetic_executable,
     )

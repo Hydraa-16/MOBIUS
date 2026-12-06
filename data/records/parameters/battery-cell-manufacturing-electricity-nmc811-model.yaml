@@ -1,0 +1,32 @@
+code: battery-cell-manufacturing-electricity-nmc811-model
+name: Modeled NMC811 cell-manufacturing electricity per kWh cell capacity
+group: parameters
+stage: components
+value: 20.11
+unit: kWh/kWh_cell_capacity
+boundary: gate_to_gate
+geography: IN
+reference_year: null
+reference_period: "2026"
+source:
+  citation_key: patil-india-battery-supplement-2026
+  locator: "PDF p. 2, Energy Consumption by Manufacturing Process, electricity column, 13 rows; sum = 20.11 kWh/kWh cell capacity"
+  document_sha256: 56b450e1235de4efdceca3110bbe5bac3bce058367871fc28e2d09fab72e6c53
+  licence: ZENODO-CC-BY-4.0
+quality:
+  source_type: peer_reviewed
+  verification: unverified
+  origin: foreign_or_generic
+  origin_geography: null
+  origin_year: 2023
+  transformation: derived
+  transformation_note: "Sum of 13 process electricity entries in the supplementary table; contextualized in an Indian NMC811 cell LCA, not an Indian factory measurement."
+  estimation_basis: estimated
+  estimation_method: "Secondary modeled process-energy inventory from Llamas-Orozco et al. 2023"
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "Gate-to-gate process energy only. Multiply by an appropriate electricity emission factor separately. Do not add to a cradle-to-gate full-cell factor or treat as an LFP measurement."

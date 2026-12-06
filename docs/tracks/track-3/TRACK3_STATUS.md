@@ -1,47 +1,49 @@
 # Track 3 status — 6 December 2026
 
-**Verdict: corrected and synthetic end-to-end validated; production scientific acceptance remains blocked.** Local branch: `track3/backend-sensitivity`. This audit was continued from `76cf5dded902ab6343abbf0cb4345138e0f6a7a4`. No GitHub push or merge was performed during this correction pass.
+Branch `track3/backend-sensitivity` began this work at `5f691bcd87ea5a375dfb54f862e9a8eba8b01102`. The production comparison remains unavailable because there is no validated Track 2 product system and the two Nexon variants lack complete source-backed composition and specifications. The synthetic integration path remains illustrative.
 
-## Implemented
+## Draft scientific database
 
-- `GET /api/v1/dataset-versions`, `/variants`, `/parameters`, `/variants/{id}/coverage`, `/runs/{id}`, `/runs/{id}/snapshot`, `/runs/{id}/results`; `POST /api/v1/runs`, `/runs/{id}/rerun`, `/comparisons`, `/sensitivity/tornado`.
-- PostgreSQL-backed queued/running/succeeded/failed states, mode-filtered atomic FIFO claims, lease tokens, configured transient timeout retry, interrupted-worker recovery, database advisory execution lock, child-process engine timeout, atomic result/stage/process/payload writes and FastAPI lifespan worker.
-- Immutable resolved snapshots with dataset, engine version, full vehicle configuration, specification units, composition rows, relevant process exchanges, source-document hashes, parameter ranges and product-system content hash. The synthetic adapter checks its pinned structural hash. Reruns use the stored snapshot despite later default changes.
-- Comparison uses persisted runs, EV minus petrol ordering, the database comparability guard, analytical or chronological numerical breakeven with multiple crossings, and cumulative curves whose endpoints equal totals. Tornado perturbs the input each vehicle actually consumes, including scenario lifetime distance, and reuses the stored baseline.
-- Repeatable draft variant/specification/composition/product-system ingestion; model-year-specific variant IDs; OLD and NEW ownership checks for published child moves. Synthetic versions cannot be published. The production adapter fails closed because no validated Track 2 product system is installed.
-- Two synthetic vehicle fixtures, seven-stage NumPy matrix solve, source-linked contribution inputs, strict six-field impact-weighted quality shares and isolated PostgreSQL API and browser end-to-end demonstrations. Track 1 parameter aliases and units are normalized, including the grid factor stored as a process record. Unsupported scientific scenario settings are explicitly blocked.
+An isolated PostgreSQL 16 database loaded a baseline version from `HEAD` and a separate `expanded-cea-v22-20261206` version from the working records. The loader ran twice for the expanded version. Process identifiers and counts were stable.
 
-## Independent audit correction matrix
+| Measure | Baseline | Expanded | Addition |
+| --- | ---: | ---: | ---: |
+| Processes | 17 | 39 | 22 |
+| Parameters | 20 | 20 | 0 |
+| Exchanges | 34 | 78 | 44 |
+| Publication blockers | 6 | 28 | 22 AI-extracted records awaiting human verification |
+| Boundary violations | 0 | 0 | 0 |
 
-| Finding | Correction and regression | Actual result | Remaining limitation |
-|---|---|---|---|
-| Validation error serialization and non-finite inputs | Safe 422 envelope without non-finite request echoes; effective parameter, specification, composition and result checks; `test_api_serializes_invalid_physical_inputs_as_422` | 5 malformed-request cases pass | Production source values still require curation |
-| First numerical crossover wrong | Distance-ordered crossing search, equality interval and reversal reporting; `test_numerical_first_crossover_and_later_reversal` | First crossing 10 km; later crossing 25 km | Analytical method applies only to constant rates |
-| Lifetime sensitivity ignored | `perturb_snapshots` changes scenario distance; low/base/high API integration assertion | ±50,000 km produces the expected EV-minus-ICE slope | Unsupported ranges reported as exclusions |
-| Track 1 aliases and process grid factor | Canonical name/unit resolver, process exchange lookup; tests read actual Track 1 YAML values | Five alias/unit cases pass | Production process chain still requires Track 2 model |
-| Boundary, licence and publication guards | `boundary_violations` before calculation; per-source store/transform/display gate; migration 0006 checks both child owners; published move regression | PostgreSQL migration and move tests pass | Source redistribution rights for newly found OEM PDFs unreviewed |
-| Snapshot and mode isolation | Pinned composition, process inputs, document hashes and model content hash; filtered claims, global lock and hash check | Historical rerun and worker isolation tests pass | Production adapter has no executable validated model |
-| Quality and API contracts | Strict quality categories, finite contribution checks, typed result/comparison/tornado models, separate LIVE-shaped fixtures | Contract fixtures and synthetic workflow pass | Illustrative public examples remain explicitly illustrative |
-| Dataset catalogue and scenario coverage | Single-version parameter list, normalized displayed values, DB taxonomy, scenario-aware coverage check | Backend catalogue and frontend tests pass | Full production coverage blocked by source and model gaps |
-| Nexon.ev research | 2026 OEM brochure/manual page inspection; draft YAML and evidence CSV updated | 45 kWh LFP; 1,585 kg kerb; 489 km MIDC identified as model-level candidates | Exact persona, usable energy, composition, matched petrol trim and human review missing |
+The 22 new processes are 18 edition-specific CEA weighted-average grid factors, three Indian PARSOL float-glass thickness factors, and one historical JSW wire-rod factor. Thirty-five sources and 35 source documents were registered in the clean integration database; five sources are new. The CEA values preserve year and import basis. The glass and wire-rod records preserve their A1–A3 boundaries and product distinctions. All 22 remain draft and `unverified`. See [scientific_catalogue.csv](scientific_catalogue.csv) and [research_checkpoint.json](research_checkpoint.json).
 
-## Measured verification
+## Backend corrections
 
-| Check | Result |
-|---|---:|
-| Backend with disposable PostgreSQL 16, latest full run | 126 passed, 7 skipped; 11/18 acceptance checks |
-| Ruff, formatting, mypy | passed |
-| Frontend unit tests | 46 passed |
-| Frontend lint, typecheck, production build | passed |
-| Existing illustrative Playwright suite | 18 passed |
-| Live synthetic Playwright suite | 1 passed |
+| Defect | Correction | Verification |
+| --- | --- | --- |
+| Missing or incompatible tornado ranges | Validate bounds before intersection; reject non-finite, disjoint, mismatched-unit, mismatched-basis and mismatched-baseline cases; use a single-vehicle range for vehicle-specific inputs | `test_sensitivity_ranges.py` |
+| ADAPTED share included Indian data | Require foreign or generic origin and adapted transformation | `test_quality_origin.py`; frontend already uses this rule |
+| Engine health conflated synthetic with transport | Adapter readiness reports transport, adapter, version, product-system, production and synthetic capabilities separately; legacy `engine_reachable` remains | `test_engine_readiness.py`, `test_api.py` |
+| Audit write failure was silent | Log a generic internal failure while preserving the 409 client envelope | `test_audit_failure.py` |
 
-The synthetic API workflow evidence is [synthetic_e2e_evidence.json](synthetic_e2e_evidence.json). The current regression reruns the same controlled workflow and checks the lifetime-distance tornado bar. It is **not** a Nexon result.
+## Validation
 
-V2, V5, V7, V9, V10, V11, V12, V13, V14, V15 and V18 pass at the available implementation or synthetic level. V1, V3, V4, V6, V8, V16 and V17 remain open as full production scientific acceptance checks under their respective track ownership. V9 is marked by the PostgreSQL synthetic end-to-end acceptance test.
+- Backend suite against disposable PostgreSQL after merging the fetched feature branch: **153 passed, 7 skipped**. Acceptance: **11/18 passed**. The seven open checks remain V1, V3, V4, V6, V8, V16 and V17.
+- Ruff lint, Ruff formatting and mypy passed.
+- Frontend lint, direct TypeScript check, and **46 frontend tests** passed. Vitest used `--no-cache` because its default cache file is root-owned. Vite production compilation passed to a temporary output directory. The standard build path is also root-owned and could not be overwritten by the WSL user.
+- The clean database reload retained 39 process codes and stable UUIDs; `md5(code:id)` was `4c9bd986951c18ecef613dea9c1319fe` before and after reload. Duplicate process codes: zero. Boundary violations: zero.
 
-## Research and production boundary
+## Evidence remaining
 
-The supplied ICCT 2021 paper supports a historical Nexon BEV usable battery capacity of 30.2 kWh and an **estimated** 15.9 kWh/100 km wall electricity use; those cannot be assigned to the 45 kWh variant. Newly found 2026 OEM documents support a 45 kWh LFP Nexon.ev and model-level 1,585 kg kerb mass; see [TRACK3_DATA_EVIDENCE.md](TRACK3_DATA_EVIDENCE.md), [vehicle_evidence_candidates.csv](vehicle_evidence_candidates.csv) and [vehicle_draft_candidates.yaml](vehicle_draft_candidates.yaml). The source inventory now has 193 rows; 12 are marked inspected, and the two new OEM rows are **not** marked independently human-verified. Matched petrol trim, material masses, exact persona, usable battery energy, licence clearance and stage product systems remain unverified. No production vehicle row was invented or published.
+The nine null-valued placeholders are investigated in [NULL_RECORD_RESOLUTION.md](NULL_RECORD_RESOLUTION.md). The six baseline publication blockers are the EOL policy parameters and all require human verification. The 22 new draft blockers are the new records. The ITF/GREET SUV workbook contains a generic model, and its numerical reuse permission remains unresolved. The Nexon EV brochure gives trim-specific candidate specifications; it does not provide a complete paired Nexon BOM. The India battery studies inspected so far rely on ecoinvent, proprietary model inputs, or incompatible chemistry; their numerical inventories are held outside the loadable records. The source inventory contains 195 entries; 34 are marked inspected and 161 remain. The checkpoint identifies the next batch.
 
-Production calculation requires a validated seven-stage Track 2 engine/product-system adapter, evidence-backed complete vehicle records with licences and source review, and human independent scientific validation. The synthetic adapter is injectable for tests only; a production request remains `SOURCE_REQUIRED` or `ENGINE_UNAVAILABLE` until those dependencies exist.
+The generic SUV donor has a reproducible private extraction in `scripts/extract_suv_donor_private.py`. Its ICE and EV conventional component totals balance to 1.0, yielding 1680.49 kg and 1559.69 kg respectively, excluding battery, fluids and fuel. The extraction output remains outside the repository at `/tmp/mobius-track3-research/greet2-suv-private.json` pending numerical reuse review. These masses are not Nexon specifications.
+
+No dataset was published or used to claim a real Nexon comparison.
+
+## Continuation from `9f65b6c`
+
+The continuation loaded one generic NMC111 pack process, three battery parameters, two Tata company-average operational-energy parameters and one combustion-only road-freight process into a separate draft version. Clean SQL counts are now **41 processes, 25 parameters, 82 exchanges, 39 sources, 39 source documents, 37 publication blockers and zero boundary violations**. The blockers are 35 unverified records and two source redistribution holds. Vehicle variants, specifications and composition rows remain zero. The source locators, units and quality limits are in [CURATOR_REVIEW_BATTERY_20261206.md](CURATOR_REVIEW_BATTERY_20261206.md).
+
+The historical 2020 Nexon petrol and EV specifications in Abdul-Manan et al. (2022) were added to `vehicle_draft_candidates.yaml`, not ingested as the 2026 pair. The IIT Guwahati thesis provides modeled historical Nexon composition and maintenance assumptions but relies on GREET and carries a noncommercial share-alike licence. The generic SUV donor permission assessment is in [SUV_DONOR_PERMISSION.md](SUV_DONOR_PERMISSION.md). The seven-stage gaps are in [LIFECYCLE_COVERAGE.md](LIFECYCLE_COVERAGE.md). The inventory has **87 inspected and 108 remaining entries**. All nine null placeholders remain unresolved. Migration `0007` closes a publication-gate gap for unverified modeled processes and source values whose redistribution permission is withheld.
+
+The Tata FY2025-26 report PDF pp. 84–85 states a third-party-verified Nexon LCA and displays about 0.21 kg CO2e/km for “Nexon ICE” and 0.13 kg CO2e/km for “Nexon EV.” Its text identifies the earlier ICE study as a **diesel** variant and does not release the underlying part inventory, plant allocation, lifetime or variant definitions. These aggregate results are external benchmarks only. A 2026 Autocar India page reports 17.44 km/L ARAI for the petrol manual model family; exact persona and matching kerb mass remain unresolved.

@@ -1,6 +1,7 @@
 """Error envelope shared by every endpoint (docs/api-contract.md#error-codes)."""
 
 import json
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -9,6 +10,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
+
+logger = logging.getLogger(__name__)
 
 
 class MobiusError(Exception):
@@ -71,8 +74,8 @@ def install_handlers(app: FastAPI) -> None:
                         },
                     )
             except Exception:
-                # Failure to audit must not change the stable client error.
-                pass
+                # Keep SQL details out of the response and logs.
+                logger.error("Published-record rejection audit write failed", exc_info=False)
         return JSONResponse(_envelope(code, "Database guard rejected the operation", {}), status)
 
     @app.exception_handler(MobiusError)

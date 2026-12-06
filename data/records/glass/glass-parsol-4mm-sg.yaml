@@ -1,0 +1,34 @@
+code: glass-parsol-4mm-sg
+name: Body-tinted PARSOL 4 mm float glass, Saint-Gobain Chennai, per kg
+group: glass
+stage: materials
+value: 1.36
+unit: kg CO2e/kg
+boundary: cradle_to_gate
+gas_basis: co2e
+gwp_set: EN 15804+A2 climate-change total
+geography: IN
+reference_year: 2022
+reference_period: "2022"
+source:
+  citation_key: epd-sg-parsol-4mm
+  locator: "PDF p. 12, Environmental Impacts, Climate Change A1/A2/A3 = 13.6 kg CO2e/m2; PDF p. 4, 10 kg glass/m2 and 4 mm thickness; PDF p. 5, product and system boundaries"
+  document_sha256: b10e35250b0ee9e975df153c31ef06278a4944b89a51bfe842cac3bb12ad558c
+  licence: EPD-INTERNATIONAL
+quality:
+  source_type: manufacturer
+  verification: unverified
+  origin: india
+  origin_geography: IN
+  origin_year: 2022
+  transformation: derived
+  transformation_note: "13.6 kg CO2e/m2 divided by 10 kg/m2 = 1.36 kg CO2e/kg"
+  estimation_basis: measured
+  estimation_method: null
+  publication_status: draft
+range: { low: null, high: null, distribution: null }
+alternatives: []
+curated_by: Track 3 AI-assisted extraction
+reviewed_by: null
+reviewed_at: null
+notes: "Plant data Aug 2021–Aug 2022. Building body-tinted float glass, not finished automotive glazing. EPD p. 4 has a stray 'to 6 mm' sentence, while its title, functional unit and thickness table consistently say 4 mm."
