@@ -1,0 +1,93 @@
+# Evidence candidates only. Incomplete records are deliberately not ingestible.
+# PDF extraction and page images were checked by the AI agent, not a human reviewer.
+dataset_status: draft
+source_permission_status: unreviewed
+vehicles:
+  - key: tata_nexon_ev_45_edition_2026
+    make: Tata
+    model: Nexon.ev 45
+    model_year: null
+    persona: null
+    powertrain: BEV
+    applicability: model family; exact persona and accessories unconfirmed
+    specifications:
+      battery_pack_kwh:
+        value: 45
+        unit: kWh
+        basis: nominal pack capacity; usable capacity unknown
+        source: brochure
+        locator: PDF page 38, technical specifications, Battery pack row, 45 column
+      battery_chemistry:
+        value: LFP
+        source: owner_manual
+        locator: PDF page 296, printed page 288, Powertrain Battery row
+      kerb_weight_kg:
+        value: 1585
+        unit: kg
+        source: owner_manual
+        locator: PDF page 298, printed page 290, Weight table
+        uncertainty: model-level manual value; persona variation unknown
+      gross_vehicle_weight_kg:
+        value: 1995
+        unit: kg
+        source: owner_manual
+        locator: PDF page 298, printed page 290, Weight table
+      motor_peak_power_kw:
+        value: 106
+        unit: kW
+        source: brochure
+        locator: PDF page 38, Electric motor power row, 45 column
+      motor_peak_torque_nm:
+        value: 215
+        unit: Nm
+        source: brochure
+        locator: PDF page 38, Electric motor torque row
+      nominal_voltage_v:
+        value: 307.2
+        unit: V
+        source: owner_manual
+        locator: PDF page 296, printed page 288, Powertrain table
+      certified_midc_range_km:
+        value: 489
+        unit: km
+        source: brochure
+        locator: PDF page 38, Driving range MIDC Part 1 + Part 2 row
+        measurement_basis: certification test; not wall energy efficiency
+      manufacturer_c75_range_km:
+        low: 350
+        high: 375
+        unit: km
+        source: brochure
+        locator: PDF page 38, C75 real-world range row
+        measurement_basis: manufacturer internal estimate; protocol unpublished
+    composition:
+      known_material_classes: [steel_body, LFP_battery]
+      material_masses_kg: SOURCE_REQUIRED
+      battery_pack_mass_kg: SOURCE_REQUIRED
+      template_status: SOURCE_REQUIRED
+    use_phase:
+      battery_side_efficiency: SOURCE_REQUIRED
+      wall_side_efficiency: SOURCE_REQUIRED
+    product_system: SOURCE_REQUIRED
+    human_verification: pending
+  - key: tata_nexon_petrol_matched_trim
+    make: Tata
+    model: Nexon petrol
+    model_year: null
+    persona: null
+    powertrain: ICE_PETROL
+    specifications: SOURCE_REQUIRED
+    composition: SOURCE_REQUIRED
+    product_system: SOURCE_REQUIRED
+    human_verification: pending
+sources:
+  brochure:
+    file: EV/nexon-ev-brochure.pdf
+    sha256: 5dd25e65c4b66d440be509631c1166ae6197e2b14fcdcafd186e5f205e9fb8d0
+    pdf_creation_date: '2026-10-09'
+    licence: unreviewed
+  owner_manual:
+    file: EV/nexon-ev-new-owners-manual.pdf
+    sha256: cd1d11ef2166b2729c1d5c5248affaa229e749f71b86c86ef7419e4145d66994
+    pdf_creation_date: '2026-10-08'
+    licence: unreviewed

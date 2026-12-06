@@ -1,10 +1,14 @@
 """Error envelope shared by every endpoint (docs/api-contract.md#error-codes)."""
 
+import json
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 
 class MobiusError(Exception):
@@ -32,6 +36,43 @@ def _envelope(code: str, message: str, details: dict[str, Any]) -> dict[str, Any
 
 
 def install_handlers(app: FastAPI) -> None:
+    @app.exception_handler(DBAPIError)
+    async def _database(request: Request, exc: DBAPIError) -> JSONResponse:
+        state = str(getattr(exc.orig, "sqlstate", ""))
+        mapped = {
+            "MB001": ("PUBLISHED_IMMUTABLE", 409),
+            "MB002": ("PUBLISH_BLOCKED", 409),
+            "MB003": ("NOT_COMPARABLE", 409),
+            "MB004": ("UNKNOWN_VARIANT", 404),
+        }.get(state)
+        if mapped is None:
+            return JSONResponse(_envelope("DATABASE_UNAVAILABLE", "Database query failed", {}), 503)
+        code, status = mapped
+        if state == "MB001":
+            try:
+                detail = json.loads(
+                    getattr(getattr(exc.orig, "diag", None), "message_detail", "") or "{}"
+                )
+                service = request.app.state.execution
+                with service.engine.begin() as audit:
+                    audit.execute(
+                        text("""
+                            INSERT INTO mobius.audit_log
+                              (table_name, operation, row_id, outcome, detail)
+                            VALUES (:table, :operation, :row_id, 'rejected', CAST(:detail AS jsonb))
+                        """),
+                        {
+                            "table": detail.get("table", "unknown"),
+                            "operation": detail.get("operation", "unknown"),
+                            "row_id": detail.get("row_id"),
+                            "detail": json.dumps(detail),
+                        },
+                    )
+            except Exception:
+                # Failure to audit must not change the stable client error.
+                pass
+        return JSONResponse(_envelope(code, "Database guard rejected the operation", {}), status)
+
     @app.exception_handler(MobiusError)
     async def _mobius(_: Request, exc: MobiusError) -> JSONResponse:
         return JSONResponse(_envelope(exc.code, exc.message, exc.details), exc.status_code)
@@ -39,6 +80,21 @@ def install_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
-            _envelope("VALIDATION_ERROR", "Request failed validation", {"errors": exc.errors()}),
+            _envelope(
+                "VALIDATION_ERROR",
+                "Request failed validation",
+                {
+                    "errors": [
+                        jsonable_encoder(
+                            {
+                                key: value
+                                for key, value in error.items()
+                                if key in {"type", "loc", "msg"}
+                            }
+                        )
+                        for error in exc.errors()
+                    ]
+                },
+            ),
             422,
         )

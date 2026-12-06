@@ -185,7 +185,9 @@ function ResultHero({ b, stale, onEdit }: { b: RunBundle; stale: boolean; onEdit
                 <Term k="breakeven">Break-even</Term>
               </span>
             </span>
-            {c.breakeven.d_star_km && c.breakeven.within_lifetime !== false ? (
+            {c.breakeven.outcome === "ev_lower_from_first_km" ? (
+              <span className="value value-text">From the first km</span>
+            ) : c.breakeven.d_star_km && c.breakeven.within_lifetime !== false ? (
               <span className="value num">
                 {num(Math.round(c.breakeven.d_star_km / 1000) * 1000)}
                 <small>km</small>

@@ -1,0 +1,348 @@
+"""Stored results, immutable reruns, comparison and sensitivity endpoints."""
+
+from copy import deepcopy
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends
+from sqlalchemy import Connection, text
+
+from app.calc.breakeven import breakeven, numerical_breakeven
+from app.calc.sensitivity import ParameterRange, tornado
+from app.engine_adapter import CalculationError
+from app.errors import MobiusError
+from app.execution import ExecutionService, calculate_isolated, get_execution
+from app.provenance.snapshot import snapshot_hash
+from app.routers.catalog import _run_status
+from app.run_store import enqueue
+from app.schemas import Comparison, PairOfRuns, RunResult, Tornado
+
+router = APIRouter(tags=["analysis"])
+Execution = Annotated[ExecutionService, Depends(get_execution)]
+
+SYNTHETIC_INPUTS = {
+    "BEV": {"grid_ef", "eta_batt", "eta_chg", "lambda_td", "battery_ef"},
+    "ICE_PETROL": {"fe_test", "k_rw", "ef_fuel", "ncv", "density"},
+}
+
+
+def _applies(snapshot: dict[str, Any], code: str) -> bool:
+    if code == "lifetime_km":
+        return True
+    if snapshot["synthetic"]:
+        return code in SYNTHETIC_INPUTS.get(snapshot["variant"]["powertrain_code"], set())
+    return code in snapshot["parameters"]
+
+
+def perturb_snapshots(
+    ev: dict[str, Any], ice: dict[str, Any], code: str, value: float
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Apply a single sourced value to each solver input that actually consumes it."""
+    modified = []
+    applied = False
+    for original in (ev, ice):
+        clone = deepcopy(original)
+        if _applies(original, code):
+            if code == "lifetime_km":
+                clone["scenario"]["lifetime_km"] = value
+            elif code in clone["parameters"]:
+                clone["parameters"][code] = value
+            else:
+                raise MobiusError(
+                    "SOURCE_REQUIRED", "Parameter has no engine input", 409, {"code": code}
+                )
+            applied = True
+        modified.append(clone)
+    if not applied:
+        raise MobiusError("SOURCE_REQUIRED", "Parameter has no engine input", 409, {"code": code})
+    return modified[0], modified[1]
+
+
+def stored_run(db: Connection, run_id: UUID) -> dict[str, Any]:
+    row = (
+        db.execute(
+            text("""
+            SELECT r.id, r.variant_id, r.dataset_version_id, r.status, r.snapshot,
+                   r.snapshot_hash, r.engine, r.error, d.label AS dataset_version
+            FROM mobius.calc_run r
+            JOIN mobius.dataset_version d ON d.id = r.dataset_version_id
+            WHERE r.id = :id
+        """),
+            {"id": run_id},
+        )
+        .mappings()
+        .first()
+    )
+    if row is None:
+        raise MobiusError("NOT_AVAILABLE", "Run does not exist", 404)
+    return dict(row)
+
+
+def stored_result(
+    db: Connection, run_id: UUID, execution: ExecutionService
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    run = stored_run(db, run_id)
+    if (
+        run["engine"] != execution.adapter.kind
+        or bool(run["snapshot"].get("synthetic")) != execution.adapter.synthetic
+        or run["snapshot"].get("versions", {}).get("engine") != execution.adapter.version
+    ):
+        raise MobiusError("VERSION_MISMATCH", "Run belongs to a different engine mode", 409)
+    if run["status"] in ("queued", "running"):
+        raise MobiusError(
+            "RUN_NOT_READY", "Calculation is not complete", 409, {"status": run["status"]}
+        )
+    if run["status"] == "failed":
+        raise MobiusError("RUN_FAILED", "Calculation failed", 409, {"cause": run["error"]})
+    row = (
+        db.execute(
+            text("""
+            SELECT id, payload, total_kg_co2e, eol_credit_kg_co2e
+            FROM mobius.result WHERE run_id = :id
+        """),
+            {"id": run_id},
+        )
+        .mappings()
+        .first()
+    )
+    if row is None or row["payload"] is None:
+        raise MobiusError("RESULT_MISSING", "Completed run has no full result", 500)
+    payload = row["payload"]
+    try:
+        validated = RunResult.model_validate(payload)
+    except ValueError as exc:
+        raise MobiusError(
+            "RESULT_INVALID", "Stored result failed contract validation", 500
+        ) from exc
+    if (
+        validated.run_id != run_id
+        or validated.variant_id != run["variant_id"]
+        or validated.snapshot_hash != run["snapshot_hash"]
+        or validated.dataset_version != run["dataset_version"]
+        or validated.engine != run["engine"]
+        or snapshot_hash(run["snapshot"]) != run["snapshot_hash"]
+        or validated.total_kg_co2e != row["total_kg_co2e"]
+        or validated.eol_credit_kg_co2e != row["eol_credit_kg_co2e"]
+    ):
+        raise MobiusError("RESULT_INVALID", "Stored result and run disagree", 500)
+    stages = (
+        db.execute(
+            text("SELECT stage, kg_co2e FROM mobius.result_stage WHERE result_id = :id"),
+            {"id": row["id"]},
+        )
+        .mappings()
+        .all()
+    )
+    stored = {item["stage"]: item["kg_co2e"] for item in stages}
+    if len(stored) != 7 or any(
+        abs(stored[stage.stage] - stage.kg_co2e) > 1e-6 for stage in validated.stages
+    ):
+        raise MobiusError("RESULT_INVALID", "Stored stages and payload disagree", 500)
+    return run, payload
+
+
+@router.get("/runs/{run_id}/results", response_model=RunResult)
+def result(run_id: UUID, execution: Execution) -> dict[str, Any]:
+    with execution.db() as db:
+        _, payload = stored_result(db, run_id, execution)
+        return payload
+
+
+@router.post("/runs/{run_id}/rerun", status_code=202)
+def rerun(run_id: UUID, execution: Execution) -> dict[str, Any]:
+    with execution.engine.begin() as db:
+        run = stored_run(db, run_id)
+        snapshot = run["snapshot"]
+        if snapshot_hash(snapshot) != run["snapshot_hash"]:
+            raise MobiusError("SNAPSHOT_CORRUPT", "Stored snapshot hash does not match", 409)
+        if str(run["dataset_version_id"]) != snapshot.get("dataset_version_id"):
+            raise MobiusError("SNAPSHOT_CORRUPT", "Snapshot dataset identity differs", 409)
+        if run["dataset_version"] != snapshot.get("dataset_version"):
+            raise MobiusError("VERSION_MISMATCH", "Historical dataset label changed", 409)
+        if run["engine"] != execution.adapter.kind or (
+            snapshot.get("versions", {}).get("engine") != execution.adapter.version
+        ):
+            raise MobiusError("VERSION_MISMATCH", "Historical engine version unavailable", 409)
+        if bool(snapshot.get("synthetic")) != execution.adapter.synthetic:
+            raise MobiusError("VERSION_MISMATCH", "Historical engine mode unavailable", 409)
+        new_id, digest = enqueue(
+            db, run["dataset_version_id"], run["variant_id"], snapshot, run["engine"]
+        )
+        if digest != run["snapshot_hash"]:
+            raise MobiusError("SNAPSHOT_CORRUPT", "Rerun hash changed", 409)
+    with execution.db() as db:
+        return _run_status(db, new_id)
+
+
+def _pair(
+    db: Connection, ids: tuple[UUID, UUID], execution: ExecutionService
+) -> tuple[tuple[dict[str, Any], dict[str, Any]], tuple[dict[str, Any], dict[str, Any]]]:
+    first = stored_result(db, ids[0], execution)
+    second = stored_result(db, ids[1], execution)
+    if first[0]["snapshot"]["variant"]["powertrain_code"] == "BEV":
+        ev, ice = first, second
+    else:
+        ev, ice = second, first
+    reasons = []
+    a, b = ev[0]["snapshot"], ice[0]["snapshot"]
+    if {a["variant"]["powertrain_code"], b["variant"]["powertrain_code"]} != {"BEV", "ICE_PETROL"}:
+        reasons.append("requires one BEV and one petrol variant")
+    for field in ("subcategory_code", "functional_unit"):
+        if a["variant"][field] != b["variant"][field]:
+            reasons.append(f"{field} differs")
+    for field in ("dataset_version_id", "boundary", "characterisation"):
+        if a[field] != b[field]:
+            reasons.append(f"{field} differs")
+    if a["parameters"] != b["parameters"]:
+        reasons.append("resolved parameters differ")
+    if a["versions"]["engine"] != b["versions"]["engine"]:
+        reasons.append("engine versions differ")
+    for field in (
+        "lifetime_km",
+        "years",
+        "grid_scenario",
+        "blend",
+        "full_chain",
+        "occupancy",
+        "battery_replacement",
+        "cell_country",
+    ):
+        if a["scenario"][field] != b["scenario"][field]:
+            reasons.append(f"scenario.{field} differs")
+    if reasons:
+        raise MobiusError("NOT_COMPARABLE", "Runs cannot be compared", 409, {"reasons": reasons})
+    # Database V13 guard supplies an additional independent taxonomy check.
+    db.execute(
+        text("SELECT mobius.assert_comparable(:ev, :ice)"),
+        {"ev": ev[0]["variant_id"], "ice": ice[0]["variant_id"]},
+    ).scalar_one()
+    return ev, ice
+
+
+def _curve(run: dict[str, Any], payload: dict[str, Any]) -> list[tuple[float, float]]:
+    years = int(payload["scenario"]["years"])
+    annual = payload.get("annual_use_kg_co2e")
+    if not isinstance(annual, list) or len(annual) != years:
+        raise MobiusError("RESULT_INVALID", "Annual use series is missing", 500)
+    distance = float(payload["lifetime_km"])
+    fixed = float(payload["fixed_kg_co2e"])
+    maintenance = next(
+        item["kg_co2e"] for item in payload["stages"] if item["stage"] == "maintenance"
+    )
+    points = [(0.0, fixed)]
+    running = fixed
+    for year, use in enumerate(annual, 1):
+        running += float(use) + maintenance / years
+        points.append((distance * year / years, running))
+    if abs(points[-1][1] - payload["total_kg_co2e"]) > 1e-6:
+        raise MobiusError("RESULT_INVALID", "Cumulative endpoint differs from total", 500)
+    return points
+
+
+@router.post("/comparisons", response_model=Comparison)
+def comparison(body: PairOfRuns, execution: Execution) -> dict[str, Any]:
+    with execution.db() as db:
+        ev, ice = _pair(db, body.run_ids, execution)
+    ev_run, ev_result = ev
+    ice_run, ice_result = ice
+    ev_curve, ice_curve = _curve(ev_run, ev_result), _curve(ice_run, ice_result)
+    scenario = ev_result["scenario"]
+    if scenario["grid_scenario"] == "constant" and not scenario["battery_replacement"]:
+        be = breakeven(
+            ev_result["fixed_kg_co2e"],
+            ev_result["per_km_kg_co2e"],
+            ice_result["fixed_kg_co2e"],
+            ice_result["per_km_kg_co2e"],
+            ev_result["lifetime_km"],
+        )
+    else:
+        be = numerical_breakeven(ev_curve, ice_curve)
+    return {
+        "run_ids": [ev_run["id"], ice_run["id"]],
+        "comparable": True,
+        "reasons": [],
+        "difference_kg_co2e": ev_result["total_kg_co2e"] - ice_result["total_kg_co2e"],
+        "breakeven": {
+            "outcome": be.outcome,
+            "d_star_km": be.d_star_km,
+            "within_lifetime": be.within_lifetime,
+            "crossovers_km": be.crossovers_km,
+        },
+        "cumulative": [
+            {"variant_id": str(ev_run["variant_id"]), "points": ev_curve},
+            {"variant_id": str(ice_run["variant_id"]), "points": ice_curve},
+        ],
+        "illustrative": ev_result["illustrative"] or ice_result["illustrative"],
+    }
+
+
+@router.post("/sensitivity/tornado", response_model=Tornado)
+def sensitivity(body: PairOfRuns, execution: Execution) -> dict[str, Any]:
+    with execution.db() as db:
+        ev, ice = _pair(db, body.run_ids, execution)
+    a, b = ev[0]["snapshot"], ice[0]["snapshot"]
+    if a["versions"]["engine"] != execution.adapter.version:
+        raise MobiusError("VERSION_MISMATCH", "Pinned engine unavailable", 409)
+    ranges = []
+    excluded = []
+    for code, definition in sorted(a["parameter_defs"].items()):
+        low, high = definition["low"], definition["high"]
+        if low is None or high is None or low == high:
+            excluded.append({"code": code, "reason": "No distinct sourced range"})
+            continue
+        if not a["synthetic"] and definition["source_id"] is None:
+            excluded.append({"code": code, "reason": "No source linked"})
+            continue
+        if code in a["scenario"]["user_assumptions"]:
+            excluded.append({"code": code, "reason": "User assumption"})
+            continue
+        if not (_applies(a, code) or _applies(b, code)):
+            excluded.append({"code": code, "reason": "No engine input for either vehicle"})
+            continue
+        base = a["scenario"]["lifetime_km"] if code == "lifetime_km" else a["parameters"][code]
+        if not low <= base <= high:
+            excluded.append({"code": code, "reason": "Effective base is outside sourced range"})
+            continue
+        ranges.append(
+            ParameterRange(
+                code,
+                definition["label"],
+                definition["unit"],
+                base,
+                low,
+                high,
+            )
+        )
+    if not ranges:
+        raise MobiusError("SOURCE_REQUIRED", "No defensible parameter ranges", 409)
+
+    def difference_at(code: str, value: float) -> float:
+        modified = perturb_snapshots(a, b, code, value)
+        try:
+            ev_calc = calculate_isolated(execution.adapter, modified[0], execution.timeout_s)
+            ice_calc = calculate_isolated(execution.adapter, modified[1], execution.timeout_s)
+        except CalculationError as exc:
+            status = 504 if exc.code == "ENGINE_TIMEOUT" else 503
+            raise MobiusError(exc.code, exc.message, status) from exc
+        return ev_calc.engine_result.total_kg_co2e - ice_calc.engine_result.total_kg_co2e
+
+    stored_difference = ev[1]["total_kg_co2e"] - ice[1]["total_kg_co2e"]
+    with execution.calculation_guard():
+        baseline, bars = tornado(ranges, difference_at, stored_difference)
+    return {
+        "baseline_difference": baseline,
+        "bars": [
+            {
+                "code": bar.code,
+                "label": bar.label,
+                "unit": bar.unit,
+                "low_value": bar.low_value,
+                "high_value": bar.high_value,
+                "low_difference": bar.low_difference - baseline,
+                "high_difference": bar.high_difference - baseline,
+            }
+            for bar in bars
+        ],
+        "illustrative": a["synthetic"],
+        "excluded": excluded,
+    }

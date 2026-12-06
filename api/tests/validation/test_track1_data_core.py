@@ -216,6 +216,44 @@ def make_variant(
     return vid
 
 
+def test_published_track3_children_cannot_move_to_draft(conn, ready_version) -> None:
+    """A child UPDATE must validate its original as well as destination owner."""
+    published_variant = make_variant(conn, ready_version["version"], "CAR_COMPACT_SUV", "BEV", 1000)
+    draft_version = make_version(conn, "track3-guard-target")
+    draft_variant = make_variant(conn, draft_version, "CAR_COMPACT_SUV", "BEV", 1000)
+    spec = q(
+        conn,
+        """INSERT INTO vehicle_specification
+             (variant_id, code, value, unit_symbol, assumption_note, quality)
+           VALUES (:variant, 'test_spec', 1, 'kg', 'test', '{}'::jsonb) RETURNING id""",
+        variant=published_variant,
+    ).scalar_one()
+    q(
+        conn,
+        """INSERT INTO vehicle_product_system
+             (variant_id, engine, engine_version, model_ref, boundary,
+              characterisation, synthetic)
+           VALUES (:variant, 'openlca-ipc', 'test', 'test-model',
+                   'combustion_only', 'test', false)""",
+        variant=published_variant,
+    )
+    publish(conn, ready_version["version"])
+    with expect_error(conn, "PUBLISHED_IMMUTABLE", "MB001"):
+        q(
+            conn,
+            "UPDATE vehicle_specification SET variant_id = :target WHERE id = :id",
+            target=draft_variant,
+            id=spec,
+        )
+    with expect_error(conn, "PUBLISHED_IMMUTABLE", "MB001"):
+        q(
+            conn,
+            "UPDATE vehicle_product_system SET variant_id = :target WHERE variant_id = :source",
+            target=draft_variant,
+            source=published_variant,
+        )
+
+
 # ---------------------------------------------------------------------------
 # V5 · Published rows are immutable
 # ---------------------------------------------------------------------------

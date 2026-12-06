@@ -1,0 +1,12 @@
+{
+  "id": "d0b9a00c-cd8e-4de1-8ca5-01a26483399a",
+  "variant_id": "f62f7d46-e4d7-50d6-9e4f-6aeb4ca70c07",
+  "status": "succeeded",
+  "snapshot_hash": "8308206466348c698078137e681d0140b5d0038af10bacf4e9af002c133a995f",
+  "dataset_version": "synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+  "engine": "numpy-fallback",
+  "mode": "live",
+  "created_at": "2026-12-05T19:17:46.103879Z",
+  "finished_at": "2026-12-05T19:17:46.474818Z",
+  "error": null
+}

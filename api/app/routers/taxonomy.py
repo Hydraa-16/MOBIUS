@@ -1,16 +1,15 @@
-"""Taxonomy endpoints.
+"""Taxonomy served from the shared Track 1 PostgreSQL tables."""
 
-Phase 1 serves a fixture so the web app can develop against the frozen contract.
-Track 1 replaces the fixture with queries on mobius.segment / powertrain / category_powertrain.
-"""
+from typing import Annotated, Literal
 
-from typing import Literal
-
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from sqlalchemy import text
+
+from app.execution import ExecutionService, get_execution
 
 router = APIRouter(prefix="/taxonomy", tags=["taxonomy"])
-
+Execution = Annotated[ExecutionService, Depends(get_execution)]
 Tier = Literal["A", "B", "C"]
 FunctionalUnit = Literal["vehicle_km", "passenger_km", "tonne_km"]
 
@@ -41,79 +40,71 @@ class Pair(BaseModel):
     status: Literal["planned_mvp", "stretch_goal", "data_pending"]
 
 
-_SEGMENTS = [
-    Segment(
-        code="2W",
-        name="Two-wheelers",
-        regulatory_codes=["L1", "L2"],
-        tier="B",
-        subcategories=[
-            Subcategory(code="2W_SCOOTER", name="Scooter", functional_unit="vehicle_km")
-        ],
-    ),
-    Segment(code="3W", name="Three-wheelers", regulatory_codes=["L5"], tier="C", subcategories=[]),
-    Segment(
-        code="CAR",
-        name="Passenger cars",
-        regulatory_codes=["M1"],
-        tier="A",
-        subcategories=[
-            Subcategory(code="CAR_COMPACT_SUV", name="Compact SUV", functional_unit="vehicle_km")
-        ],
-    ),
-    Segment(code="BUS", name="Buses", regulatory_codes=["M2", "M3"], tier="C", subcategories=[]),
-    Segment(
-        code="LGV", name="Light goods vehicles", regulatory_codes=["N1"], tier="C", subcategories=[]
-    ),
-    Segment(
-        code="MHGV",
-        name="Medium and heavy goods",
-        regulatory_codes=["N2", "N3"],
-        tier="C",
-        subcategories=[],
-    ),
-]
-
-_POWERTRAINS = [
-    Powertrain(code=c, name=n)
-    for c, n in [
-        ("ICE_PETROL", "ICE petrol"),
-        ("ICE_DIESEL", "ICE diesel"),
-        ("CNG", "CNG"),
-        ("LPG", "LPG"),
-        ("FFV", "Ethanol flex-fuel"),
-        ("HEV", "Hybrid (mild or full)"),
-        ("PHEV", "Plug-in hybrid"),
-        ("BEV", "Battery electric"),
-        ("FCEV", "Fuel cell (hydrogen)"),
-    ]
-]
-
-_PAIRS = [
-    Pair(
-        subcategory_code="CAR_COMPACT_SUV",
-        powertrain_code="ICE_PETROL",
-        tier="A",
-        status="planned_mvp",
-    ),
-    Pair(subcategory_code="CAR_COMPACT_SUV", powertrain_code="BEV", tier="A", status="planned_mvp"),
-    Pair(
-        subcategory_code="2W_SCOOTER", powertrain_code="ICE_PETROL", tier="B", status="stretch_goal"
-    ),
-    Pair(subcategory_code="2W_SCOOTER", powertrain_code="BEV", tier="B", status="stretch_goal"),
-]
-
-
 @router.get("/segments", response_model=list[Segment])
-def segments() -> list[Segment]:
-    return _SEGMENTS
+def segments(execution: Execution) -> list[Segment]:
+    with execution.db() as db:
+        parents = (
+            db.execute(
+                text(
+                    "SELECT code, name, regulatory_codes, tier "
+                    "FROM mobius.segment ORDER BY sort_order"
+                )
+            )
+            .mappings()
+            .all()
+        )
+        children = (
+            db.execute(
+                text(
+                    "SELECT code, segment_code, name, functional_unit FROM mobius.subcategory "
+                    "ORDER BY code"
+                )
+            )
+            .mappings()
+            .all()
+        )
+    return [
+        Segment.model_validate(
+            {
+                **dict(parent),
+                "subcategories": [
+                    {
+                        "code": child["code"],
+                        "name": child["name"],
+                        "functional_unit": child["functional_unit"],
+                    }
+                    for child in children
+                    if child["segment_code"] == parent["code"]
+                ],
+            }
+        )
+        for parent in parents
+    ]
 
 
 @router.get("/powertrains", response_model=list[Powertrain])
-def powertrains() -> list[Powertrain]:
-    return _POWERTRAINS
+def powertrains(execution: Execution) -> list[Powertrain]:
+    with execution.db() as db:
+        rows = (
+            db.execute(text("SELECT code, name FROM mobius.powertrain ORDER BY sort_order"))
+            .mappings()
+            .all()
+        )
+    return [Powertrain.model_validate(dict(row)) for row in rows]
 
 
 @router.get("/pairs", response_model=list[Pair])
-def pairs() -> list[Pair]:
-    return _PAIRS
+def pairs(execution: Execution) -> list[Pair]:
+    with execution.db() as db:
+        rows = (
+            db.execute(
+                text(
+                    "SELECT subcategory_code, powertrain_code, tier "
+                    "FROM mobius.category_powertrain ORDER BY subcategory_code, powertrain_code"
+                )
+            )
+            .mappings()
+            .all()
+        )
+    status = {"A": "planned_mvp", "B": "stretch_goal", "C": "data_pending"}
+    return [Pair.model_validate({**dict(row), "status": status[row["tier"]]}) for row in rows]

@@ -133,7 +133,7 @@ export function ModePill({ mode }: { mode: DataMode }) {
 export function ModeNote({ mode }: { mode: DataMode }) {
   return (
     <span className="mode-note" role="note">
-      {mode === "illustrative" ? "Not MOBIUS results · do not quote" : "Stored snapshots · no new calculation"}
+      {mode === "illustrative" ? "Not MOBIUS results · do not quote" : mode === "cached" ? "Stored snapshots · no new calculation" : "Calculations use a pinned dataset"}
     </span>
   );
 }

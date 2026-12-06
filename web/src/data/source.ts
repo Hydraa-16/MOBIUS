@@ -36,7 +36,7 @@ export interface DataSource {
   powertrains(): Promise<Powertrain[]>;
   pairs(): Promise<Pair[]>;
   variants(subcategory?: string): Promise<Variant[]>;
-  parameters(): Promise<ParameterDef[]>;
+  parameters(datasetVersion?: string): Promise<ParameterDef[]>;
   coverage(variantId: string, scenario?: Scenario): Promise<Coverage>;
   createRun(body: RunCreate): Promise<Run>;
   run(id: string): Promise<Run>;
@@ -76,8 +76,10 @@ export class LiveSource implements DataSource {
   pairs = () => http<Pair[]>("/api/v1/taxonomy/pairs");
   variants = (sub?: string) =>
     http<Variant[]>(`/api/v1/variants${sub ? `?subcategory=${encodeURIComponent(sub)}` : ""}`);
-  parameters = () => http<ParameterDef[]>("/api/v1/parameters");
-  coverage = (id: string) => http<Coverage>(`/api/v1/variants/${encodeURIComponent(id)}/coverage`);
+  parameters = (version?: string) =>
+    http<ParameterDef[]>(`/api/v1/parameters${version ? `?dataset_version=${encodeURIComponent(version)}` : ""}`);
+  coverage = (id: string, scenario?: Scenario) =>
+    http<Coverage>(`/api/v1/variants/${encodeURIComponent(id)}/coverage${scenario ? `?scenario=${encodeURIComponent(JSON.stringify(scenario))}` : ""}`);
   createRun = (body: RunCreate) => http<Run>("/api/v1/runs", { method: "POST", body: JSON.stringify(body) });
   run = (id: string) => http<Run>(`/api/v1/runs/${encodeURIComponent(id)}`);
   result = (id: string) => http<RunResult>(`/api/v1/runs/${encodeURIComponent(id)}/results`);

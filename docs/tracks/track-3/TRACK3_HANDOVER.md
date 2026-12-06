@@ -1,0 +1,47 @@
+# Track 3 handover
+
+## Implementation map
+
+| Responsibility | Local file |
+|---|---|
+| FastAPI lifespan and route wiring | `api/app/main.py` |
+| Scenario/result contracts | `api/app/schemas.py` |
+| Catalogue, coverage, enqueue and run status | `api/app/routers/catalog.py` |
+| Stored results, rerun, comparison and tornado | `api/app/routers/analysis.py` |
+| Snapshot resolution, isolated execution and worker | `api/app/execution.py` |
+| Engine interface and synthetic matrix adapter | `api/app/engine_adapter.py` |
+| Atomic PostgreSQL run store | `api/app/run_store.py` |
+| Draft vehicle ingestion | `api/app/vehicle_ingest.py` |
+| Track 1 aliases and unit conversion | `api/app/parameter_resolution.py` |
+| Breakeven, sensitivity and quality | `api/app/calc/{breakeven,sensitivity,quality}.py` |
+| Additive schema and published-child repair | `db/migrations/0005_track3_execution.sql`, `0006_track3_child_guard.sql` |
+| API and PostgreSQL integration tests | `api/tests/test_track3*.py`, `api/tests/test_run_store.py`, `api/tests/validation/test_track3_e2e.py` |
+| LIVE-shaped schema fixtures, synthetic values | `api/tests/fixtures/live_contracts/` |
+| Live synthetic browser demonstration | `api/tests/synthetic_server.py`, `web/e2e/live.synthetic.spec.ts` |
+
+Migration 0005 adds synthetic-version isolation, vehicle make/specifications/product-system links, source locators on composition, claim leases and full result/process payloads. Migration 0006 closes published-to-draft child moves and adds a product-system content hash. Apply it after 0005.
+
+## Connect a production engine
+
+Implement `CalculationAdapter` in `api/app/engine_adapter.py` or a new module with a stable `kind`, `version`, `synthetic=False` and `calculate(snapshot) -> Calculated`. The adapter must consume **only the pinned snapshot**. Return the seven gross stages, process contributions, separately negative or zero EOL credit, fixed total, use plus maintenance per-km value, source-linked input contributions with all six quality fields, and annual use values matching scenario years. Each positive input contribution must sum to the gross total; credits stay separate. Identify the source/process for every contribution. See `SyntheticMatrixAdapter` for the payload shape, but do not treat its numerical values or identity matrix as a scientific model.
+
+Register the adapter by constructing `ExecutionService(engine, adapter)` in the application composition root. The default `ProductionAdapter` deliberately raises `ENGINE_UNAVAILABLE`. Pin the exact adapter version, product-system reference and `model_content_sha256` in `vehicle_product_system` for each eligible, published variant. A production adapter must verify and load that pinned content; IPC reachability alone is insufficient. The API checks identity and hash presence before enqueue, and identity before rerun. Keep scientific execution in the isolated child process; PostgreSQL stays in the parent worker. Validate source licences, mass balance, process providers, cutoffs and unit/boundary consistency before publishing a dataset version. Run the V1–V18 production checks and human review before exposing official results.
+
+Workers and tornado calculations use a PostgreSQL advisory lock across API processes. PostgreSQL row locks and lease tokens prevent duplicate claims and late publication. The lock depends on all execution paths sharing the same PostgreSQL database; separate deployments with different databases must coordinate externally.
+
+## Reproduce locally
+
+Use a disposable PostgreSQL 16 database, not the shared Compose database. Apply `db/migrations/0001` through `0006` and then `db/seeds/*.sql` in filename order. Set `MOBIUS_TEST_DATABASE_URL` to that disposable database.
+
+```bash
+cd api
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy app
+MOBIUS_TEST_DATABASE_URL='postgresql+psycopg://mobius:mobius@localhost:55432/mobius' uv run pytest -q
+MOBIUS_E2E_EVIDENCE_PATH=../docs/tracks/track-3/synthetic_e2e_evidence.json MOBIUS_TEST_DATABASE_URL='postgresql+psycopg://mobius:mobius@localhost:55432/mobius' uv run pytest -q tests/validation/test_track3_e2e.py
+```
+
+The live browser suite requires the same disposable DB. In one terminal run `MOBIUS_TEST_DATABASE_URL=... uv run python -m tests.synthetic_server` from `api`. In another, start the web tests with `MOBIUS_SYNTHETIC_BROWSER=1 VITE_API_PROXY=http://localhost:8000 npx playwright test` from `web`. Use `VITE_API_PROXY=http://host.docker.internal:8000` when running Playwright in Docker. The ordinary `npx playwright test` uses the separate illustrative suite. Frontend checks: `npm run lint`, `npm run typecheck`, `npm test -- --run`, `npm run build`.
+
+The browser test seeds the permanently draft `synthetic-browser-v1` version. Its results are labelled illustrative in the result view. It must never be used as production scientific evidence.

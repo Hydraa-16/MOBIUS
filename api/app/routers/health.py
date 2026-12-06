@@ -1,14 +1,14 @@
 """Liveness and dependency reachability."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import create_engine, text
 
 from app import __version__
 from app.config import get_settings
-from app.engine import get_engine
+from app.execution import ExecutionService, get_execution
 
 router = APIRouter(tags=["health"])
 
@@ -32,15 +32,15 @@ def _db_ok(url: str) -> bool:
 
 
 @router.get("/health", response_model=Health)
-def health() -> Health:
+def health(execution: Annotated[ExecutionService, Depends(get_execution)]) -> Health:
     settings = get_settings()
     db = _db_ok(settings.database_url)
-    engine = get_engine(settings)
-    reachable = engine.ping()
+    # IPC reachability alone does not establish an executable product system.
+    reachable = execution.adapter.synthetic
     return Health(
         status="ok" if db and reachable else "degraded",
         version=__version__,
         database=db,
-        engine=engine.kind,
+        engine=execution.adapter.kind,
         engine_reachable=reachable,
     )

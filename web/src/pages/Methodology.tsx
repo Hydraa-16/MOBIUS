@@ -460,7 +460,7 @@ export function Methodology() {
                         }
                       />
                     </Equation>
-                    <p>Fixed lifecycle emissions are compared with distance-based emissions to find a crossover, when one exists.</p>
+                    <p>Fixed lifecycle emissions are compared with distance-based emissions to find a crossover, when one exists. With a year-by-year grid or a battery replacement, the crossing is read off the cumulative curves instead, and every crossing is reported if the lines meet more than once.</p>
                     <table className="method-outcomes">
                       <caption>Five outcomes</caption>
                       <thead>

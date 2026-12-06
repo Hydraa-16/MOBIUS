@@ -1,0 +1,286 @@
+{
+  "run_id": "d0b9a00c-cd8e-4de1-8ca5-01a26483399a",
+  "variant_id": "f62f7d46-e4d7-50d6-9e4f-6aeb4ca70c07",
+  "snapshot_hash": "8308206466348c698078137e681d0140b5d0038af10bacf4e9af002c133a995f",
+  "dataset_version": "synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+  "engine": "numpy-fallback",
+  "mode": "live",
+  "illustrative": true,
+  "functional_unit": "vehicle_km",
+  "lifetime_km": 100000.0,
+  "total_kg_co2e": 17111.11111111111,
+  "stages": [
+    {
+      "stage": "materials",
+      "kg_co2e": 2000.0
+    },
+    {
+      "stage": "components",
+      "kg_co2e": 2900.0
+    },
+    {
+      "stage": "assembly",
+      "kg_co2e": 300.0
+    },
+    {
+      "stage": "distribution",
+      "kg_co2e": 100.0
+    },
+    {
+      "stage": "use",
+      "kg_co2e": 11111.111111111111
+    },
+    {
+      "stage": "maintenance",
+      "kg_co2e": 500.0
+    },
+    {
+      "stage": "end_of_life",
+      "kg_co2e": 200.0
+    }
+  ],
+  "eol_credit_kg_co2e": -300.0,
+  "fixed_kg_co2e": 5500.0,
+  "per_km_kg_co2e": 0.1161111111111111,
+  "quality_shares": {
+    "by_field": {
+      "origin": {
+        "india": 0.8831168831168833,
+        "foreign_or_generic": 0.1168831168831169
+      },
+      "source_type": {
+        "team": 1.0000000000000002
+      },
+      "verification": {
+        "unverified": 1.0000000000000002
+      },
+      "transformation": {
+        "none": 0.8831168831168833,
+        "adapted": 0.1168831168831169
+      },
+      "estimation_basis": {
+        "estimated": 1.0000000000000002
+      },
+      "publication_status": {
+        "draft": 1.0000000000000002
+      }
+    },
+    "proxy": 0.1168831168831169,
+    "adapted": 0.1168831168831169,
+    "estimated": 1.0000000000000002,
+    "user_assumption": 0.0
+  },
+  "inputs": [
+    {
+      "code": "synthetic_materials",
+      "label": "Synthetic materials",
+      "stage": "materials",
+      "value": 2000.0,
+      "unit": "kg CO2e",
+      "share_of_total": 0.1168831168831169,
+      "source": {
+        "id": "12147c08-d228-59d8-b5fc-5f0cbcb5fd59",
+        "title": "Synthetic seven-stage fixture",
+        "edition": null,
+        "locator": "synthetic fixture:materials_kg_co2e",
+        "publisher": "MOBIUS tests",
+        "citation_key": "synthetic-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+        "licence_code": "SYNTHETIC-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403"
+      },
+      "quality": {
+        "source_type": "team",
+        "verification": "unverified",
+        "origin": "foreign_or_generic",
+        "transformation": "adapted",
+        "estimation_basis": "estimated",
+        "publication_status": "draft"
+      },
+      "assumption_codes": []
+    },
+    {
+      "code": "synthetic_components",
+      "label": "Synthetic components",
+      "stage": "components",
+      "value": 2900.0,
+      "unit": "kg CO2e",
+      "share_of_total": 0.1694805194805195,
+      "source": {
+        "id": "12147c08-d228-59d8-b5fc-5f0cbcb5fd59",
+        "title": "Synthetic seven-stage fixture",
+        "edition": null,
+        "locator": "synthetic fixture:components_kg_co2e",
+        "publisher": "MOBIUS tests",
+        "citation_key": "synthetic-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+        "licence_code": "SYNTHETIC-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403"
+      },
+      "quality": {
+        "source_type": "team",
+        "verification": "unverified",
+        "origin": "india",
+        "transformation": "none",
+        "estimation_basis": "estimated",
+        "publication_status": "draft"
+      },
+      "assumption_codes": []
+    },
+    {
+      "code": "synthetic_assembly",
+      "label": "Synthetic assembly",
+      "stage": "assembly",
+      "value": 300.0,
+      "unit": "kg CO2e",
+      "share_of_total": 0.017532467532467535,
+      "source": {
+        "id": "12147c08-d228-59d8-b5fc-5f0cbcb5fd59",
+        "title": "Synthetic seven-stage fixture",
+        "edition": null,
+        "locator": "synthetic fixture:assembly_kg_co2e",
+        "publisher": "MOBIUS tests",
+        "citation_key": "synthetic-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+        "licence_code": "SYNTHETIC-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403"
+      },
+      "quality": {
+        "source_type": "team",
+        "verification": "unverified",
+        "origin": "india",
+        "transformation": "none",
+        "estimation_basis": "estimated",
+        "publication_status": "draft"
+      },
+      "assumption_codes": []
+    },
+    {
+      "code": "synthetic_distribution",
+      "label": "Synthetic distribution",
+      "stage": "distribution",
+      "value": 100.0,
+      "unit": "kg CO2e",
+      "share_of_total": 0.005844155844155844,
+      "source": {
+        "id": "12147c08-d228-59d8-b5fc-5f0cbcb5fd59",
+        "title": "Synthetic seven-stage fixture",
+        "edition": null,
+        "locator": "synthetic fixture:distribution_kg_co2e",
+        "publisher": "MOBIUS tests",
+        "citation_key": "synthetic-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+        "licence_code": "SYNTHETIC-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403"
+      },
+      "quality": {
+        "source_type": "team",
+        "verification": "unverified",
+        "origin": "india",
+        "transformation": "none",
+        "estimation_basis": "estimated",
+        "publication_status": "draft"
+      },
+      "assumption_codes": []
+    },
+    {
+      "code": "synthetic_use",
+      "label": "Synthetic use",
+      "stage": "use",
+      "value": 11111.111111111111,
+      "unit": "kg CO2e",
+      "share_of_total": 0.6493506493506495,
+      "source": {
+        "id": "12147c08-d228-59d8-b5fc-5f0cbcb5fd59",
+        "title": "Synthetic seven-stage fixture",
+        "edition": null,
+        "locator": "synthetic fixture",
+        "publisher": "MOBIUS tests",
+        "citation_key": "synthetic-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+        "licence_code": "SYNTHETIC-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403"
+      },
+      "quality": {
+        "source_type": "team",
+        "verification": "unverified",
+        "origin": "india",
+        "transformation": "none",
+        "estimation_basis": "estimated",
+        "publication_status": "draft"
+      },
+      "assumption_codes": []
+    },
+    {
+      "code": "synthetic_maintenance",
+      "label": "Synthetic maintenance",
+      "stage": "maintenance",
+      "value": 500.0,
+      "unit": "kg CO2e",
+      "share_of_total": 0.029220779220779224,
+      "source": {
+        "id": "12147c08-d228-59d8-b5fc-5f0cbcb5fd59",
+        "title": "Synthetic seven-stage fixture",
+        "edition": null,
+        "locator": "synthetic fixture:maintenance_kg_per_km",
+        "publisher": "MOBIUS tests",
+        "citation_key": "synthetic-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+        "licence_code": "SYNTHETIC-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403"
+      },
+      "quality": {
+        "source_type": "team",
+        "verification": "unverified",
+        "origin": "india",
+        "transformation": "none",
+        "estimation_basis": "estimated",
+        "publication_status": "draft"
+      },
+      "assumption_codes": []
+    },
+    {
+      "code": "synthetic_end_of_life",
+      "label": "Synthetic end_of_life",
+      "stage": "end_of_life",
+      "value": 200.0,
+      "unit": "kg CO2e",
+      "share_of_total": 0.011688311688311689,
+      "source": {
+        "id": "12147c08-d228-59d8-b5fc-5f0cbcb5fd59",
+        "title": "Synthetic seven-stage fixture",
+        "edition": null,
+        "locator": "synthetic fixture:eol_kg_co2e",
+        "publisher": "MOBIUS tests",
+        "citation_key": "synthetic-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+        "licence_code": "SYNTHETIC-synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403"
+      },
+      "quality": {
+        "source_type": "team",
+        "verification": "unverified",
+        "origin": "india",
+        "transformation": "none",
+        "estimation_basis": "estimated",
+        "publication_status": "draft"
+      },
+      "assumption_codes": []
+    }
+  ],
+  "annual_use_kg_co2e": [
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111,
+    1111.111111111111
+  ],
+  "scenario": {
+    "dataset_version": "synthetic-track3-5ca3df97-9a9b-4175-b7b2-5afad8dc8403",
+    "lifetime_km": 100000.0,
+    "years": 10,
+    "grid_scenario": "constant",
+    "blend": "E20",
+    "full_chain": false,
+    "occupancy": 1.0,
+    "battery_replacement": 0,
+    "cell_country": "IN",
+    "overrides": {},
+    "user_assumptions": []
+  },
+  "versions": {
+    "engine": "synthetic-matrix-v1",
+    "mobius-api": "0.1.0"
+  }
+}

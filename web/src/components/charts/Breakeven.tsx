@@ -15,6 +15,8 @@ export const OUTCOME_TEXT: Record<Comparison["breakeven"]["outcome"], string> = 
   ev_lower_only_up_to_d: "EV is lower only up to the breakeven distance",
   ev_never_lower: "EV is never lower within these assumptions",
   no_crossover: "No crossover: the vehicle with lower fixed emissions stays lower",
+  multiple_crossovers: "Multiple crossovers; neither vehicle remains lower throughout",
+  endpoint_equality: "The cumulative totals are equal at the last observed distance",
 };
 
 /** Cumulative emissions vs distance for both vehicles; crossover marked when it exists. */

@@ -1,0 +1,16 @@
+{
+  "baseline_difference": 0.0,
+  "bars": [
+    {
+      "code": "grid_ef",
+      "label": "Grid factor",
+      "unit": "kg CO2/kWh",
+      "low_value": 0.2,
+      "high_value": 0.5,
+      "low_difference": -1.0,
+      "high_difference": 1.0
+    }
+  ],
+  "illustrative": true,
+  "excluded": []
+}
