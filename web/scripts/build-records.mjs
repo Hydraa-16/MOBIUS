@@ -70,5 +70,10 @@ const records = walk(recordsDir)
   .filter(Boolean)
   .sort((a, b) => a.group.localeCompare(b.group) || a.code.localeCompare(b.code));
 
-writeFileSync(out, JSON.stringify({ dataset_version: "seed-v0.1", records }, null, 2) + "\n");
+// The source registry, so any screen can open a source by its citation key (Source Inspector).
+const registry = [...sources.values()]
+  .map((s) => ({ citation_key: s.citation_key, title: str(s.title), publisher: str(s.publisher), url: s.url ?? null }))
+  .sort((a, b) => a.citation_key.localeCompare(b.citation_key));
+
+writeFileSync(out, JSON.stringify({ dataset_version: "seed-v0.1", records, sources: registry }, null, 2) + "\n");
 console.log(`seed records: ${records.length} written to ${relative(root, out)}`);

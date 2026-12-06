@@ -86,7 +86,7 @@ The dashboard is built against these shapes now; the ILLUSTRATIVE data source (`
 {
   "dataset_version": "seed-v0.1",
   "lifetime_km": 150000,
-  "years": 10,
+  "years": 15,
   "grid_scenario": "constant",
   "blend": "E20",
   "full_chain": false,
@@ -97,6 +97,13 @@ The dashboard is built against these shapes now; the ILLUSTRATIVE data source (`
   "user_assumptions": ["eta_chg"]
 }
 ```
+
+`years` splits the lifetime distance for the year-by-year grid factor; 15 follows Track 1's `lifetime_km` record (150,000 km over 15 years).
+
+Two optional fields were added on 5 Dec 2026 (Track 4; Track 3 to confirm):
+
+- `SourceRef.url`: where the source document opens, copied from `data/records/sources.yaml`; `null` until the curator records it. The Source Inspector opens PDFs at the page the `locator` names (`#page=N`).
+- `Pair.required_inputs`: for Tier B and C pairs, what is still missing before a run (served from `category_profile.required_parameters`). The picker lists it under "Framework ready, data pending" (abstract §8).
 
 `user_assumptions` lists the override codes that fill a SOURCE_REQUIRED gap. Results carrying any user assumption report its share (`quality_shares.user_assumption`) and are exploratory, never official runs.
 

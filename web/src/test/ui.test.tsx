@@ -104,10 +104,16 @@ describe("LifecycleRibbon", () => {
       </InspectorProvider>,
     );
     expect(screen.getByRole("img", { name: /Car A, end-of-life credits -800 kg, reported separately/ })).toBeInTheDocument();
-    expect(screen.getByText("7.0 t")).toBeInTheDocument();
+    const total = () => document.querySelector(".ribbon-row .total")?.textContent?.replace(/\s+/g, " ").trim();
+    expect(total()).toBe("7.0 t");
     expect(screen.getByText("Illustrative")).toBeInTheDocument();
     await userEvent.hover(screen.getByRole("button", { name: /Car A, Use:/ }));
     expect(screen.getByRole("button", { name: "Use" })).toHaveAttribute("aria-pressed", "true");
+    // Per km divides by the run's own lifetime: 7,000 kg over 150,000 km is about 47 g/km.
+    await userEvent.click(screen.getByRole("radio", { name: "Per km" }));
+    expect(total()).toBe("47 g/km");
+    expect(screen.getByRole("img", { name: /Car A, end-of-life credits -5.3 g\/km, reported separately/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Lifetime" }));
     await userEvent.click(screen.getByRole("button", { name: "Table" }));
     expect(screen.getByRole("row", { name: /EoL credits \(separate, not in total\) -800/ })).toBeInTheDocument();
   });
