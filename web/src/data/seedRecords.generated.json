@@ -1,5 +1,5 @@
 {
-  "dataset_version": "seed-v0.1",
+  "dataset_version": "data/records",
   "records": [
     {
       "code": "assembly-electricity-nexon-plant",

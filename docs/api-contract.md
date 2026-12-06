@@ -63,7 +63,8 @@ All optional for clients; mirrored in `api/app/schemas.py` and `web/src/api/type
 - `RunResult.annual_use_kg_co2e`: use-stage emissions per year, one value per `scenario.years`; cumulative curves are built from it.
 - `Comparison.breakeven.outcome` adds `multiple_crossovers` and `endpoint_equality`; `breakeven.crossovers_km` lists every crossing found on the cumulative curves (year-by-year grid or battery replacement use the numerical crossing).
 - `Tornado.excluded`: parameters left out of the sensitivity run, each with its reason (no sourced range, no source, user assumption, no engine input, base outside range).
-- `/health` reports `engine_reachable: true` only when an executable product system is installed; until Track 2 supplies one, production reports `degraded` and the web app replays CACHED runs.
+- `/health` reports `engine_reachable: true` only when an executable product system is installed; until Track 2 supplies one, production reports `degraded`. The web app still reads the database (LIVE) whenever `database` is true, says that runs need the calculation engine, and disables Run; it replays CACHED runs only when the database is unreachable.
+- `/api/v1/parameters` is a display list: a problem with one row is reported on that row and never refuses the whole list. Runs apply the strict checks. A row whose source licence forbids redistributing values carries `withheld` (the reason) with `base`, `low`, `high` null and an empty `source.locator`. `status` is `source_required` when a row has no value and no withheld source. `quality` carries all six fields when stored (rows loaded before migration 0008 report `null`). `source.url` is included when the source has one.
 
 ## Proposed resources (Track 4 → Track 3, for sign-off)
 

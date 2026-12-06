@@ -240,7 +240,7 @@ export function TopBar({
   /** A second row inside the same card, such as the simulation's step bar. */
   below?: ReactNode;
 }) {
-  const { mode } = useData();
+  const { mode, calculations } = useData();
   const h1 = useRef<HTMLHeadingElement>(null);
   const bar = useRef<HTMLElement>(null);
   // Sticky panels below the bar (summary, parameter groups) sit under its real height, which changes
@@ -291,7 +291,7 @@ export function TopBar({
           {mode && (
             <span className="mode-seg">
               <ModePill mode={mode} />
-              {mode !== "live" && <ModeNote mode={mode} />}
+              {(mode !== "live" || !calculations) && <ModeNote mode={mode} />}
             </span>
           )}
         </div>
