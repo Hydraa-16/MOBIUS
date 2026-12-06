@@ -67,8 +67,7 @@ function StepTabs({ sim, active, go }: { sim: Simulation; active: TabId; go: (t:
               {st === "locked" && <Icon name="lock" className="mark" />}
             </span>
             <span className="step-tab-label">
-              <span className="sr-only">Step {t.n}: </span>
-              {t.label}
+              <span className="sr-only">Step {t.n}:</span> {t.label}
             </span>
             {st === "attention" && (
               <span className="step-tab-flag" aria-label={t.id === "results" ? "out of date" : "needs input"}>

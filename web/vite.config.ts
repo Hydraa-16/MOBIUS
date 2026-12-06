@@ -9,7 +9,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
  * /cache in dev, and copy them into dist/cache on build. Only .json files are served.
  */
 function runCache(): Plugin {
-  const dir = resolve(process.env.MOBIUS_CACHE_DIR ?? resolve(__dirname, "../data/cache"));
+  const dir = resolve(process.env.MOBIUS_CACHE_DIR ?? resolve(import.meta.dirname, "../data/cache"));
   return {
     name: "mobius-run-cache",
     configureServer(server) {
@@ -27,7 +27,7 @@ function runCache(): Plugin {
       });
     },
     closeBundle() {
-      if (existsSync(join(dir, "index.json"))) cpSync(dir, resolve(__dirname, "dist/cache"), { recursive: true, filter: (p) => !p.endsWith(".gitkeep") });
+      if (existsSync(join(dir, "index.json"))) cpSync(dir, resolve(import.meta.dirname, "dist/cache"), { recursive: true, filter: (p) => !p.endsWith(".gitkeep") });
     },
   };
 }
@@ -67,8 +67,8 @@ function carImageDevProxy(key: string | undefined): Plugin {
 
 export default defineConfig(({ mode }) => ({
   // Non-VITE_ keys in web/.env.local (CARIMAGE_DEV_KEY) stay server-side; loadEnv reads them here.
-  plugins: [react(), runCache(), carImageDevProxy(loadEnv(mode, __dirname, "").CARIMAGE_DEV_KEY ?? process.env.CARIMAGE_DEV_KEY)],
-  resolve: { alias: { "@": resolve(__dirname, "src") } },
+  plugins: [react(), runCache(), carImageDevProxy(loadEnv(mode, import.meta.dirname, "").CARIMAGE_DEV_KEY ?? process.env.CARIMAGE_DEV_KEY)],
+  resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
   server: {
     host: true,
     port: 5173,
