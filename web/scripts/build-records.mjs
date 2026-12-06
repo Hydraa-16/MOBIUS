@@ -82,5 +82,5 @@ const registry = [...sources.values()]
   .map((s) => ({ citation_key: s.citation_key, title: str(s.title), publisher: str(s.publisher), url: s.url ?? null }))
   .sort((a, b) => a.citation_key.localeCompare(b.citation_key));
 
-writeFileSync(out, JSON.stringify({ dataset_version: "seed-v0.1", records, sources: registry }, null, 2) + "\n");
+writeFileSync(out, JSON.stringify({ dataset_version: "data/records", records, sources: registry }, null, 2) + "\n");
 console.log(`seed records: ${records.length} written to ${relative(root, out)}`);

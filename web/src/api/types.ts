@@ -26,6 +26,14 @@ export interface Health {
   engine_reachable: boolean;
 }
 
+export interface DatasetVersion {
+  id: string;
+  label: string;
+  status: "draft" | "published" | "retired";
+  created_at: string;
+  published_at: string | null;
+}
+
 // ---------------------------------------------------------------- taxonomy
 export interface Subcategory {
   code: string;
@@ -112,6 +120,8 @@ export interface ParameterDef {
   source: SourceRef | null;
   quality: QualityFields | null;
   note?: string;
+  /** Set when the source's licence forbids redistributing values: base, range and locator are omitted. */
+  withheld?: string | null;
 }
 
 export interface CoverageGap {

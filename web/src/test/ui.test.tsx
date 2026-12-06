@@ -136,6 +136,22 @@ describe("data mode resolution and CACHED fallback", () => {
     vi.unstubAllGlobals();
   });
 
+  it("reads the database on LIVE even before an engine is installed, and says runs are unavailable", async () => {
+    const health = { status: "degraded", database: true, engine: "openlca-ipc", engine_reachable: false };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(health), { status: 200 })));
+    const s = await resolveSource("auto");
+    expect([s.mode, s.calculations]).toEqual(["live", false]);
+    expect(s.reason).toMatch(/runs are unavailable/);
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to CACHED when the API cannot reach its database", async () => {
+    const health = { status: "degraded", database: false, engine: "openlca-ipc", engine_reachable: false };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(health), { status: 200 })));
+    expect((await resolveSource("auto")).mode).toBe("cached");
+    vi.unstubAllGlobals();
+  });
+
   it("CACHED refuses to calculate and replays stored runs", async () => {
     const index = { runs: [{ id: "r1", status: "succeeded" }], variants: [], comparisons: [] };
     vi.stubGlobal(

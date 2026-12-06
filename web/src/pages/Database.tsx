@@ -123,6 +123,9 @@ export function Database() {
   const q = params.get("q") ?? "";
   const needle = q.trim().toLowerCase();
   const all = useMemo(() => cat.data?.parameters ?? [], [cat.data]);
+  // The version the parameters came from: the database's on LIVE, the bundled draft otherwise.
+  const datasetVersion = cat.data?.datasetVersion ?? DEFAULT_SCENARIO.dataset_version;
+  const paramsFailed = cat.data?.missing.includes("parameters") ?? false;
   const used = params.get("used") ?? "all";
   const f = (QUALITY_ORDER as string[]).includes(params.get("quality") ?? "") ? (params.get("quality") as Quality) : "ALL";
   const sort = params.get("sort") ?? "";
@@ -189,9 +192,9 @@ export function Database() {
       p.source?.locator,
       p.source?.url,
       p.source?.licence_code,
-      DEFAULT_SCENARIO.dataset_version,
+      datasetVersion,
     ]);
-    downloadText(`mobius-parameters-${DEFAULT_SCENARIO.dataset_version.split(" ")[0]}${filtered ? "-filtered" : ""}.csv`, toCsv(header, body));
+    downloadText(`mobius-parameters-${datasetVersion.split(" ")[0]}${filtered ? "-filtered" : ""}.csv`, toCsv(header, body));
   };
 
   return (
@@ -203,7 +206,7 @@ export function Database() {
           onChange={(v) => set({ view: v === "seed" ? "seed" : null, q: null, used: null, quality: null, sort: null })}
           items={[
             { value: "inputs", label: `Simulation inputs · ${all.length}` },
-            { value: "seed", label: `Seed records (${seed.dataset_version}) · ${seed.records.length}` },
+            { value: "seed", label: `Seed records · ${seed.records.length}` },
           ]}
         />
       </div>
@@ -312,6 +315,13 @@ export function Database() {
               <ErrorState error={cat.error} onRetry={cat.reload} />
             ) : !cat.data ? (
               <Loading />
+            ) : paramsFailed ? (
+              <Empty icon="alert" title="Parameters could not be loaded">
+                The API answered, but its parameter list failed. Other sections still show what loaded.{" "}
+                <button className="link" type="button" onClick={cat.reload}>
+                  Try again
+                </button>
+              </Empty>
             ) : rows.length === 0 ? (
               <Empty icon="search" title="No matching parameters">
                 Try another search or clear the filters.
@@ -365,7 +375,11 @@ export function Database() {
                             <UsedBy p={p} />
                           </td>
                           <td className="r">
-                            {p.base === null ? (
+                            {p.withheld ? (
+                              <span className="badge badge-neutral" title={p.withheld}>
+                                <i /> WITHHELD · LICENCE
+                              </span>
+                            ) : p.base === null ? (
                               <span className="ink-3">—</span>
                             ) : (
                               <span className="db-val">
@@ -398,7 +412,7 @@ export function Database() {
                         </span>
                         <Icon name="arrowRight" />
                       </span>
-                      <span className="db-record-value">{p.base === null ? "No base value" : `${num(p.base)} ${p.unit}`}</span>
+                      <span className="db-record-value">{p.withheld ? "Value withheld (licence)" : p.base === null ? "No base value" : `${num(p.base)} ${p.unit}`}</span>
                       <span className="db-record-detail">
                         <UsedBy p={p} />
                         {rangeText(p) ? <span className="num"> · Range {rangeText(p)}</span> : ""}
@@ -409,7 +423,7 @@ export function Database() {
                   ))}
                 </div>
                 <p className="db-foot small ink-3">
-                  {filtered ? `Showing ${rows.length} of ${all.length}` : `${all.length} parameters`} · dataset <span className="hash">{DEFAULT_SCENARIO.dataset_version}</span> · the CSV
+                  {filtered ? `Showing ${rows.length} of ${all.length}` : `${all.length} parameters`} · dataset <span className="hash">{datasetVersion}</span> · the CSV
                   carries each row's source, quality fields and licence
                 </p>
               </>
