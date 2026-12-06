@@ -21,7 +21,7 @@ const track = (by: string | null) => (by ? by.split("(")[0].trim() : "Unattribut
 
 function Row({ r }: { r: SeedRecord }) {
   const [open, setOpen] = useState(false);
-  const pending = r.value === null;
+  const pending = r.value === null && !r.withheld;
   return (
     <li className="seed-row" data-open={open} data-pending={pending || undefined}>
       <button type="button" className="seed-row-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -30,7 +30,11 @@ function Row({ r }: { r: SeedRecord }) {
           <code>{r.code}</code>
         </span>
         <span className="seed-value num" data-long-unit={!pending && (r.unit ?? "").length > 14 ? true : undefined}>
-          {pending ? (
+          {r.withheld ? (
+            <span className="badge badge-neutral" title={r.withheld}>
+              <i /> WITHHELD · LICENCE
+            </span>
+          ) : pending ? (
             <span className="badge badge-source_required">
               <i /> SOURCE REQUIRED
             </span>
@@ -134,6 +138,7 @@ function Row({ r }: { r: SeedRecord }) {
               </ul>
             </div>
           )}
+          {r.withheld && <p className="seed-notes">{r.withheld}. The value, locator and notes stay in the record file for curators.</p>}
           {r.notes && <p className="seed-notes">{r.notes}</p>}
         </div>
       )}
@@ -143,7 +148,8 @@ function Row({ r }: { r: SeedRecord }) {
 
 type Status = "all" | "value" | "pending";
 const STATUS_LABEL: Record<Status, string> = { all: "All", value: "With a value", pending: "Source required" };
-const statusOf = (r: SeedRecord): Status => (r.value === null ? "pending" : "value");
+// A licence-withheld record has a value on record, just not one this page may show.
+const statusOf = (r: SeedRecord): Status => (r.value === null && !r.withheld ? "pending" : "value");
 
 /** The curated seed records (data/records), as the tracks wrote them. Read-only; the loader puts them in PostgreSQL. */
 export function SeedRecords({ q, onQuery }: { q: string; onQuery: (q: string) => void }) {
